@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher – ISHARA</title>
+  <link rel="stylesheet" href="Teacher.css">
+  <script>window.ISHARA = window.ISHARA || {};</script>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="card header">
+      <div class="head-body">
+        <div class="avatar"><img id="profile-photo" src="profile.png" alt="Profile photo"></div>
+        <div class="head-text">
+          <h1 id="teacher-name"></h1>
+          <p class="role">Sign Language Teacher</p>
+          <div class="tags">
+            <span class="tag" id="teacher-location"></span>
+            <span class="tag accent">Verified teacher</span>
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b id="teacher-experience"></b><span>Teaching experience</span></div>
+        <div><b id="teacher-courses-count"></b><span>Courses</span></div>
+        <div><b id="teacher-specialties-count"></b><span>Specialties</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+
+        <section class="card" id="about">
+          <h2>About <em>me</em></h2>
+          <p id="bio"></p>
+        </section>
+
+        <section class="card" id="courses">
+          <h2>Courses I <em>teach</em></h2>
+          <div class="course-list" id="course-list"></div>
+        </section>
+
+        <section class="card" id="audience">
+          <h2>My <em>specialties</em></h2>
+          <div class="chips" id="teacher-specialties"></div>
+        </section>
+
+        <section class="card" id="languages">
+          <h2>Languages &amp; <em>sign varieties</em></h2>
+          <div class="chips" id="teacher-languages"></div>
+        </section>
+
+        <section class="card" id="qualifications">
+          <h2>Education &amp; <em>qualifications</em></h2>
+          <ul class="list" id="teacher-quals"></ul>
+        </section>
+
+      </div>
+
+      <aside class="side">
+
+        <section class="card" id="contact">
+          <h2>Want to learn <em>with me?</em></h2>
+          <div class="btns">
+            <a class="btn primary" href="#courses">See my courses</a>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <footer>&copy; 2026 ISHARA. All rights reserved.</footer>
+  </main>
+
+  <script src="data/_seed-utils.js"></script>
+  <script src="data/users-data.js"></script>
+  <script src="data/customer-data.js"></script>
+  <script src="data/interpreter-data.js"></script>
+  <script src="data/teacher-data.js"></script>
+  <script src="data/service-provider-data.js"></script>
+  <script src="data/courses-data.js"></script>
+  <script src="data/interpreter-requests-data.js"></script>
+  <script src="data/service-requests-data.js"></script>
+  <script src="data/course-requests-data.js"></script>
+  <script src="data/availability-data.js"></script>
+  <script src="data/verification-data.js"></script>
+  <script src="data/role-upgrade-data.js"></script>
+  <script src="data/notifications-data.js"></script>
+  <script src="data/analytics-data.js"></script>
+  <script src="shared/utilities/format.js"></script>
+  <script src="shared/utilities/validate.js"></script>
+  <script src="shared/scripts/bus.js"></script>
+  <script src="shared/scripts/store.js"></script>
+  <script src="services/user-service.js"></script>
+  <script src="services/profile-service.js"></script>
+  <script src="services/notification-service.js"></script>
+  <script src="services/availability-service.js"></script>
+  <script src="services/request-service.js"></script>
+  <script src="services/course-service.js"></script>
+  <script src="services/verification-service.js"></script>
+  <script src="services/analytics-service.js"></script>
+  <script src="services/settings-service.js"></script>
+  <script src="integration/current-user.js"></script>
+  <script src="integration/data-contracts.js"></script>
+  <script src="js/profile-common.js"></script>
+  <script src="js/Teacher.js"></script>
+</body>
+
+</html>

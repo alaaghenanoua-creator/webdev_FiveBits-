@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course – ISHARA</title>
+  <link rel="stylesheet" href="course.css">
+  <script>window.ISHARA = window.ISHARA || {};</script>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="card header">
+      <div class="banner"></div>
+      <div class="head-body">
+        <div class="cover" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6.5C10.2 5 7.5 4.5 4 4.5v13c3.5 0 6.2.5 8 2 1.8-1.5 4.5-2 8-2v-13c-3.5 0-6.2.5-8 2z"></path>
+            <path d="M12 6.5v13"></path>
+          </svg>
+        </div>
+        <div class="head-text">
+          <h1 id="course-title"></h1>
+          <p class="role">Taught by <a id="course-teacher-link" href="#teacher"></a></p>
+          <div class="tags">
+            <span class="tag accent" id="course-level"></span>
+            <span class="tag" id="course-delivery"></span>
+            <span class="tag" id="course-place"></span>
+            <span class="tag" id="course-certificate"></span>
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b id="fact-duration"></b><span>Session length</span></div>
+        <div><b id="fact-price"></b><span>Price</span></div>
+        <div><b id="fact-start"></b><span>Starts</span></div>
+        <div><b id="fact-seats"></b><span>Seats per group</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+
+        <section class="card" id="about">
+          <h2>About this <em>course</em></h2>
+          <p id="course-description"></p>
+        </section>
+
+        <section class="card" id="learn">
+          <h2>What you will <em>learn</em></h2>
+          <ul class="list" id="course-learn"></ul>
+        </section>
+
+        <section class="card" id="syllabus">
+          <h2>Course <em>plan</em></h2>
+          <ol class="steps" id="course-plan"></ol>
+        </section>
+
+        <section class="card" id="audience">
+          <h2>Who this course is <em>for</em></h2>
+          <div class="chips" id="course-audience"></div>
+        </section>
+
+        <section class="card" id="teacher">
+          <h2>Your <em>teacher</em></h2>
+          <div class="teacher">
+            <div class="teacher-photo"><img id="teacher-photo-img" src="profile.png" alt="Teacher photo"></div>
+            <div class="teacher-text">
+              <h3 id="teacher-name"></h3>
+              <p class="teacher-role" id="teacher-role"></p>
+              <p id="teacher-bio"></p>
+              <a class="link-btn" id="teacher-profile-link" href="Teacher.html">View full profile</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="more-courses">
+          <h2>More courses by <em>this teacher</em></h2>
+          <div class="course-list" id="more-courses-list"></div>
+        </section>
+
+      </div>
+
+      <aside class="side">
+
+        <section class="card" id="schedule">
+          <h2>Schedule &amp; <em>place</em></h2>
+          <span class="status" id="course-status"></span>
+          <p class="note" id="course-venue"></p>
+          <table>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="price">
+          <h2>Course <em>fees</em></h2>
+          <p class="price" id="course-price"></p>
+          <table id="fees-table">
+            <tbody id="fees-body"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="enroll">
+          <h2>Ready to <em>start?</em></h2>
+          <div class="btns">
+            <a class="btn primary" id="see-courses" href="Teacher.html">See Courses</a>
+            <a class="btn" href="#schedule">See schedule</a>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <footer>&copy; 2026 ISHARA. All rights reserved.</footer>
+  </main>
+
+  <script src="data/_seed-utils.js"></script>
+  <script src="data/users-data.js"></script>
+  <script src="data/customer-data.js"></script>
+  <script src="data/interpreter-data.js"></script>
+  <script src="data/teacher-data.js"></script>
+  <script src="data/service-provider-data.js"></script>
+  <script src="data/courses-data.js"></script>
+  <script src="data/interpreter-requests-data.js"></script>
+  <script src="data/service-requests-data.js"></script>
+  <script src="data/course-requests-data.js"></script>
+  <script src="data/availability-data.js"></script>
+  <script src="data/verification-data.js"></script>
+  <script src="data/role-upgrade-data.js"></script>
+  <script src="data/notifications-data.js"></script>
+  <script src="data/analytics-data.js"></script>
+  <script src="shared/utilities/format.js"></script>
+  <script src="shared/utilities/validate.js"></script>
+  <script src="shared/scripts/bus.js"></script>
+  <script src="shared/scripts/store.js"></script>
+  <script src="services/user-service.js"></script>
+  <script src="services/profile-service.js"></script>
+  <script src="services/notification-service.js"></script>
+  <script src="services/availability-service.js"></script>
+  <script src="services/request-service.js"></script>
+  <script src="services/course-service.js"></script>
+  <script src="services/verification-service.js"></script>
+  <script src="services/analytics-service.js"></script>
+  <script src="services/settings-service.js"></script>
+  <script src="integration/current-user.js"></script>
+  <script src="integration/data-contracts.js"></script>
+  <script src="js/profile-common.js"></script>
+  <script src="js/Course.js"></script>
+</body>
+
+</html>
