@@ -8,9 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="images/logo.png">
     <link rel="stylesheet" href="css/request.css">
-    <script src="js/request.js" defer></script>
+    <script>window.ISHARA = window.ISHARA || {};</script>
 </head>
 
 <body>
@@ -60,7 +59,7 @@
 
     <main id="main">
         <article>
-            <form id="request_form" action="https://request.exe/post" method="post" autocomplete="on" novalidate>
+            <form id="request_form" method="post" autocomplete="on" novalidate>
 
                 <!-- 1. WHEN -->
                 <section class="step" aria-labelledby="when_title">
@@ -223,15 +222,16 @@
             <div class="card interpreter_info">
                 <p class="card__label">Your request goes to</p>
                 <div class="person">
-                    <div class="avatar" aria-hidden="true">IN</div>
+                    <div class="avatar" id="interpreter_avatar" aria-hidden="true">?</div>
                     <div>
-                        <h3>Interpreter name</h3>
-                        <p>Sign-language interpreter · Country</p>
+                        <h3 id="interpreter_name">No interpreter selected</h3>
+                        <p id="interpreter_details">Choose one from the list.</p>
                     </div>
                 </div>
-                <!-- Show only one of these two (remove or add "hidden") -->
-                <span class="chip chip--verified">✓ Verified</span>
-                <span class="chip chip--unverified" hidden>Not verified</span>
+                <dl class="person-facts" id="interpreter_facts"></dl>
+                <span class="chip chip--verified" id="chip_verified" hidden>✓ Verified</span>
+                <span class="chip chip--unverified" id="chip_unverified" hidden>Not verified</span>
+                <a class="change-link" id="interpreter_link" href="interpreters.html">Choose an interpreter</a>
             </div>
             <div class="card privacy">
                 <h3> Your privacy</h3>
@@ -245,6 +245,42 @@
     </main>
 
     <footer>&copy 2026 ISHARA</footer>
+
+    <!-- Same data and services as the profile pages -->
+    <script src="js/data/_seed-utils.js"></script>
+     <script src="js/data/Saved_requests.js"></script>
+        <script src="js/request.js"></script>
+    <script src="data/users-data.js"></script>
+    <script src="data/customer-data.js"></script>
+    <script src="data/interpreter-data.js"></script>
+    <script src="data/teacher-data.js"></script>
+    <script src="data/service-provider-data.js"></script>
+    <script src="data/courses-data.js"></script>
+    <script src="data/interpreter-requests-data.js"></script>
+    <script src="data/service-requests-data.js"></script>
+    <script src="saved-requests.js"></script>
+    <script src="data/course-requests-data.js"></script>
+    <script src="data/availability-data.js"></script>
+    <script src="data/verification-data.js"></script>
+    <script src="data/role-upgrade-data.js"></script>
+    <script src="data/notifications-data.js"></script>
+    <script src="data/analytics-data.js"></script>
+    <script src="shared/utilities/format.js"></script>
+    <script src="shared/utilities/validate.js"></script>
+    <script src="shared/scripts/bus.js"></script>
+    <script src="shared/scripts/store.js"></script>
+    <script src="services/user-service.js"></script>
+    <script src="services/profile-service.js"></script>
+    <script src="services/notification-service.js"></script>
+    <script src="services/availability-service.js"></script>
+    <script src="services/request-service.js"></script>
+    <script src="services/course-service.js"></script>
+    <script src="services/verification-service.js"></script>
+    <script src="services/analytics-service.js"></script>
+    <script src="services/settings-service.js"></script>
+    <script src="integration/current-user.js"></script>
+    <script src="integration/data-contracts.js"></script>
+    <script src="js/request.js"></script>
 </body>
 
 </html>

@@ -750,3 +750,35 @@ footer {
 .tile:last-child:nth-child(odd) {
     grid-column: 1 / -1;
 }
+/* ---------- Selected person: details list (filled by JavaScript) ---------- */
+.person-facts {
+    margin: 0 0 16px;
+    font-size: 14px;
+}
+
+.person-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.person-facts dt {
+    color: var(--text-muted);
+}
+
+.person-facts dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.change-link {
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+}

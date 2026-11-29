@@ -4,6 +4,7 @@ const timeInput = document.getElementById('start_time');
 const durationInput = document.getElementById('expected_duration');
 
 const inPersonRadio = document.getElementById('in_person');
+const remoteRadio = document.getElementById('remote');
 const locationDetails = document.getElementById('location_details');
 const locationFields = locationDetails.querySelectorAll('input, select, textarea');
 const placeType = document.getElementById('place_type');
@@ -21,6 +22,89 @@ const menuToggle = document.getElementById('menuToggle');
 const mobileNav = document.getElementById('mobileNav');
 const mainNav = document.getElementById('mainNav');
 const navIndicator = document.getElementById('navIndicator');
+
+// The interpreter is chosen by the page address, e.g. request.html?interpreter=inter-001
+const interpreterId = new URLSearchParams(window.location.search).get('interpreter');
+
+function findInterpreter(id) {
+    if (!id) return null;
+    if (ISHARA.publicData) return ISHARA.publicData.getInterpreterById(id) || null;
+    const list = ISHARA.seed?.interpreters || [];
+    return list.find(function (i) { return i.user_id === id; }) || null;
+}
+
+const interpreter = findInterpreter(interpreterId);
+
+// Add one "label: value" line to the side card (skipped when there is no value)
+function addFact(list, label, value) {
+    if (!value) return;
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const text = document.createElement('dd');
+    term.textContent = label;
+    text.textContent = value;
+    row.append(term, text);
+    list.appendChild(row);
+}
+
+function initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2)
+        .map(function (w) { return w[0]; }).join('').toUpperCase();
+}
+
+function methodLabel(method) {
+    return method === 'remote' ? 'Remote' : 'In person';
+}
+
+// Fade and block the methods that are not offered
+function limitMethods(methods) {
+    if (!methods || !methods.length) return;
+    inPersonRadio.disabled = !methods.some(function (m) { return m !== 'remote'; });
+    remoteRadio.disabled = !methods.includes('remote');
+    [inPersonRadio, remoteRadio].forEach(function (radio) {
+        if (radio.disabled) radio.checked = false;
+        radio.closest('label').style.opacity = radio.disabled ? '0.5' : '';
+    });
+}
+
+function isVerified(person) {
+    if (person.verification_status) return person.verification_status === 'approved';
+    const approved = ISHARA.publicData?.getAllApprovedInterpreters() || [];
+    return approved.some(function (i) { return i.user_id === person.user_id; });
+}
+
+// Fill the side card with the selected interpreter
+function showInterpreter() {
+    if (!interpreter) return;
+
+    const name = interpreter.full_name;
+    const place = [interpreter.location?.city, interpreter.location?.country].filter(Boolean).join(', ');
+    document.getElementById('interpreter_name').textContent = name;
+    document.getElementById('interpreter_details').textContent =
+        ['Sign-language interpreter', place].filter(Boolean).join(' · ');
+    document.getElementById('interpreter_avatar').textContent = initials(name);
+
+    const facts = document.getElementById('interpreter_facts');
+    facts.textContent = '';
+    addFact(facts, 'Languages', (interpreter.languages || []).join(', '));
+    addFact(facts, 'Experience', interpreter.years_experience ? interpreter.years_experience + ' years' : '');
+    addFact(facts, 'Works', (interpreter.service_methods || []).map(methodLabel).join(', '));
+    addFact(facts, 'Hourly rate', interpreter.hourly_rate
+        ? (ISHARA.util?.money
+            ? ISHARA.util.money(interpreter.hourly_rate, interpreter.currency)
+            : interpreter.hourly_rate + ' ' + (interpreter.currency || ''))
+        : '');
+    addFact(facts, 'Rating', interpreter.rating ? Number(interpreter.rating).toFixed(1) + ' / 5' : '');
+
+    const verified = isVerified(interpreter);
+    document.getElementById('chip_verified').hidden = !verified;
+    document.getElementById('chip_unverified').hidden = verified;
+
+    const link = document.getElementById('interpreter_link');
+    link.textContent = 'Choose another interpreter';
+
+    limitMethods(interpreter.service_methods);
+}
 
 // Show a red message right after the given element
 function showError(target, message) {
@@ -172,10 +256,18 @@ function validateForm() {
 form.addEventListener('submit', function (event) {
     event.preventDefault();
 
+    if (!interpreter) {
+        alert('No interpreter is selected. Please choose an interpreter first.');
+        return;
+    }
+
     if (validateForm()) {
         // Everything is OK -> continue to the review step here
-        saveRequest(collectFormData());
-     alert('Your request has been saved.');
+        if (saveRequest(collectFormData())) {
+            alert('Your request has been saved.');
+        } else {
+            alert('Your request could not be saved. Please try again.');
+        }
     } else {
         // Scroll to the first error so the user sees it
         const firstError = document.querySelector('.error-message');
@@ -245,6 +337,8 @@ resetIndicator();
 // The date picker does not allow past days
 dateInput.min = todayString();
 
+showInterpreter();
+
 // Correct state if the browser restores a previous choice
 toggleLocation();
 updateCounter();
@@ -253,40 +347,60 @@ window.addEventListener('pageshow', function () {
     updateCounter();
 });
 
-// Gather everything the user entered into one object
-function collectFormData() {
-    const where = form.querySelector('input[name="where"]:checked').value;
-    const purpose = form.querySelector('input[name="purpose"]:checked').value;
+// Demo customer. Replace with the ID of the logged-in customer.
+const CUSTOMER_ID = 'cust-001';
 
-    const data = {
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        status: 'pending',
-        date: dateInput.value,
-        startTime: timeInput.value,
-        duration: durationInput.value.trim(),
-        where: where,
-        purpose: purpose,
-        location: null
-    };
-
-    if (inPersonRadio.checked) {
-        data.location = {
-            placeType: placeType.value,
-            address: addressInput.value.trim(),
-            city: cityInput.value.trim(),
-            mapLink: mapInput.value.trim(),
-            phone: phoneInput.value.trim(),
-            accessNotes: notesInput.value.trim()
-        };
-    }
-
-    return data;
+// "30 minutes", "2 hours", "Half day"... -> number of minutes
+function durationInMinutes(text) {
+    const value = text.trim().toLowerCase();
+    if (value === 'half day') return 240;
+    if (value === 'one day') return 480;
+    return parseInt(value, 10) * (value.includes('hour') ? 60 : 1);
 }
 
-// Add the request to the saved list
+// Gather everything the user entered, in the format of the data file
+function collectFormData() {
+    const inPerson = inPersonRadio.checked;
+    const purpose = form.querySelector('input[name="purpose"]:checked');
+    const placeName = document.getElementById('place_name').value.trim();
+    const building = document.getElementById('building').value.trim();
+
+    return {
+        request_id: 'ir-' + Date.now(),
+        cust_id: CUSTOMER_ID,
+        inter_id: interpreter.user_id,
+        created_at: new Date().toISOString(),
+        appointment_datetime: new Date(dateInput.value + 'T' + timeInput.value).toISOString(),
+        expected_duration: durationInMinutes(durationInput.value),
+        service_method: inPerson ? 'on-site' : 'remote',
+        location: inPerson
+            ? [placeName, addressInput.value.trim(), building, cityInput.value.trim()].filter(Boolean).join(', ')
+            : null,
+        location_details: inPerson
+            ? { place_type: placeType.value, map_link: mapInput.value.trim(), phone: phoneInput.value.trim() }
+            : null,
+        online_platform: null,
+        purpose: purpose.closest('label').textContent.trim(),
+        preferences: { gender_preference: 'no_preference' },
+        additional_info: inPerson ? notesInput.value.trim() : '',
+        status: 'pending',
+        decision: null,
+        cancelled_at: null,
+        completed_at: null
+    };
+}
+
+// Add the request to the list saved in this browser.
+// saved-requests.js reads this list. Returns false if saving failed.
 function saveRequest(request) {
-    const requests = JSON.parse(localStorage.getItem('requests') || '[]');
-    requests.push(request);
-    localStorage.setItem('requests', JSON.stringify(requests));
+    const key = 'ishara_new_interpreter_requests';
+    try {
+        const requests = JSON.parse(localStorage.getItem(key) || '[]');
+        requests.push(request);
+        localStorage.setItem(key, JSON.stringify(requests));
+        ISHARA.seed?.interpreterRequests?.push(request);
+        return true;
+    } catch (e) {
+        return false;
+    }
 }
