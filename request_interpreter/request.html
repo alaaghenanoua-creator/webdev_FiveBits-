@@ -4,152 +4,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>ISHARA – Request an interpreter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/request.css">
     <script src="js/request.js" defer></script>
-
 </head>
 
 <body>
-      <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="logo" href="#" aria-label="ISHARA home">ishara<span>.</span></a>
-      <a class="btn btn--ghost" href="#">Sign in</a>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- ========== Top bar (same as the main page) ========== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html#home" class="brand">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html#home">Home</a>
+        <a class="nav-link" href="index.html#how-it-works">How it works</a>
+        <a class="nav-link active" href="index.html#interpreters" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="index.html#providers">Providers</a>
+        <a class="nav-link" href="index.html#courses">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+        <a class="login-link" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
     </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="index.html#interpreters">Interpreters</a>
+      <a href="index.html#providers">Providers</a>
+      <a href="index.html#courses">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
   </header>
-    <main>
+
+    <!-- ========== Page title ========== -->
+    <div class="page-intro">
+        <h1>Request an interpreter</h1>
+        <p>Tell us when, where and why. It only takes a minute.</p>
+    </div>
+
+    <main id="main">
         <article>
-            <form action="https://request.exe/post" methos="post" enctype="multipart/form-data">
-                <fieldset>
-                    <legend id="When">
-                        <h2><span id="first">1 </span> WHEN</h2>
+            <form id="request_form" action="https://request.exe/post" method="post" autocomplete="on" novalidate>
 
+                <!-- 1. WHEN -->
+                <section class="step" aria-labelledby="when_title">
+                    <h2 id="when_title"><span class="badge">1</span> When</h2>
+                    <div class="when-grid">
                         <div class="field">
-                            <label for="Date">Date :</label>
-                            <input type="date" id="Date" name="date" placeholder="dd/mm/yyyy">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" autocomplete="off" required>
                         </div>
                         <div class="field">
-                            <label for="start_time">Start Time:</label>
-                            <input type="TIME" id="start_time" name="atert_time">
+                            <label for="start_time">Start time</label>
+                            <input type="time" id="start_time" name="start_time" autocomplete="off" required>
                         </div>
-                        <div class="field">
-                            <label for="expected_duration">Expected Duration:</label>
-                            <input id="expected_duration" name="duration" list="durations">
+                        <div class="field field--wide">
+                            <label for="expected_duration">Expected duration</label>
+                            <input type="text" id="expected_duration" name="duration" list="durations"
+                                placeholder="Choose or type, e.g. 1 hour" autocomplete="off" required>
                             <datalist id="durations">
-                                <option value="30 minutes">
-                                <option value="1 hour">
-                                <option value="2 hours">
-                                <option value="5 hours">
-                                <option value="half day">
-                                <option value="one day">
-                                </datalist>
+                                <option value="30 minutes"></option>
+                                <option value="1 hour"></option>
+                                <option value="2 hours"></option>
+                                <option value="5 hours"></option>
+                                <option value="Half day"></option>
+                                <option value="One day"></option>
+                            </datalist>
                         </div>
+                    </div>
+                </section>
 
-                    </legend>
-                    <legend id="Where">
-                        <h2><span id="second">2 </span> WHERE</h2>
-                        <div class="in_person">
-                            <label for="in_person">In Person</label>
-                            <input type="radio" name="where" id="in_person">
-                            <caption>The interpreter comes to you</caption>
+                <!-- 2. WHERE -->
+                <section class="step" aria-labelledby="where_title">
+                    <h2 id="where_title"><span class="badge">2</span> Where</h2>
 
+                    <div class="choices" id="where_choices" role="radiogroup" aria-labelledby="where_title">
+                        <label class="choice">
+                            <span class="choice__icon" aria-hidden="true">📍</span>
+                            <span class="choice__text">
+                                <strong>In person</strong>
+                                <small>The interpreter comes to you</small>
+                            </span>
+                            <input type="radio" name="where" id="in_person" value="in_person">
+                        </label>
+                        <label class="choice">
+                            <span class="choice__icon" aria-hidden="true">💻</span>
+                            <span class="choice__text">
+                                <strong>Remote (video call)</strong>
+                                <small>You get a video link after the interpreter accepts</small>
+                            </span>
+                            <input type="radio" name="where" id="remote" value="remote">
+                        </label>
+                    </div>
+
+                    <!-- Shown only when "In person" is selected -->
+                    <div class="location-details" id="location_details" hidden>
+                        <h3>Meeting place</h3>
+                        <p class="hint">Your exact address is shared only after the interpreter accepts.</p>
+
+                        <div class="field">
+                            <label for="place_type">Type of place</label>
+                            <select id="place_type" name="place_type" disabled>
+                                <option value="">Choose a type</option>
+                                <option value="home">Home</option>
+                                <option value="office">Office or workplace</option>
+                                <option value="school">School or university</option>
+                                <option value="health">Health facility</option>
+                                <option value="public">Public administration</option>
+                                <option value="other">Other</option>
+                            </select>
                         </div>
-                        <div class="remote">
-
-                            <label for="remote">Remote (video call)</label>
-                            <input type="radio" name="where" id="remote">
-                            <caption>You get a video link after the accept</caption>
-
+                        <div class="field">
+                            <label for="place_name">Place name <span class="optional">optional</span></label>
+                            <input type="text" id="place_name" name="place_name" maxlength="100"
+                                autocomplete="organization" placeholder="e.g. City Hall" disabled>
                         </div>
-                    </legend>
-
-                    <legend id="purpose">
-                        <h2><span id="sthird">2 </span> Purpose</h2>
-                        <caption>Choose a general category only.Please don't include diagnoses, case numbers or other
-                            personal
-                            details</caption>
-                        <div class="purpose">
-
-                            <div class="left"></div>
-                            <input type="radio" name="purpose" id="medical_appointemetn">
-                            <label for="medical_appointemetn">Medical appointment</label>
-                            <input type="radio" name="purpose" id="education">
-                            <label for="education">Education</label>
-                            <input type="radio" name="purpose" id="public_service">
-                            <label for="public_service">Public service</label>
-                            <input type="radio" name="purpose" id="other">
-                            <label for="other">Other</label>
+                        <div class="field field--wide">
+                            <label for="address">Street address</label>
+                            <input type="text" id="address" name="address" maxlength="150"
+                                autocomplete="address-line1" placeholder="e.g. 12 Main Street" disabled>
                         </div>
-                        <div class="right">
-                            <input type="radio" name="purpose" id="legal_administrative">
-                            <label for="legal_administrative">Legal or administrarive</label>
-                            <input type="radio" name="purpose" id="employement_interview">
-                            <label for="employement_interview">Employement or interview</label>
-                            <input type="radio" name="purpose" id="family_personal_events">
-                            <label for="family_personal_events">Family or personal event</label>
-
+                        <div class="field">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" maxlength="80"
+                                autocomplete="address-level2" placeholder="Enter your city" disabled>
                         </div>
-
+                        <div class="field">
+                            <label for="building">Building, floor, room <span class="optional">optional</span></label>
+                            <input type="text" id="building" name="building" maxlength="100"
+                                autocomplete="address-line2" placeholder="e.g. Block B, 2nd floor, room 14" disabled>
                         </div>
-                    </legend>
-
-                    <legend id="communiction_preferences">
-                        <h2><span id="fourth">4 </span> Communication preferences</h2>
-                        <div class="help">
-
-                            <h4>Anything that helps ?</h4>
-                            <input type="checkbox" name="deaf_interpreter" id="deaf_interpreter">
-                            <label for="deaf_interpreter">A Deaf interpreter is preferred</label>
-                            <input type="checkbox" name="tactile_signing" id="tactile_signing">
-                            <label for="tactile_signing">Tactile signing</label>
-                            <input type="checkbox" name="lip_reading" id="lip_reading">
-                            <label for="lip_reading">Lip_reading support</label>
-                            <input type="checkbox" name="written_backup" id="written_backup">
-                            <label for="written_backup">Written backup (note or text)</label>
-                            <h4>Additional informtion</h4>
-                            <caption>For example: "It's a group meeting with 6 people." Please don;t include medical or
-                                legal details.</caption>
-                            <input type="text" id="additional">
-
-
+                        <div class="field">
+                            <label for="map_link">Map link <span class="optional">optional</span></label>
+                            <input type="url" id="map_link" name="map_link" autocomplete="off"
+                                placeholder="https://maps.google.com/..." disabled>
                         </div>
-                    </legend>
+                        <div class="field">
+                            <label for="contact_phone">Phone for text messages <span
+                                    class="optional">optional</span></label>
+                            <input type="tel" id="contact_phone" name="contact_phone" autocomplete="tel"
+                                inputmode="tel" placeholder="Include your country code" disabled>
+                        </div>
+                        <div class="field field--wide">
+                            <label for="access_notes">Meeting point and access instructions <span
+                                    class="optional">optional</span></label>
+                            <textarea id="access_notes" name="access_notes" rows="3" maxlength="300"
+                                autocomplete="off"
+                                placeholder="e.g. Meet at the main entrance. Parking is behind the building."
+                                disabled></textarea>
+                            <small class="counter" id="notes_counter">0 / 300</small>
+                        </div>
+                    </div>
+                </section>
 
-                </fieldset>
+                <!-- 3. PURPOSE -->
+                <section class="step" aria-labelledby="purpose_title">
+                    <h2 id="purpose_title"><span class="badge">3</span> Purpose</h2>
+                    <p class="hint">Choose a general category only. Please don't include diagnoses, case numbers or
+                        other personal details.</p>
+
+                    <div class="purpose-grid" id="purpose_choices" role="radiogroup" aria-labelledby="purpose_title">
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="medical">
+                            Medical appointment
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="legal_administrative">
+                            Legal or administrative
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="education">
+                           Education
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="employment_interview">
+                          Employment or interview
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="public_service">
+                           Public service
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="family_event">
+                          Family or personal event
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="other">
+                           Other
+                        </label>
+                    </div>
+                </section>
+
+                <div class="actions">
+                    <button type="reset" id="cancel_btn" class="btn">Cancel</button>
+                    <button type="submit" id="review_btn" class="btn">Review request <span
+                            aria-hidden="true">→</span></button>
+                </div>
             </form>
-            <button id="review_btn" class="btn">Review request</button>
-            <button id="cancel_btn" class="btn">Cancel</button>
         </article>
 
         <aside>
-            <div class="interpreter_info">
-                <p>Your request goes to</p>
-                <h3>Intrepreter_firstname_lastname</h3>
-                <p>Sign-language interpreter. Country</p>
-                <p>Verified</p>
-                <p>Not verified</p>
+            <div class="card interpreter_info">
+                <p class="card__label">Your request goes to</p>
+                <div class="person">
+                    <div class="avatar" aria-hidden="true">IN</div>
+                    <div>
+                        <h3>Interpreter name</h3>
+                        <p>Sign-language interpreter · Country</p>
+                    </div>
+                </div>
+                <!-- Show only one of these two (remove or add "hidden") -->
+                <span class="chip chip--verified">✓ Verified</span>
+                <span class="chip chip--unverified" hidden>Not verified</span>
             </div>
-            <div class="privacy">
-                <h3>Your privacy</h3>
-                <p>Only the interpreter and ISHARA administrators can see this request</p>
-                <p>Your exact address is shared only after he accepts.</p>
-                <p>You can camcel at any time from your dashboard.</p>
+            <div class="card privacy">
+                <h3> Your privacy</h3>
+                <ul>
+                    <li>Only the interpreter and ISHARA administrators can see this request.</li>
+                    <li>Your exact address is shared only after the interpreter accepts.</li>
+                    <li>You can cancel at any time from your dashboard.</li>
+                </ul>
             </div>
-
-
-
         </aside>
-
-
-
     </main>
-    <footer>
 
-    </footer>
-
-
-  
+    <footer>&copy 2026 ISHARA</footer>
 </body>
 
 </html>
