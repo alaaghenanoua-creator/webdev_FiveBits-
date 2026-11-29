@@ -141,15 +141,18 @@
 html {
     scroll-behavior: smooth;
 }
-
 body {
+    min-height: 100vh;
     margin: 0;
     font-family: var(--font-body);
     font-size: var(--fs-md);
     line-height: var(--lh-body);
-    color: var(--ink);
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
+
+    background-image: url("5.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 img,
@@ -919,10 +922,14 @@ html, body { height: 100%; overflow: hidden; }
   height: 100vh; height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-  /* one continuous blend: white on the left melting into peach on the right */
-  background: linear-gradient(90deg, #fff 0%, #fff 22%, var(--peach-50) 52%, var(--peach-100) 100%);
-}
 
+  /* background image */
+  background-color: var(--bg);   /* fallback if the image fails to load */
+ 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 /* shared small pieces */
 .eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
@@ -1164,6 +1171,28 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
 /* "Already have an account?" stays pinned under the scroll area */
 .panel-foot.register { margin-top: var(--sp-3); padding-top: var(--sp-3); }
 
+
+/*styling the file input field*/
+.field input[type="file"] {
+  display: block; width: 100%;
+  font: inherit; font-size: var(--fs-sm); color: var(--ink-soft);
+  background: var(--bg);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: .6rem; cursor: pointer;
+}
+.field input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700;
+  margin-right: var(--sp-3); padding: .35rem .9rem;
+  border: 0; border-radius: 999px;
+  background: var(--brand-100); color: var(--brand-700);
+  cursor: pointer;
+}
+.field input[type="file"]:hover { border-color: var(--brand-600); }
+.field input[type="file"]:focus-visible { border-color: var(--brand-600); box-shadow: var(--ring); }
+.field input[type="file"][aria-invalid="true"] {
+  border-color: var(--error); background: var(--error-bg);
+}
 /* ---------- Short screens ---------- */
 @media (max-height: 820px) {
   #panel-details .panel-head h1 { font-size: 24px; margin-bottom: 10px; }
@@ -1187,3 +1216,9 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
 @media (max-height: 700px) {
   .auth-card { padding: 20px 24px; }
 }
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: minmax(0, 1fr); }
+  .auth-aside { display: none; }
+  .auth { padding-inline: var(--sp-4); }
+}
+
