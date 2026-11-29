@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="request_provider.css">
+    <link rel="stylesheet" href="css/request_provider.css">
     <!-- Creates ISHARA, which the data files need -->
     <script>window.ISHARA = window.ISHARA || {};</script>
 </head>
@@ -20,7 +20,7 @@
   <header class="site-header" id="siteHeader">
     <div class="container nav-wrap">
       <a href="index.html#home" class="brand">
-        <img src="1.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
         <span>ISHARA</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
@@ -188,6 +188,9 @@
 
     <!-- Same data and services as the profile pages -->
     <script src="data/_seed-utils.js"></script>
+        <script src="js/request_provider.js"></script>
+            <script src="js/data/Saved_requests.js"></script>
+            <script src="js/data/Saved-provider-data.js"></script>
     <script src="data/users-data.js"></script>
     <script src="data/customer-data.js"></script>
     <script src="data/interpreter-data.js"></script>
@@ -196,7 +199,7 @@
     <script src="data/courses-data.js"></script>
     <script src="data/interpreter-requests-data.js"></script>
     <script src="data/service-requests-data.js"></script>
-    <script src="saved-requests.js"></script>
+    <script src="../request_interpreter/saved-requests.js"></script>
     <script src="data/course-requests-data.js"></script>
     <script src="data/availability-data.js"></script>
     <script src="data/verification-data.js"></script>
@@ -218,7 +221,7 @@
     <script src="services/settings-service.js"></script>
     <script src="integration/current-user.js"></script>
     <script src="integration/data-contracts.js"></script>
-    <script src="request_provider.js"></script>
+    <script src="../request_interpreter/request_provider.js"></script>
 </body>
 
 </html>
