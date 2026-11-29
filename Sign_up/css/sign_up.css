@@ -1171,28 +1171,6 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
 /* "Already have an account?" stays pinned under the scroll area */
 .panel-foot.register { margin-top: var(--sp-3); padding-top: var(--sp-3); }
 
-
-/*styling the file input field*/
-.field input[type="file"] {
-  display: block; width: 100%;
-  font: inherit; font-size: var(--fs-sm); color: var(--ink-soft);
-  background: var(--bg);
-  border: 1.5px dashed var(--line);
-  border-radius: var(--radius-sm);
-  padding: .6rem; cursor: pointer;
-}
-.field input[type="file"]::file-selector-button {
-  font: inherit; font-weight: 700;
-  margin-right: var(--sp-3); padding: .35rem .9rem;
-  border: 0; border-radius: 999px;
-  background: var(--brand-100); color: var(--brand-700);
-  cursor: pointer;
-}
-.field input[type="file"]:hover { border-color: var(--brand-600); }
-.field input[type="file"]:focus-visible { border-color: var(--brand-600); box-shadow: var(--ring); }
-.field input[type="file"][aria-invalid="true"] {
-  border-color: var(--error); background: var(--error-bg);
-}
 /* ---------- Short screens ---------- */
 @media (max-height: 820px) {
   #panel-details .panel-head h1 { font-size: 24px; margin-bottom: 10px; }
@@ -1221,4 +1199,24 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
   .auth-aside { display: none; }
   .auth { padding-inline: var(--sp-4); }
 }
-
+/* File upload fields — load AFTER 1.css */
+.field input[type="file"] {
+  display: block; width: 100%;
+  font: inherit; font-size: var(--fs-sm); color: var(--ink-soft);
+  background: var(--bg);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: .6rem; cursor: pointer;
+}
+.field input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 700;
+  margin-right: var(--sp-3); padding: .35rem .9rem;
+  border: 0; border-radius: 999px;
+  background: var(--brand-100); color: var(--brand-700);
+  cursor: pointer;
+}
+.field input[type="file"]:hover { border-color: var(--brand-600); }
+.field input[type="file"]:focus-visible { border-color: var(--brand-600); box-shadow: var(--ring); }
+.field input[type="file"][aria-invalid="true"] {
+  border-color: var(--error); background: var(--error-bg);
+}

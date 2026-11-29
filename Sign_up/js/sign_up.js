@@ -1,6 +1,15 @@
 /* sign_up.js — role step -> details step inside one card (no page change). */
 
-var STORAGE_KEY = 'newEntries';
+var STORAGE_KEY = 'newAccounts';
+
+// The list used by each account type: ISHARA.seed.<name>
+// Check these against the name written in each data file.
+var LISTS_BY_ROLE = {
+  customer:    'customers',
+  interpreter: 'interpreters',
+  provider:    'providers',
+  teacher:     'teachers'
+};
 
 function getStored() {
   try {
@@ -11,29 +20,28 @@ function getStored() {
   }
 }
 
-// Adds the previously saved objects back into siteData on every page load
-getStored().forEach(function (entry) {
-  (siteData[entry.list] = siteData[entry.list] || []).push(entry.data);
-});
+function addToList(role, obj) {
+  ISHARA.seed = ISHARA.seed || {};
+  var name = LISTS_BY_ROLE[role];
+  (ISHARA.seed[name] = ISHARA.seed[name] || []).push(obj);
+}
+
+// Adds the previously saved accounts back on every page load
+getStored().forEach(function (entry) { addToList(entry.role, entry.data); });
 
 (function () {
   'use strict';
 
   var form = document.getElementById('details-form');
-  if (!form) return;                         // other pages only need the saved entries above
+  if (!form) return;
+
+  var ID_PREFIX = { customer: 'cust', interpreter: 'inter', provider: 'prov', teacher: 'teach' };
 
   var TITLES = {
     customer:    'Your details',
     interpreter: 'Your details · Interpreter',
     provider:    'Your details · Service provider',
     teacher:     'Your details · Teacher'
-  };
-
-  // Change the text in quotes to match the name="..." attributes in sign_up.html
-  var FIELDS = {
-    name: 'name', city: 'city', mode: 'mode', gender: 'gender', date: 'date',
-    languages: 'languages', speciality: 'speciality',
-    category: 'category', services: 'services'
   };
 
   var panelRoles   = document.getElementById('panel-roles');
@@ -143,64 +151,53 @@ getStored().forEach(function (entry) {
   }
 
   /* ---------- Collect the entered info as a new object ---------- */
-  function getValues(key) {
-    var values = [];
-    form.querySelectorAll('[name="' + FIELDS[key] + '"], [name="' + FIELDS[key] + '[]"]').forEach(function (f) {
-      if (f.matches(':disabled')) return;
-      if ((f.type === 'checkbox' || f.type === 'radio') && !f.checked) return;
-      if (f.multiple && f.options) {
-        Array.prototype.forEach.call(f.selectedOptions, function (o) { values.push(o.value); });
-      } else if (f.value.trim()) {
-        values.push(f.value.trim());
+  var NUMBERS = ['hourly_rate', 'years_experience'];
+  var LISTS = ['languages', 'service_methods', 'services'];
+
+  function buildObject(role) {
+    var obj = { user_id: ID_PREFIX[role] + '-' + Date.now() };
+
+    activeFields().concat(Array.from(form.querySelectorAll('textarea:enabled'))).forEach(function (f) {
+      var key = (f.name || f.id).replace('[]', '');
+      // passwords are never written to the data file
+      if (!key || f.type === 'password' || f.id === 'password' || f.dataset.match) return;
+      if (['submit', 'button', 'reset'].indexOf(f.type) !== -1) return;
+      if (f.type === 'radio' && !f.checked) return;
+
+      if (f.type === 'file') {
+        obj[key] = f.files[0] ? f.files[0].name : null;
+      } else if (f.type === 'checkbox') {
+        var several = form.querySelectorAll('[name="' + f.name + '"]').length > 1;
+        if (!several && LISTS.indexOf(key) === -1) { obj[key] = f.checked; return; }
+        obj[key] = obj[key] || [];
+        if (f.checked) obj[key].push(f.value);
+      } else if (f.multiple) {
+        obj[key] = Array.from(f.selectedOptions, function (o) { return o.value; });
+      } else if (LISTS.indexOf(key) !== -1) {
+        obj[key] = f.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+      } else if (NUMBERS.indexOf(key) !== -1) {
+        obj[key] = f.value.trim() ? Number(f.value) : null;
+      } else {
+        obj[key] = f.value.trim();
       }
     });
-    return values;
-  }
 
-  function getValue(key) { return getValues(key).join(' '); }
-
-  // allows "Arabic, French" typed in one input, or several checkboxes
-  function getList(key) {
-    return getValues(key).join(',').split(',')
-      .map(function (s) { return s.trim(); })
-      .filter(Boolean);
-  }
-
-  function addNewObject(role) {
-    var listName = role + 's';               // interpreters, providers, customers, teachers
-    var list = siteData[listName] || [];
-    var name = getValue('name');
-
-    var obj = {
-      id: list.reduce(function (max, item) { return Math.max(max, item.id); }, 0) + 1,
-      name: name,
-      city: getValue('city')
-    };
-
-    if (role === 'interpreter') {
-      obj.mode = getValue('mode');
-      obj.gender = getValue('gender');
-      obj.date = getValue('date');           // "week" or "month"
-      obj.languages = getList('languages');
-      obj.speciality = getValue('speciality');
-      obj.availability = obj.date ? 'Available this ' + obj.date : '';
-    } else if (role === 'provider') {
-      obj.category = getValue('category');
-      obj.mode = getValue('mode');
-      obj.services = getList('services');
-      obj.availability = 'Registration open';
+    if ('city' in obj || 'country' in obj) {
+      obj.location = { city: obj.city || '', country: obj.country || '' };
+      delete obj.city;
+      delete obj.country;
     }
+    if (role !== 'customer') obj.verification_status = 'pending';
+    return obj;
+  }
 
-    obj.initials = name.split(/\s+/).map(function (w) { return w.charAt(0); })
-      .join('').slice(0, 2).toUpperCase();
-
-    // save first, so a failed save does not leave a half-added entry
+  /* ---------- Save the new account ---------- */
+  function saveAccount(role) {
+    var obj = buildObject(role);
     var stored = getStored();
-    stored.push({ list: listName, data: obj });
+    stored.push({ role: role, data: obj });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-
-    list.push(obj);
-    siteData[listName] = list;
+    addToList(role, obj);
     return obj;
   }
 
@@ -225,19 +222,14 @@ getStored().forEach(function (entry) {
 
     summary.hidden = true;
 
-    if (!getValue('name')) {
-      alert('Not saved: no name was found. Check the FIELDS names in sign_up.js.');
-      return;
-    }
-
     try {
-      var created = addNewObject(roleInput.value);
-      console.log('New object:', created);
+      var created = saveAccount(roleInput.value);
+      console.log('New account:', created);
       alert('Your information has been saved.');
       form.reset();
     } catch (err) {
       console.error(err);
-      alert('Your information could not be saved.');
+      alert('Not saved: ' + err.message);
     }
   });
 
