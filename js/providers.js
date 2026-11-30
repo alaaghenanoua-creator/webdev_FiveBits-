@@ -7,6 +7,9 @@ const count = document.querySelector("#provider-count")
 const users = ISHARA.seed.users;
 const providerProfiles = ISHARA.seed.providers;
 
+//to check the version of the page 
+const isLoggedIn = document.body.dataset.user === "true";
+
 //connect users with their provider profiles
 const providers = users
     .filter(user => user.roles.includes("service_provider"))
@@ -69,11 +72,15 @@ function displayProviders(providers) {
 
                 <p><strong>Methods:</strong> ${provider.mode.join(", ")}</p>
             </div>
-
             <div class="card-buttons">
-                <button class="outline-btn">View profile</button>
-                <button class="main-btn">Send request</button>
-            </div>
+    <button class="outline-btn">View profile</button>
+    <a href="${isLoggedIn ? 'request.html' : '../loginpage/login.html'}"
+       class="main-btn">
+        Send request
+    </a>
+</div>
+
+
         `;
 
         container.appendChild(card);

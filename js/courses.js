@@ -12,6 +12,9 @@ const cityFilter = document.querySelector("#city-filter");
 const courses = ISHARA.seed.courses;
 
 
+//to check the version of the page 
+const isLoggedIn = document.body.dataset.user === "true";
+
 // Display courses
 function displayCourses(courses) {
 

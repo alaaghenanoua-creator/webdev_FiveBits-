@@ -7,6 +7,10 @@ const count = document.querySelector("#interpreter-count");
 const users = ISHARA.seed.users;
 const interpreterProfiles = ISHARA.seed.interpreters;
 
+
+//to check the version of the page 
+const isLoggedIn = document.body.dataset.user === "true";
+
 const interpreters = users
     .filter(user => user.roles.includes("interpreter"))
     .map(user => {
@@ -64,9 +68,13 @@ function displayInterpreters(interpreters) {
             </div>
 
             <div class="card-buttons">
-                <button class="outline-btn">View profile</button>
-                <button class="main-btn">Send request</button>
-            </div>
+    <button class="outline-btn">View profile</button>
+
+    <a href="${isLoggedIn ? 'request.html' : '../loginpage/login.html'}"
+       class="main-btn">
+        Send request
+    </a>
+</div>
         `;
 
         container.appendChild(card);
