@@ -1,3 +1,8 @@
+/* ============================================================
+   ISHARA — Teacher profile records
+   An interpreter-teacher has both an interpreter record and a
+   teacher record under the same central user_id.
+   ============================================================ */
 (function () {
   "use strict";
 

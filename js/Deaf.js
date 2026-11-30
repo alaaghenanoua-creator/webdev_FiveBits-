@@ -1,57 +1,70 @@
-(function () {
-  "use strict";
+function valueOrDash(value) {
+  return value ? String(value) : "—";
+}
 
-  var P = window.ProfilePage;
-  var U = ISHARA.util;
+function showProfile() {
+  const customers = ISHARA.store.get().customers;
+  const id = getId() || (customers[0] || {}).user_id;
+  const user = id ? ISHARA.services.user.getById(id) : null;
+  const customer = id ? ISHARA.services.profile.getCustomer(id) : null;
 
-  function value(v) { return v ? String(v) : "—"; }
+  if (!user || !customer || !user.roles.includes("customer")) {
+    notFound();
+    return;
+  }
 
-  var customers = ISHARA.store.get().customers;
-  var id = P.getId() || (customers[0] || {}).user_id;
-  var user = id ? ISHARA.services.user.getById(id) : null;
-  var c = id ? ISHARA.services.profile.getCustomer(id) : null;
-  if (!user || !c || user.roles.indexOf("customer") === -1) { P.notFound(); return; }
+  const needs = customer.interpreter_needs || [];
+  const access = customer.accessibility_needs || [];
+  const city = placeText(customer.location);
 
   document.title = user.full_name + " – ISHARA";
 
-  var needs = c.interpreter_needs || [];
-  var access = c.accessibility_needs || [];
-  var place = P.place(c.location);
+  setText("#user-name", user.full_name);
+  showPhoto(document.querySelector("#profile-photo"), customer.profile_picture, user.full_name);
+  setTextOrHide("#user-location-tag", city);
 
-  P.text("user-name", user.full_name);
-  P.setPhoto(P.$("profile-photo"), c.profile_picture, user.full_name);
-  if (place) P.text("user-location-tag", place); else P.hide("#user-location-tag");
+  setText("#fact-sign", valueOrDash(customer.sign_language));
+  setText("#fact-communication", valueOrDash(customer.communication));
+  setText("#fact-interpreter", needs.length > 0 ? "Yes" : "No");
 
-  P.text("fact-sign", value(c.sign_language));
-  P.text("fact-communication", value(c.communication));
-  P.text("fact-interpreter", needs.length ? "Yes" : "No");
+  setText("#user-bio", customer.bio || "This member has not written a bio yet.");
 
-  P.text("user-bio", c.bio || "This member has not written a bio yet.");
+  setText("#sign-language", valueOrDash(customer.sign_language));
+  setText("#other-languages", valueOrDash(customer.other_languages));
+  setText("#communication", valueOrDash(customer.communication));
+  setText("#reading-writing", valueOrDash(customer.reading_writing));
 
-  P.text("sign-language", value(c.sign_language));
-  P.text("other-languages", value(c.other_languages));
-  P.text("communication", value(c.communication));
-  P.text("reading-writing", value(c.reading_writing));
-
-  if (access.length) P.chips("accessibility-list", access); else P.hide("#accessibility");
-  if (needs.length) P.chips("interpreter-needs-list", needs); else P.hide("#interpreter-needs");
-
-  P.text("personal-name", user.full_name);
-  P.text("user-location", value([c.address, place].filter(Boolean).join(", ")));
-  P.text("member-since", U.fmtDate(user.created_at));
-
-  P.text("contact-phone", value(user.phone));
-  P.text("contact-email", value(user.email));
-
-  var ec = c.emergency_contact;
-  if (ec && ec.name) {
-    P.text("emergency-name", value(ec.name));
-    P.text("emergency-relation", value(ec.relation));
-    P.text("emergency-phone", value(ec.phone));
+  if (access.length > 0) {
+    addChips("#accessibility-list", access);
   } else {
-    P.hide("#emergency");
+    hide("#accessibility");
   }
 
-  var message = P.$("message-link");
-  if (message && user.email) message.href = "mailto:" + user.email;
-})();
+  if (needs.length > 0) {
+    addChips("#interpreter-needs-list", needs);
+  } else {
+    hide("#interpreter-needs");
+  }
+
+  setText("#personal-name", user.full_name);
+  setText("#user-location", valueOrDash([customer.address, city].filter(Boolean).join(", ")));
+  setText("#member-since", ISHARA.util.fmtDate(user.created_at));
+
+  setText("#contact-phone", valueOrDash(user.phone));
+  setText("#contact-email", valueOrDash(user.email));
+
+  const emergency = customer.emergency_contact;
+  if (emergency && emergency.name) {
+    setText("#emergency-name", valueOrDash(emergency.name));
+    setText("#emergency-relation", valueOrDash(emergency.relation));
+    setText("#emergency-phone", valueOrDash(emergency.phone));
+  } else {
+    hide("#emergency");
+  }
+
+  if (user.email) {
+    setLink("#message-link", "mailto:" + user.email);
+  }
+}
+
+showProfile();

@@ -1,117 +1,218 @@
-(function () {
-  "use strict";
+const type = document.body.dataset.type;
+const list = document.querySelector("#dir-list");
+const count = document.querySelector("#dir-count");
+const search = document.querySelector("#search");
 
-  var P = window.ProfilePage;
-  var U = ISHARA.util;
-  var type = document.body.getAttribute("data-type");
-
-  function chips(items) {
-    var list = (items || []).slice(0, 3);
-    if (!list.length) return "";
-    return "<div class=\"chips\">" + list.map(function (i) {
-      return "<span class=\"chip\">" + P.esc(i) + "</span>";
-    }).join("") + "</div>";
-  }
-
-  function card(o) {
-    return "<a class=\"dir-card\" href=\"" + o.href + "\" data-search=\"" + P.esc(o.search.toLowerCase()) + "\">" +
-      "<div class=\"dir-top\"><div class=\"dir-photo\"><img src=\"profile.png\" alt=\"\" data-photo=\"" +
-      P.esc(o.photo || "") + "\" data-name=\"" + P.esc(o.name) + "\"></div>" +
-      "<div><h2>" + P.esc(o.name) + "</h2><p class=\"dir-sub\">" + P.esc(o.sub) + "</p></div></div>" +
-      (o.desc ? "<p class=\"dir-desc\">" + P.esc(o.desc) + "</p>" : "") +
-      chips(o.chips) +
-      "<div class=\"dir-foot\"><span>" + o.foot + "</span><span class=\"dir-link\">View profile →</span></div></a>";
-  }
-
-  var builders = {
-    interpreters: function () {
-      return ISHARA.publicData.getAllApprovedInterpreters().map(function (p) {
-        var place = P.place(p.location);
-        return {
-          href: "InterpreterProfile.html?id=" + encodeURIComponent(p.user_id),
-          photo: p.profile_picture, name: p.full_name,
-          sub: place || "Sign language interpreter",
-          chips: p.languages,
-          foot: "<b>" + P.esc(U.money(p.hourly_rate, p.currency)) + "</b> / hour" +
-            (p.rating ? " · ★ " + Number(p.rating).toFixed(1) : ""),
-          search: [p.full_name, place].concat(p.languages || []).join(" ")
-        };
-      });
-    },
-    teachers: function () {
-      var courses = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
-      return ISHARA.publicData.getAllApprovedTeachers().map(function (t) {
-        var count = courses.filter(function (c) { return c.creator_user_id === t.user_id; }).length;
-        return {
-          href: "Teacher.html?id=" + encodeURIComponent(t.user_id),
-          photo: t.profile_picture, name: t.full_name,
-          sub: "Sign language teacher" + (t.years_experience ? " · " + t.years_experience + "+ years" : ""),
-          chips: t.specialties,
-          foot: "<b>" + count + "</b> " + (count === 1 ? "course" : "courses"),
-          search: [t.full_name].concat(t.specialties || []).join(" ")
-        };
-      });
-    },
-    providers: function () {
-      return ISHARA.publicData.getAllApprovedServiceProviders().map(function (p) {
-        var name = p.organization_name || p.full_name;
-        var place = P.place(p.location);
-        var prices = p.services.map(function (s) { return s.price; }).filter(Number.isFinite);
-        var from = prices.length ? "From <b>" + P.esc(U.money(Math.min.apply(null, prices), p.services[0].currency)) + "</b>" : "";
-        return {
-          href: "ProviderProfile.html?id=" + encodeURIComponent(p.user_id),
-          photo: p.profile_picture, name: name,
-          sub: p.service_type + (place ? " · " + place : ""),
-          desc: p.description,
-          chips: p.services.map(function (s) { return s.name; }),
-          foot: from || "<b>" + p.services.length + "</b> services",
-          search: [name, p.service_type, place].concat(p.services.map(function (s) { return s.name; })).join(" ")
-        };
-      });
-    },
-    courses: function () {
-      return ISHARA.publicData.getApprovedCourses({ futureOnly: false }).map(function (c) {
-        var teacher = ISHARA.publicData.getTeacherById(c.creator_user_id);
-        var teacherName = (teacher && teacher.full_name) || c.creator_name || "Instructor";
-        var free = c.course_type === "free";
-        return {
-          href: "course.html?id=" + encodeURIComponent(c.course_id),
-          photo: teacher && teacher.profile_picture, name: c.title,
-          sub: "Taught by " + teacherName,
-          desc: c.description,
-          chips: [U.fmtDateTime(c.start_datetime), U.durationLabel(c.duration)],
-          foot: "<b>" + (free ? "Free" : P.esc(U.money(c.price, c.currency))) + "</b>",
-          search: [c.title, teacherName].join(" ")
-        };
-      });
+function getInterpreterItems() {
+  const items = [];
+  for (const person of ISHARA.publicData.getAllApprovedInterpreters()) {
+    const city = placeText(person.location);
+    let after = " / hour";
+    if (person.rating) {
+      after += ` · ★ ${Number(person.rating).toFixed(1)}`;
     }
-  };
-
-  var items = (builders[type] || function () { return []; })();
-  var list = P.$("dir-list");
-  var count = P.$("dir-count");
-  var search = P.$("search");
-
-  list.innerHTML = items.length
-    ? items.map(card).join("")
-    : "<p class=\"dir-empty\">Nothing to show yet.</p>";
-
-  Array.prototype.forEach.call(list.querySelectorAll("img[data-photo]"), function (img) {
-    P.setPhoto(img, img.getAttribute("data-photo"), img.getAttribute("data-name"));
-  });
-
-  function update() {
-    var q = (search.value || "").trim().toLowerCase();
-    var cards = list.querySelectorAll(".dir-card");
-    var shown = 0;
-    Array.prototype.forEach.call(cards, function (el) {
-      var match = !q || el.getAttribute("data-search").indexOf(q) !== -1;
-      el.hidden = !match;
-      if (match) shown++;
+    items.push({
+      href: "InterpreterProfile.html?id=" + encodeURIComponent(person.user_id),
+      photo: person.profile_picture,
+      name: person.full_name,
+      sub: city || "Sign language interpreter",
+      chips: person.languages,
+      before: "",
+      bold: ISHARA.util.money(person.hourly_rate, person.currency),
+      after: after,
+      search: [person.full_name, city, ...person.languages].join(" ")
     });
-    count.textContent = shown + (shown === 1 ? " result" : " results");
+  }
+  return items;
+}
+
+function getTeacherItems() {
+  const items = [];
+  const courses = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
+  for (const teacher of ISHARA.publicData.getAllApprovedTeachers()) {
+    const total = courses.filter((course) => course.creator_user_id === teacher.user_id).length;
+    let sub = "Sign language teacher";
+    if (teacher.years_experience) {
+      sub += ` · ${teacher.years_experience}+ years`;
+    }
+    items.push({
+      href: "Teacher.html?id=" + encodeURIComponent(teacher.user_id),
+      photo: teacher.profile_picture,
+      name: teacher.full_name,
+      sub: sub,
+      chips: teacher.specialties,
+      before: "",
+      bold: String(total),
+      after: total === 1 ? " course" : " courses",
+      search: [teacher.full_name, ...teacher.specialties].join(" ")
+    });
+  }
+  return items;
+}
+
+function getProviderItems() {
+  const items = [];
+  for (const provider of ISHARA.publicData.getAllApprovedServiceProviders()) {
+    const providerName = provider.organization_name || provider.full_name;
+    const city = placeText(provider.location);
+
+    const serviceNames = [];
+    const prices = [];
+    for (const service of provider.services) {
+      serviceNames.push(service.name);
+      if (Number.isFinite(service.price)) {
+        prices.push(service.price);
+      }
+    }
+
+    let before = "";
+    let bold = String(provider.services.length);
+    let after = " services";
+    if (prices.length > 0) {
+      before = "From ";
+      bold = ISHARA.util.money(Math.min(...prices), provider.services[0].currency);
+      after = "";
+    }
+
+    items.push({
+      href: "ProviderProfile.html?id=" + encodeURIComponent(provider.user_id),
+      photo: provider.profile_picture,
+      name: providerName,
+      sub: provider.service_type + (city ? ` · ${city}` : ""),
+      desc: provider.description,
+      chips: serviceNames,
+      before: before,
+      bold: bold,
+      after: after,
+      search: [providerName, provider.service_type, city, ...serviceNames].join(" ")
+    });
+  }
+  return items;
+}
+
+function getCourseItems() {
+  const items = [];
+  for (const course of ISHARA.publicData.getApprovedCourses({ futureOnly: false })) {
+    const teacher = ISHARA.publicData.getTeacherById(course.creator_user_id);
+    const teacherName = (teacher && teacher.full_name) || course.creator_name || "Instructor";
+    const isFree = course.course_type === "free";
+    items.push({
+      href: "course.html?id=" + encodeURIComponent(course.course_id),
+      photo: teacher && teacher.profile_picture,
+      name: course.title,
+      sub: "Taught by " + teacherName,
+      desc: course.description,
+      chips: [
+        ISHARA.util.fmtDateTime(course.start_datetime),
+        ISHARA.util.durationLabel(course.duration)
+      ],
+      before: "",
+      bold: isFree ? "Free" : ISHARA.util.money(course.price, course.currency),
+      after: "",
+      search: course.title + " " + teacherName
+    });
+  }
+  return items;
+}
+
+function createCard(item) {
+  const image = document.createElement("img");
+  image.src = "profile.png";
+  image.alt = "";
+  showPhoto(image, item.photo, item.name);
+
+  const photoBox = document.createElement("div");
+  photoBox.className = "dir-photo";
+  photoBox.append(image);
+
+  const title = document.createElement("h2");
+  title.textContent = item.name;
+
+  const sub = document.createElement("p");
+  sub.className = "dir-sub";
+  sub.textContent = item.sub;
+
+  const heading = document.createElement("div");
+  heading.append(title, sub);
+
+  const top = document.createElement("div");
+  top.className = "dir-top";
+  top.append(photoBox, heading);
+
+  const card = document.createElement("a");
+  card.className = "dir-card";
+  card.href = item.href;
+  card.append(top);
+
+  if (item.desc) {
+    const description = document.createElement("p");
+    description.className = "dir-desc";
+    description.textContent = item.desc;
+    card.append(description);
   }
 
-  search.addEventListener("input", update);
-  update();
-})();
+  if (item.chips && item.chips.length > 0) {
+    const chipBox = document.createElement("div");
+    chipBox.className = "chips";
+    for (const label of item.chips.slice(0, 3)) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = label;
+      chipBox.append(chip);
+    }
+    card.append(chipBox);
+  }
+
+  const bold = document.createElement("b");
+  bold.textContent = item.bold;
+
+  const info = document.createElement("span");
+  info.append(item.before, bold, item.after);
+
+  const link = document.createElement("span");
+  link.className = "dir-link";
+  link.textContent = "View profile →";
+
+  const foot = document.createElement("div");
+  foot.className = "dir-foot";
+  foot.append(info, link);
+
+  card.append(foot);
+  return card;
+}
+
+let items = [];
+if (type === "interpreters") {
+  items = getInterpreterItems();
+} else if (type === "teachers") {
+  items = getTeacherItems();
+} else if (type === "providers") {
+  items = getProviderItems();
+} else if (type === "courses") {
+  items = getCourseItems();
+}
+
+function render(shown) {
+  list.replaceChildren();
+
+  if (shown.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "dir-empty";
+    empty.textContent = items.length === 0 ? "Nothing to show yet." : "No results match your search.";
+    list.append(empty);
+  }
+
+  for (const item of shown) {
+    list.append(createCard(item));
+  }
+
+  count.textContent = shown.length + (shown.length === 1 ? " result" : " results");
+}
+
+search.addEventListener("input", () => {
+  const query = search.value.trim().toLowerCase();
+  const matches = items.filter((item) => item.search.toLowerCase().includes(query));
+  render(matches);
+});
+
+render(items);

@@ -1,128 +1,159 @@
-(function () {
-  "use strict";
+function createPlanStep(step) {
+  const time = document.createElement("span");
+  time.className = "step-time";
+  time.textContent = step.time;
 
-  var P = window.ProfilePage;
-  var U = ISHARA.util;
+  const title = document.createElement("h3");
+  title.textContent = step.title;
 
-  var approved = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
-  var id = P.getId() || (approved[0] || {}).course_id;
-  var course = id ? ISHARA.services.course.getCourseById(id) : null;
-  if (!course || course.verification_status !== "approved") { P.notFound(); return; }
+  const text = document.createElement("p");
+  text.textContent = step.text;
 
-  var publicCourse = ISHARA.publicData.getCourseById(id);
-  var teacherId = course.creator_user_id;
-  var teacher = ISHARA.publicData.getTeacherById(teacherId);
-  var profile = ISHARA.publicData.getUserProfile(teacherId);
-  var asInterpreter = profile && profile.interpreter;
-  var teacherName = (teacher && teacher.full_name) || (publicCourse && publicCourse.creator_name) || "Instructor";
-  var teacherUrl = "Teacher.html?id=" + encodeURIComponent(teacherId);
+  const item = document.createElement("li");
+  item.append(time, title, text);
+  return item;
+}
 
-  var free = course.course_type === "free";
-  var venue = course.venue || null;
-  var started = new Date(course.start_datetime).getTime() <= Date.now();
-  var placeText = venue ? P.place(venue) : P.place((teacher && teacher.location) || (asInterpreter && asInterpreter.location));
+function showCourse() {
+  const util = ISHARA.util;
 
-  function showTag(id, text) {
-    if (text) P.text(id, text); else P.hide("#" + id);
+  const approved = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
+  const id = getId() || (approved[0] || {}).course_id;
+  const course = id ? ISHARA.services.course.getCourseById(id) : null;
+
+  if (!course || course.verification_status !== "approved") {
+    notFound();
+    return;
+  }
+
+  const publicCourse = ISHARA.publicData.getCourseById(id);
+  const teacherId = course.creator_user_id;
+  const teacher = ISHARA.publicData.getTeacherById(teacherId);
+  const profile = ISHARA.publicData.getUserProfile(teacherId);
+  const asInterpreter = profile && profile.interpreter;
+  const teacherName =
+    (teacher && teacher.full_name) || (publicCourse && publicCourse.creator_name) || "Instructor";
+  const teacherUrl = "Teacher.html?id=" + encodeURIComponent(teacherId);
+
+  const isFree = course.course_type === "free";
+  const venue = course.venue || null;
+  const hasStarted = new Date(course.start_datetime).getTime() <= Date.now();
+
+  let city = "";
+  if (venue) {
+    city = placeText(venue);
+  } else {
+    city = placeText((teacher && teacher.location) || (asInterpreter && asInterpreter.location));
   }
 
   document.title = course.title + " – ISHARA";
 
-  P.text("course-title", course.title);
-  var link = P.$("course-teacher-link");
-  link.textContent = teacherName;
-  link.href = "#teacher";
+  setText("#course-title", course.title);
+  setText("#course-teacher-link", teacherName);
+  setLink("#course-teacher-link", "#teacher");
 
-  showTag("course-level", course.level);
-  showTag("course-delivery", course.delivery);
-  showTag("course-place", placeText);
-  showTag("course-certificate", course.certificate_included ? "Certificate included" : "");
+  setTextOrHide("#course-level", course.level);
+  setTextOrHide("#course-delivery", course.delivery);
+  setTextOrHide("#course-place", city);
+  setTextOrHide("#course-certificate", course.certificate_included ? "Certificate included" : "");
 
-  P.text("fact-duration", U.durationLabel(course.duration));
-  P.text("fact-price", free ? "Free" : U.money(course.price, course.currency));
-  P.text("fact-start", U.fmtShortDate(course.start_datetime));
-  P.text("fact-seats", course.seats ? String(course.seats) : "—");
+  setText("#fact-duration", util.durationLabel(course.duration));
+  setText("#fact-price", isFree ? "Free" : util.money(course.price, course.currency));
+  setText("#fact-start", util.fmtShortDate(course.start_datetime));
+  setText("#fact-seats", course.seats ? String(course.seats) : "—");
 
-  P.text("course-description", course.description);
+  setText("#course-description", course.description);
 
-  if (course.learn && course.learn.length) P.listItems("course-learn", course.learn);
-  else P.hide("#learn");
-
-  if (course.plan && course.plan.length) {
-    P.$("course-plan").innerHTML = course.plan.map(function (step) {
-      return "<li><span class=\"step-time\">" + P.esc(step.time) + "</span>" +
-        "<h3>" + P.esc(step.title) + "</h3><p>" + P.esc(step.text) + "</p></li>";
-    }).join("");
+  if (course.learn && course.learn.length > 0) {
+    addListItems("#course-learn", course.learn);
   } else {
-    P.hide("#syllabus");
+    hide("#learn");
   }
 
-  if (course.audience && course.audience.length) P.chips("course-audience", course.audience);
-  else P.hide("#audience");
+  if (course.plan && course.plan.length > 0) {
+    const planList = document.querySelector("#course-plan");
+    for (const step of course.plan) {
+      planList.append(createPlanStep(step));
+    }
+  } else {
+    hide("#syllabus");
+  }
 
-  P.text("teacher-name", teacherName);
-  P.setPhoto(P.$("teacher-photo-img"), teacher && teacher.profile_picture, teacherName);
-  P.text("teacher-role", "Sign Language Teacher" +
-    (teacher && teacher.years_experience ? " · " + teacher.years_experience + "+ years of experience" : ""));
-  P.text("teacher-bio", (teacher && teacher.bio) || "");
-  P.$("teacher-profile-link").href = teacherUrl;
+  if (course.audience && course.audience.length > 0) {
+    addChips("#course-audience", course.audience);
+  } else {
+    hide("#audience");
+  }
 
-  var status = P.$("course-status");
-  status.textContent = started ? "Already started" : "Open for enrollment";
+  setText("#teacher-name", teacherName);
+  showPhoto(
+    document.querySelector("#teacher-photo-img"),
+    teacher && teacher.profile_picture,
+    teacherName
+  );
 
-  var venueBox = P.$("course-venue");
+  let teacherRole = "Sign Language Teacher";
+  if (teacher && teacher.years_experience) {
+    teacherRole += ` · ${teacher.years_experience}+ years of experience`;
+  }
+  setText("#teacher-role", teacherRole);
+  setText("#teacher-bio", (teacher && teacher.bio) || "");
+  setLink("#teacher-profile-link", teacherUrl);
+
+  setText("#course-status", hasStarted ? "Already started" : "Open for enrollment");
+
   if (venue) {
-    venueBox.innerHTML = [venue.name, [venue.address, [venue.city, venue.country].filter(Boolean).join(", ")]
-      .filter(Boolean).join(", ")].filter(Boolean).map(P.esc).join("<br>");
+    const cityLine = [venue.city, venue.country].filter(Boolean).join(", ");
+    const addressLine = [venue.address, cityLine].filter(Boolean).join(", ");
+    setLines("#course-venue", [venue.name, addressLine].filter(Boolean));
   } else if (course.delivery === "Online") {
-    venueBox.textContent = "Online course";
+    setText("#course-venue", "Online course");
   } else {
-    P.hide(venueBox);
+    hide("#course-venue");
   }
 
-  var schedule = [
-    ["Start date", U.fmtDate(course.start_datetime), false],
-    ["Time", U.fmtTime(course.start_datetime), false],
-    ["Session length", U.durationLabel(course.duration), false]
-  ];
-  if (course.seats) schedule.push(["Seats per group", String(course.seats), false]);
-  P.rows("schedule-body", schedule);
+  addRow("#schedule-body", "Start date", util.fmtDate(course.start_datetime), false);
+  addRow("#schedule-body", "Time", util.fmtTime(course.start_datetime), false);
+  addRow("#schedule-body", "Session length", util.durationLabel(course.duration), false);
+  if (course.seats) {
+    addRow("#schedule-body", "Seats per group", String(course.seats), false);
+  }
 
-  var price = P.$("course-price");
-  if (free) {
-    price.textContent = "Free";
-    price.className = "price free";
+  const priceBox = document.querySelector("#course-price");
+  if (isFree) {
+    priceBox.textContent = "Free";
+    priceBox.classList.add("free");
   } else {
-    price.innerHTML = P.esc(Number(course.price).toLocaleString("en-GB")) + " <small>" + P.esc(course.currency) + "</small>";
+    const currency = document.createElement("small");
+    currency.textContent = course.currency;
+    priceBox.append(Number(course.price).toLocaleString("en-GB") + " ", currency);
   }
 
-  var fees = [];
-  if (typeof course.materials_included === "boolean") {
-    fees.push(["Materials", course.materials_included ? "Included" : "Not included", true]);
+  const hasMaterials = typeof course.materials_included === "boolean";
+  const hasCertificate = typeof course.certificate_included === "boolean";
+  if (hasMaterials) {
+    addRow("#fees-body", "Materials", course.materials_included ? "Included" : "Not included", true);
   }
-  if (typeof course.certificate_included === "boolean") {
-    fees.push(["Certificate", course.certificate_included ? "Included" : "Not included", true]);
+  if (hasCertificate) {
+    addRow("#fees-body", "Certificate", course.certificate_included ? "Included" : "Not included", true);
   }
-  if (fees.length) P.rows("fees-body", fees); else P.hide("#fees-table");
+  if (!hasMaterials && !hasCertificate) {
+    hide("#fees-table");
+  }
 
-  P.$("see-courses").href = teacherUrl + "#courses";
+  setLink("#see-courses", teacherUrl + "#courses");
 
-  var others = approved.filter(function (c) {
-    return c.creator_user_id === teacherId && c.course_id !== course.course_id;
-  });
-  if (others.length) {
-    P.$("more-courses-list").innerHTML = others.map(function (c) {
-      var isFree = c.course_type === "free";
-      return "<article class=\"course-card\"><div>" +
-        "<h3>" + P.esc(c.title) + "</h3>" +
-        "<ul class=\"course-meta\"><li>" + P.esc(U.fmtDateTime(c.start_datetime)) + "</li>" +
-        "<li>" + P.esc(U.durationLabel(c.duration)) + "</li></ul></div>" +
-        "<div class=\"course-side\"><span class=\"chip\">" + (isFree ? "Free" : "Paid") + "</span>" +
-        "<span class=\"course-price\">" + (isFree ? "Free" : P.esc(U.money(c.price, c.currency))) + "</span>" +
-        "<a class=\"link-btn\" href=\"course.html?id=" + encodeURIComponent(c.course_id) + "\">View course</a>" +
-        "</div></article>";
-    }).join("");
+  const otherCourses = approved.filter(
+    (other) => other.creator_user_id === teacherId && other.course_id !== course.course_id
+  );
+  if (otherCourses.length > 0) {
+    const moreList = document.querySelector("#more-courses-list");
+    for (const other of otherCourses) {
+      moreList.append(createCourseCard(other));
+    }
   } else {
-    P.hide("#more-courses");
+    hide("#more-courses");
   }
-})();
+}
+
+showCourse();

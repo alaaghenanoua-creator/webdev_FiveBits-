@@ -1,62 +1,56 @@
-(function () {
-  "use strict";
+function showTeacher() {
+  const id = getId() || (ISHARA.publicData.getAllApprovedTeachers()[0] || {}).user_id;
+  const teacher = id ? ISHARA.publicData.getTeacherById(id) : null;
 
-  var P = window.ProfilePage;
-  var id = P.getId() || (ISHARA.publicData.getAllApprovedTeachers()[0] || {}).user_id;
-  var t = id ? ISHARA.publicData.getTeacherById(id) : null;
-  if (!t) { P.notFound(); return; }
-
-  var full = ISHARA.publicData.getUserProfile(id);
-  var asInterpreter = full && full.interpreter;
-
-  document.title = t.full_name + " – ISHARA";
-
-  P.text("teacher-name", t.full_name);
-  P.setPhoto(P.$("profile-photo"), t.profile_picture, t.full_name);
-  var loc = P.place(t.location || (asInterpreter && asInterpreter.location));
-  if (loc) P.text("teacher-location", loc); else P.hide("#teacher-location");
-
-  var courses = ISHARA.publicData.getApprovedCourses({ futureOnly: false })
-    .filter(function (c) { return c.creator_user_id === t.user_id; });
-
-  P.text("teacher-experience", t.years_experience ? t.years_experience + "+ years" : "New");
-  P.text("teacher-courses-count", String(courses.length));
-  P.text("teacher-specialties-count", String(t.specialties.length));
-
-  P.text("bio", t.bio || "This teacher has not written a bio yet.");
-
-  var box = P.$("course-list");
-  if (!courses.length) {
-    box.innerHTML = '<p class="note">No courses are open right now.</p>';
-  } else {
-    box.innerHTML = courses.map(function (c) {
-      var free = c.course_type === "free";
-      return '<article class="course-card"><div>' +
-        "<h3>" + P.esc(c.title) + "</h3>" +
-        '<ul class="course-meta">' +
-        "<li>" + P.esc(ISHARA.util.fmtDateTime(c.start_datetime)) + "</li>" +
-        "<li>" + P.esc(ISHARA.util.durationLabel(c.duration)) + "</li>" +
-        "</ul></div>" +
-        '<div class="course-side">' +
-        '<span class="chip">' + (free ? "Free" : "Paid") + "</span>" +
-        '<span class="course-price">' + (free ? "Free" : P.esc(ISHARA.util.money(c.price, c.currency))) + "</span>" +
-        '<a class="link-btn" href="course.html?id=' + encodeURIComponent(c.course_id) + '">View course</a>' +
-        "</div></article>";
-    }).join("");
+  if (!teacher) {
+    notFound();
+    return;
   }
 
-  P.chips("teacher-specialties", t.specialties);
+  const fullProfile = ISHARA.publicData.getUserProfile(id);
+  const asInterpreter = fullProfile && fullProfile.interpreter;
+  const city = placeText(teacher.location || (asInterpreter && asInterpreter.location));
 
-  if (asInterpreter && asInterpreter.languages.length) {
-    P.chips("teacher-languages", asInterpreter.languages);
+  const allCourses = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
+  const courses = allCourses.filter((course) => course.creator_user_id === teacher.user_id);
+
+  document.title = teacher.full_name + " – ISHARA";
+
+  setText("#teacher-name", teacher.full_name);
+  showPhoto(document.querySelector("#profile-photo"), teacher.profile_picture, teacher.full_name);
+  setTextOrHide("#teacher-location", city);
+
+  setText("#teacher-experience", teacher.years_experience ? `${teacher.years_experience}+ years` : "New");
+  setText("#teacher-courses-count", String(courses.length));
+  setText("#teacher-specialties-count", String(teacher.specialties.length));
+
+  setText("#bio", teacher.bio || "This teacher has not written a bio yet.");
+
+  const courseList = document.querySelector("#course-list");
+  if (courses.length === 0) {
+    const note = document.createElement("p");
+    note.className = "note";
+    note.textContent = "No courses are open right now.";
+    courseList.append(note);
   } else {
-    P.hide("#languages");
+    for (const course of courses) {
+      courseList.append(createCourseCard(course));
+    }
   }
-  if (asInterpreter && asInterpreter.certificates.length) {
-    P.listItems("teacher-quals", asInterpreter.certificates.map(function (c) {
-      return c.title + " · " + c.issuer + ", " + c.year;
-    }));
+
+  addChips("#teacher-specialties", teacher.specialties);
+
+  if (asInterpreter && asInterpreter.languages.length > 0) {
+    addChips("#teacher-languages", asInterpreter.languages);
   } else {
-    P.hide("#qualifications");
+    hide("#languages");
   }
-})();
+
+  if (asInterpreter && asInterpreter.certificates.length > 0) {
+    addListItems("#teacher-quals", certificateLines(asInterpreter.certificates));
+  } else {
+    hide("#qualifications");
+  }
+}
+
+showTeacher();

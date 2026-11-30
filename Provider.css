@@ -83,7 +83,6 @@ h2 {
     transition-duration: .01ms !important;
   }
 }
-
 .page {
   max-width: 1120px;
   margin: 0 auto;
@@ -190,7 +189,7 @@ h2 {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: .75rem;
   padding: 1.5rem 2rem 2rem;
 }
@@ -235,7 +234,6 @@ h2 {
   font-weight: 600;
   color: var(--ink-soft);
 }
-
 section.card {
   padding: 1.5rem 2rem;
   border-radius: 24px;
@@ -553,15 +551,10 @@ footer {
   }
 }
 
-[hidden] {
-  display: none !important;
-}
+[hidden] { display: none !important; }
 
 
-.service-list {
-  display: grid;
-  gap: .75rem;
-}
+.service-list { display: grid; gap: .75rem; }
 
 .service-card {
   display: grid;
@@ -575,21 +568,9 @@ footer {
   transition: background var(--speed), border-color var(--speed);
 }
 
-.service-card:hover {
-  background: var(--peach-50);
-  border-color: var(--peach-300);
-}
-
-.service-card h3 {
-  margin: 0 0 .25rem;
-  font-size: 1rem;
-}
-
-.service-desc {
-  margin: 0 0 .5rem;
-  color: var(--ink-soft);
-  font-size: .875rem;
-}
+.service-card:hover { background: var(--peach-50); border-color: var(--peach-300); }
+.service-card h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.service-desc { margin: 0 0 .5rem; color: var(--ink-soft); font-size: .875rem; }
 
 .service-meta {
   list-style: none;
@@ -610,36 +591,14 @@ footer {
   font-weight: 700;
 }
 
-.service-price {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--brand-700);
-  white-space: nowrap;
-}
+.service-price { font-size: 1.25rem; font-weight: 800; color: var(--brand-700); white-space: nowrap; }
 
-.side td a {
-  color: var(--brand-700);
-  text-decoration: none;
-}
-
-.side td a:hover {
-  text-decoration: underline;
-}
+.side td a { color: var(--brand-700); text-decoration: none; }
+.side td a:hover { text-decoration: underline; }
 
 @media (max-width: 640px) {
-  .service-card {
-    grid-template-columns: 1fr;
-  }
+  .service-card { grid-template-columns: 1fr; }
 }
 
-.back {
-  justify-self: start;
-  color: var(--brand-700);
-  font-size: .875rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.back:hover {
-  text-decoration: underline;
-}
+.back { justify-self: start; color: var(--brand-700); font-size: .875rem; font-weight: 700; text-decoration: none; }
+.back:hover { text-decoration: underline; }
