@@ -110,6 +110,23 @@ nav a:hover {
     margin-top: 0;
 }
 
+.search-box {
+    margin-bottom: 20px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #6b8e8e;
+}
+
 .filters {
     display: flex;
     align-items: end;
@@ -188,6 +205,8 @@ nav a:hover {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-1);
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .card-head {
@@ -236,7 +255,7 @@ nav a:hover {
 .card-buttons {
     display: flex;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: auto;
 }
 
 .card-buttons button {
@@ -249,7 +268,7 @@ nav a:hover {
 .outline-btn {
     background-color: var(--surface);
     border: 1px solid var(--peach-500);
-    color: var(--line-faint);
+    color: black;
 }
 
 .outline-btn:hover {
@@ -258,14 +277,28 @@ nav a:hover {
 
 .main-btn {
     background-color: var(--peach-300);
-    color: var(--brand-900);
-    border: 1px solid var(--peach-500);
+    color:var(--brand-900) ;
+    border: 1px solid var(--peach-400);
+    font-weight: bold;
 }
 
 .main-btn:hover {
-    background-color: var(--peach-600);
+    background-color: var(--peach-700);
+    color: black;
 }
 
+span.approved-badge{
+ padding: 4px;   
+ color: white;
+ background-color: var(--st-accepted-fg);
+ border: 1px solid var(--ok) ;   
+ border-radius: 2rem;
+}
+span.course-type{
+    color:var(--peach-700);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
 
 /* HIDE FILTERED CARDS */
 

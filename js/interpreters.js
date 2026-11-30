@@ -2,9 +2,38 @@
 
 const container = document.querySelector("#interpreter-grid");
 
-function displayInterpreters() {
+const count = document.querySelector("#interpreter-count");
 
-    siteData.interpreters.forEach(function(interpreter) {
+const users = ISHARA.seed.users;
+const interpreterProfiles = ISHARA.seed.interpreters;
+
+const interpreters = users
+    .filter(user => user.roles.includes("interpreter"))
+    .map(user => {
+        const profile = interpreterProfiles.find(
+            item => item.user_id === user.user_id
+        );
+
+        if (!profile) return null;
+
+        return {
+            ...profile,
+            name: user.full_name,
+            city: profile.location.city,
+            mode: profile.service_methods.join(", "),
+            gender: user.gender,
+            initials: user.full_name
+                .split(" ")
+                .map(part => part[0])
+                .join("")
+        };
+    })
+    .filter(interpreter => interpreter !== null);
+
+function displayInterpreters(interpreters) {
+    container.innerHTML = "";
+
+    interpreters.forEach(function(interpreter) {
 
         const card = document.createElement("div");
 
@@ -44,6 +73,47 @@ function displayInterpreters() {
 
     });
 
+    count.textContent = interpreters.length + " interpreters found";
+
+    if (interpreters.length === 0) {
+        container.innerHTML = "<p>No interpreters found.</p>";
+    }
+
 }
 
-displayInterpreters();
+displayInterpreters(interpreters);
+
+//filter result
+function filterInterpreters() {
+    const city = document.querySelector("#city-filter").value;
+    const gender = document.querySelector("#gender-filter").value;
+    const mode = document.querySelector("#mode-filter").value;
+
+    const results = interpreters.filter(interpreter => {
+
+        return (
+            (city === "" || interpreter.city === city) &&
+            (gender === "" || interpreter.gender === gender) &&
+            (mode === "" || interpreter.mode === mode)
+        );
+
+    });
+
+    displayInterpreters(results);
+}
+
+//search by name 
+function searchInterpreters() {
+    const search = document.querySelector("#interpreter-search").value.toLowerCase();
+    const results = interpreters.filter(interpreter =>
+        interpreter.name.toLowerCase().includes(search)
+    );
+
+    displayInterpreters(results);
+}
+
+const interpreterSearch = document.querySelector("#interpreter-search");
+
+if (interpreterSearch) {
+    interpreterSearch.addEventListener("input", searchInterpreters);
+}

@@ -37,35 +37,38 @@
     </section>
     <section class="search-section">
         <h2>find an interpreter</h2>
+        <div class="search-box">
+            <input type="text" id="interpreter-search" placeholder="Search interpreters by name...">
+        </div>
         <div class="filters">
             <div>
-                <label for="city"></label>
-                <select name="city" id="city" required>
-                    <option value="" disabled selected>WHERE</option>
+                <label for="city-filter"></label>
+                <select name="city" id="city-filter" required>
+                    <option value="" disabled selected>city</option>
                 </select>
             </div>
 
             <div>
-                <label for="date"></label>
-                <select name="date" id="date">
-                    <option value="" disabled selected>WHEN</option>
+                <label for="date-filter"></label>
+                <select name="date" id="date-filter">
+                    <option value="" disabled selected>date</option>
                     <option value="day">Today</option>
                     <option value="week">This week</option>
                     <option value="month">This month</option>
                 </select>
             </div>
             <div>
-                <label for="mode"></label>
-                <select name="mode" id="mode">
-                    <option value="" disabled selected>HOW</option>
+                <label for="mode-filter"></label>
+                <select name="mode" id="mode-filter">
+                    <option value="" disabled selected>mode</option>
                     <option value="person">In person</option>
                     <option value="online">Online</option>
                 </select>
             </div>
             <div>
-                <label for="gen"></label>
-                <select name="gen" id="gen">
-                    <option value="" disabled selected>WHO</option>
+                <label for="gender-filter"></label>
+                <select name="gender" id="gender-filter">
+                    <option value="" disabled selected>gender</option>
                     <option value="F">Female</option>
                     <option value="M">Male</option>
                 </select>
@@ -79,7 +82,7 @@
     <section class="results">
         <div class="results-heading">
             <h2>available interpreters</h2>
-            <p id="interpreter-count"> 3 interpreter found</p> <!--use it with js get element by id-->
+            <p id="interpreter-count"> </p> <!--use it with js get element by id-->
         </div>
         <div id="interpreter-grid" class="card-grid">
             
@@ -87,7 +90,9 @@
     </section>
 
     <script src="js/script.js"></script>
-    <script src="js/data.js"></script>
+    <script src="js/data/_seed-utils.js"></script>
+    <script src="js/data/users-data.js"></script>
+    <script src="js/data/interpreter-data.js"></script>
     <script src="js/interpreters.js"></script>
 </body>
 

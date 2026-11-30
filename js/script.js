@@ -1,8 +1,9 @@
+//fill willya
 const cities = [
     "Adrar", "Chlef", "Laghouat", "Oum El Bouaghi",
     "Batna", "Béjaïa", "Biskra", "Béchar",
     "Blida", "Bouira", "Tamanrasset", "Tébessa",
-    "Tlemcen", "Tiaret", "Tizi Ouzou", "Alger",
+    "Tlemcen", "Tiaret", "Tizi Ouzou", "Algiers",
     "Djelfa", "Jijel", "Sétif", "Saïda",
     "Skikda", "Sidi Bel Abbès", "Annaba", "Guelma",
     "Constantine", "Médéa", "Mostaganem", "M'Sila",
@@ -17,7 +18,7 @@ const cities = [
     "El M'Ghair", "El Meniaa"
 ];
 
-const select = document.getElementById("city");
+const select = document.getElementById("city-filter");
 
 cities.forEach(city => {
     const option = document.createElement("option");
@@ -25,3 +26,4 @@ cities.forEach(city => {
     option.textContent = city;
     select.appendChild(option);
 });
+
