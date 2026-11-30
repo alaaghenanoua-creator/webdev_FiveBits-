@@ -15,12 +15,12 @@
       location: { city: "Oran", country: "Algeria", address: "12 Boulevard de la Soummam" },
       organization_certificate_reference: "DOC-ORG-2026-0088",
       operator_name: "Layla Trabelsi",
-      supported_methods: ["remote", "on-site"],
+      supported_methods: ["remote", "on-site"],//2
       description: "Accessibility consultancy providing live captioning, sign language interpretation and workplace audits for organisations across Algeria.",
       website: "https://bridgeaccess.example",
       verification_status: "approved",
       team_size: 8,
-      services: [
+      services: [//3services in array of object 
         {
           service_id: "psvc-001",
           name: "Live remote captioning",

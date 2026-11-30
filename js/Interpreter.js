@@ -19,7 +19,7 @@ function showInterpreter() {
   setText("#interpreter-methods", methods.join(" & ") || "—");
 
   setText("#interpreter-experience", interpreter.years_experience ? `${interpreter.years_experience} years` : "New");
-  setText("#interpreter-languages-count", String(interpreter.languages.length));
+  setText("#interpreter-languages-count", String(interpreter.languages.length));//length here is to count number of languages 
   setText("#interpreter-certs-count", String(interpreter.certificates.length));
 
   setText("#bio", interpreter.bio || "This interpreter has not written a bio yet.");

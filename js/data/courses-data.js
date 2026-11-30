@@ -1,8 +1,3 @@
-/* ============================================================
-   ISHARA — Course records
-   Every course belongs to its creator's central user_id.
-   Only admin-approved courses enter public course discovery.
-   ============================================================ */
 (function () {
   "use strict";
   const S = ISHARA.seedUtil;
@@ -10,7 +5,7 @@
   ISHARA.seed = ISHARA.seed || {};
   ISHARA.seed.courses = [
     {
-      course_id: "c-001",
+      course_id:"c-001",
       creator_user_id: "teach-001",
       title: "Introduction to Algerian Sign Language",
       description: "A practical eight-week introduction to everyday Algerian Sign Language for colleagues, educators and community workers.",
@@ -18,7 +13,7 @@
       duration: 90,
       course_type: "paid",
       price: 3000,
-      currency: "DZD",
+      currency:"DZD",
       level: "Beginner",
       delivery: "In person",
       venue: {"name": "ISHARA Learning Center", "address": "12 Boulevard de la Soummam", "city": "Oran", "country": "Algeria"},
