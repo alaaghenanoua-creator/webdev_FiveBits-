@@ -1,15 +1,8 @@
 /* ==========================================================================
-   ISHARA — Homepage
-   Built on css/theme.css design tokens ("Warm Calm").
-   Accent rule: Ishara orange (--peach-500/600) marks active + interactive
-   states; brand blue stays the primary action color.
-   --------------------------------------------------------------------------
-   CONTENTS
    1.  Base & layout primitives
    2.  Header, nav underline indicator, mobile menu
-   3.  Hero — "sign → understood" stage
+   3.  Hero — handmade photo collage (real photographs)
    4.  Scroll-reveal system
-   5.  Services cards
    6.  How it works — step track
    7.  Interpreters — offer cards
    8.  Providers / Join Us — dark panel
@@ -20,8 +13,6 @@
    13. Footer
    14. Responsive
    15. Reduced motion
-   ========================================================================== */
-
 /* ============ 1. BASE & LAYOUT ============ */
 :root {
     --content: 1160px;
@@ -182,7 +173,7 @@ h1 em, h2 em {
 .main-nav a.active {
     color: var(--ink);
 }
-/* Orange underline — slides to the active section (see js/main.js) */
+/* Orange underline — slides to the active section */
 .nav-indicator {
     position: absolute;
     bottom: -9px;
@@ -193,7 +184,7 @@ h1 em, h2 em {
     background: linear-gradient(90deg, var(--peach-600), var(--peach-500));
     box-shadow: 0 1px 8px rgba(201, 111, 82, .4);
     transition: transform .4s var(--ease-out), width .4s var(--ease-out), opacity .25s ease;
-    will-change: transform, width;
+    will-change: transform, width;/*to help the browser optimize */
 }
 .nav-indicator.no-anim {
     transition: opacity .25s ease;
@@ -280,7 +271,7 @@ h1 em, h2 em {
     align-items: center;
     justify-content: space-between;
 }
-.mobile-nav a::after {
+.mobile-nav > a::after {
     content: "→";
     color: var(--line);
     font-size: 13px;
@@ -302,7 +293,7 @@ h1 em, h2 em {
     flex: 1;
 }
 
-/* ============ 3. HERO — SIGN → UNDERSTOOD ============ */
+/* ============ 3. HERO — HANDMADE PHOTO COLLAGE ============ */
 .hero {
     position: relative;
     padding-top: 72px;
@@ -312,6 +303,20 @@ h1 em, h2 em {
         radial-gradient(560px 400px at 0% 100%, var(--brand-50), transparent 55%),
         var(--bg);
     overflow: hidden;
+}
+/* faint paper tooth across the hero "desk" (decorative) */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../images/paper-grain.png");
+    opacity: .5;
+    pointer-events: none;
+}
+.hero-grid,
+.hero-bottom {
+    position: relative;
+    z-index: 1;
 }
 .hero-grid {
     display: grid;
@@ -328,6 +333,27 @@ h1 em, h2 em {
     letter-spacing: -.055em;
     color: var(--ink);
 }
+/* one small hand-drawn underline under the emphasised word */
+.hero h1 em {
+    position: relative;
+}
+.h1-scribble {
+    position: absolute;
+    left: 2%;
+    bottom: -.18em;
+    width: 98%;
+    height: .14em;
+    overflow: visible;
+    stroke: var(--peach-600);
+    stroke-linecap: round;
+    fill: none;
+    opacity: .7;
+    pointer-events: none;
+}
+.h1-scribble path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 2.2;
+}
 .hero-lead {
     max-width: 520px;
     color: var(--ink-soft);
@@ -341,234 +367,128 @@ h1 em, h2 em {
     align-items: center;
     gap: 12px;
 }
-.hero-note {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-top: 30px;
-    color: var(--ink-faint);
-    font-size: 12px;
-    font-weight: 700;
-}
-.note-icon {
-    width: 27px;
-    height: 27px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--peach-100);
-    color: var(--peach-700);
-    font-size: 17px;
-    flex: none;
-}
 
-/* The stage */
-.hero-art {
+/* --- The collage: printed photos "taped" onto the desk -------------------
+   Arrangement: the wide dark print dominates upper-left, the conversation
+   print sits top-right and the sign-hand print bottom-right, all floating
+   over soft colour blobs. Scraps, tape and the note are decorative. */
+.hero-collage {
+    --paper: #fffdf9;
     position: relative;
-}
-.sign-stage {
-    position: relative;
-    width: min(100%, 470px);
+    width: min(100%, 520px);
     margin-inline: auto;
-    padding: 26px 6px 22px;
+    aspect-ratio: 818 / 603;
 }
-.stage-glow {
+.c-item {
     position: absolute;
-    z-index: 0;
-    width: 330px;
-    height: 330px;
-    border-radius: 50%;
-    background: var(--peach-100);
-    right: -12px;
-    top: -6px;
+    margin: 0;
+    transform: rotate(var(--r, 0deg));
 }
-.stage-ring {
-    position: absolute;
-    z-index: 0;
-    width: 430px;
-    height: 310px;
-    border: 1.5px dashed var(--peach-300);
-    border-radius: 50%;
-    left: -40px;
-    bottom: -34px;
-    transform: rotate(-9deg);
-}
-.demo-card {
-    position: relative;
-    z-index: 1;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: 24px;
-    box-shadow: var(--shadow-2);
-    overflow: hidden;
-}
-.demo-card-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--line-soft);
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: .14em;
-    color: var(--ink-soft);
-}
-.live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--peach-500);
-    animation: live-pulse 2.6s ease-out infinite;
-    flex: none;
-}
-@keyframes live-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(224, 138, 109, .45); }
-    70% { box-shadow: 0 0 0 9px rgba(224, 138, 109, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(224, 138, 109, 0); }
-}
-.sig-dots {
-    margin-left: auto;
-    display: flex;
-    gap: 5px;
-}
-.sig-dots i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--line);
-}
-.sign-hand-zone {
-    position: relative;
-    height: 236px;
-    display: grid;
-    place-items: center;
-    background:
-        radial-gradient(300px 180px at 72% 12%, var(--peach-50), transparent 68%),
-        radial-gradient(280px 180px at 16% 92%, var(--brand-50), transparent 62%);
-}
-.hand-svg {
-    width: 196px;
+.c-item img {
+    display: block;
+    width: 100%;
     height: auto;
 }
-.hand {
-    transform-box: view-box;
-    transform-origin: 120px 208px;
-    animation: hand-wave 2.8s ease-in-out infinite alternate;
+/* white print border + a physical, slightly directional shadow */
+.c-print-sign img,
+.c-print-talk img,
+.c-print-touch img {
+    border: 10px solid var(--paper);
+    background: var(--paper);
+    box-shadow:
+        0 1px 2px rgba(43, 36, 32, .18),
+        0 16px 34px -10px rgba(43, 36, 32, .30);
 }
-@keyframes hand-wave {
-    from { transform: rotate(-8deg); }
-    to { transform: rotate(9deg); }
+/* subtle paper grain over every print (multiply keeps it imperceptible) */
+.c-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../images/paper-grain.png");/*Its purpose is to give the printed photographs a slightly tactile appearance rather than making them look perfectly smooth and digital.*/
+    mix-blend-mode: multiply; /*It changes how the texture's pixels blend with the layers beneath it.*/
+    opacity: .45;
+    pointer-events: none;/*This means the pseudo-element won't interfere with pointer interactions.*/
 }
-.sig-arcs path {
-    stroke: var(--brand-600);
-    stroke-width: 3;
-    fill: none;
-    stroke-linecap: round;
-    transform-box: view-box;
-    transform-origin: 166px 68px;
-    opacity: 0;
-    animation: arc-pop 2.8s ease-out infinite;
+/* positions (desktop composition, mirrors the approved arrangement) */
+.c-print-talk  { width: 36%; left: 51%; top: 6%;  z-index: 2; }
+.c-print-touch { width: 56%; left: 7%;  top: 24%; z-index: 3; }
+.c-print-sign  { width: 37%; left: 50%; top: 56%; z-index: 4; }
+/* soft colour blobs washing behind the prints (cream stays the base) */
+.c-blob, .c-blob-warm {
+    position: absolute;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
 }
-.sig-arcs path:nth-child(2) { animation-delay: .35s; }
-.sig-arcs path:nth-child(3) { animation-delay: .7s; }
-@keyframes arc-pop {
-    0% { opacity: 0; transform: scale(.75); }
-    30% { opacity: .8; }
-    62% { opacity: 0; transform: scale(1.12); }
-    100% { opacity: 0; transform: scale(1.12); }
+.c-blob {
+    left: 4%;
+    top: 8%;
+    width: 76%;
+    height: 80%;
+    background: radial-gradient(closest-side, #dcebf5 70%, rgba(220, 235, 245, 0) 100%);
 }
-.sign-caption {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    border-top: 1px solid var(--line-soft);
-    background: var(--bg);
+.c-blob-warm {
+    left: 56%;
+    top: 52%;
+    width: 46%;
+    height: 50%;
+    background: radial-gradient(closest-side, rgba(250, 231, 220, 1) 42%, rgba(250, 231, 220, 0) 100%);
 }
-.cap-tag {
-    font-size: 9px;
-    font-weight: 900;
-    letter-spacing: .13em;
-    color: var(--ink-faint);
-    flex: none;
+/* masking tape holding the prints in place */
+.c-tape {
+    position: absolute;
+    width: 92px;
+    height: 27px;
+    background: linear-gradient(100deg, rgba(250, 231, 220, .95), rgba(252, 241, 234, .78) 50%, rgba(250, 231, 220, .92));
+    box-shadow: 0 1px 4px rgba(43, 36, 32, .14);
+    clip-path: polygon(1.5% 8%, 98% 0, 100% 72%, 97.5% 100%, 2% 92%, 0 30%);
+    z-index: 2;
 }
-.cap-tag-right {
-    margin-left: auto;
+.c-tape-dark { top: -13px; left: 34%; transform: rotate(-4deg); }
+.c-tape-talk { top: -10px; right: -14px; width: 74px; height: 24px; transform: rotate(43deg); }
+.c-tape-green {
+    background: linear-gradient(
+        100deg,
+        var(--st-accepted-bg),
+        color-mix(in srgb, var(--st-accepted-bg) 75%, white) 50%,
+        var(--st-accepted-bg)
+    );
 }
-.cap-arrow {
-    color: var(--peach-600);
-    font-weight: 900;
-    flex: none;
-}
-.cap-text {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--ink);
-    transition: opacity .28s ease, transform .28s ease;
+/* tiny handwritten annotation + arrow (decorative) */
+.c-note {
+    position: absolute;
+    left: 4%;
+    top: 81%;
+    z-index: 5;
+    margin: 0;
+    font-family: "Caveat", "Segoe Script", "Comic Sans MS", cursive;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--peach-700);
     white-space: nowrap;
 }
-.cap-text.swap {
-    opacity: 0;
-    transform: translateY(9px);
-}
-/* Floating chips */
-.understand-chip {
+.c-note-dot { color: var(--ink-faint); }
+.c-note [lang="ar"] { font-size: .92em; }
+.c-arrow {
     position: absolute;
-    z-index: 2;
-    top: 6px;
-    right: -10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: 999px;
-    padding: 9px 15px 9px 10px;
-    box-shadow: var(--shadow-1);
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--ok);
+    left: 35%;
+    top: 72%;
+    width: 10%;
+    z-index: 5;
+    stroke: var(--peach-600);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    opacity: .85;
 }
-.understand-chip.pop {
-    animation: chip-pop .7s var(--ease-spring);
+/* entrance: the pieces are "placed" onto the desk (rotation is preserved) */
+.js .hero-collage [data-reveal] {
+    transform: translateY(16px) rotate(var(--r, 0deg));
 }
-@keyframes chip-pop {
-    0% { transform: scale(1); }
-    35% { transform: scale(1.12); }
-    100% { transform: scale(1); }
-}
-.uc-check {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--ok-bg);
-    color: var(--ok);
-    display: grid;
-    place-items: center;
-    font-size: 11px;
-    flex: none;
-}
-.friend-chip {
-    position: absolute;
-    z-index: 2;
-    bottom: 64px;
-    left: -8px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: 999px;
-    padding: 8px 15px 8px 10px;
-    box-shadow: var(--shadow-1);
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--brand-700);
-}
-.mini-hand {
-    width: 16px;
-    height: 22px;
-    flex: none;
+.js .hero-collage [data-reveal].in-view {
+    transform: rotate(var(--r, 0deg));
 }
 .hero-bottom {
     display: flex;
@@ -597,6 +517,7 @@ h1 em, h2 em {
     50% { transform: translateY(4px); }
 }
 
+
 /* ============ 4. SCROLL REVEAL ============ */
 /* Hidden state only applies when JS is running (html.js) — no-JS users
    always see the full page. */
@@ -607,99 +528,6 @@ h1 em, h2 em {
     transition-delay: var(--d, 0ms);
 }
 .js [data-reveal].in-view {
-    opacity: 1;
-    transform: none;
-}
-
-/* ============ 5. SERVICES ============ */
-.services-section {
-    background: var(--surface);
-}
-.service-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-}
-.service-card {
-    position: relative;
-    overflow: hidden;
-    min-height: 196px;
-    padding: 24px;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--radius-lg);
-    text-decoration: none;
-    color: var(--ink);
-    transition: transform .32s var(--ease-out), box-shadow .32s var(--ease-out), border-color .32s;
-}
-/* per-card accent, used by the top sweep line */
-.acc-blue { --acc: var(--brand-600); }
-.acc-peach { --acc: var(--peach-500); }
-.acc-deep { --acc: var(--brand-900); }
-.service-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: var(--acc, var(--brand-600));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .45s var(--ease-out);
-}
-.service-card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-2);
-    border-color: transparent;
-    color: var(--ink);
-}
-.service-card:hover::before {
-    transform: scaleX(1);
-}
-.service-card:focus-visible {
-    border-color: var(--acc, var(--brand-600));
-}
-.service-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
-    font-size: 23px;
-    margin-bottom: 19px;
-    transition: transform .4s var(--ease-spring), background var(--speed), color var(--speed);
-}
-.service-card:hover .service-icon {
-    transform: scale(1.12) rotate(-6deg);
-    background: var(--acc, var(--brand-600));
-    color: #fff;
-}
-.medical, .work, .acc-blue .service-icon { background: var(--brand-50); color: var(--brand-700); }
-.education, .daily, .acc-peach .service-icon { background: var(--peach-50); color: var(--peach-700); }
-.public, .legal, .acc-deep .service-icon { background: var(--bg-2); color: var(--brand-700); }
-.service-card h3 {
-    font-size: 17px;
-    margin: 0 0 7px;
-}
-.service-card p {
-    max-width: 280px;
-    font-size: 12px;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    margin: 0;
-}
-.service-arrow {
-    position: absolute;
-    right: 22px;
-    top: 22px;
-    color: var(--acc, var(--brand-600));
-    font-size: 18px;
-    opacity: 0;
-    transform: translate(-10px, 10px);
-    transition: opacity .3s ease, transform .35s var(--ease-out);
-}
-.service-card:hover .service-arrow {
     opacity: 1;
     transform: none;
 }
@@ -1643,6 +1471,10 @@ h1 em, h2 em {
     .hero-grid {
         gap: 30px;
     }
+    /* tablet: keep the full arrangement, drop one scrap for air */
+    .hero-collage {
+        width: min(100%, 460px);
+    }
     .how-steps {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1653,7 +1485,7 @@ h1 em, h2 em {
     .step-link {
         display: none;
     }
-    .offer-grid, .service-grid {
+    .offer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
     .courses-layout {
@@ -1694,14 +1526,9 @@ h1 em, h2 em {
     .hero-copy {
         max-width: 650px;
     }
-    .sign-stage {
-        max-width: 420px;
-    }
-    .understand-chip {
-        right: 0;
-    }
-    .friend-chip {
-        left: 0;
+    /* single column: collage sits under the copy, gently simplified */
+    .hero-collage {
+        width: min(100%, 460px);
     }
     .hero-bottom {
         padding-top: 26px;
@@ -1750,29 +1577,66 @@ h1 em, h2 em {
     .hero-lead {
         font-size: 15px;
     }
-    .sign-stage {
-        padding-inline: 0;
+    /* mobile: the collage is recomposed, not shrunk — the dark print leads,
+       the conversation print tucks under it; fewer details overall */
+    .hero-collage {
+        aspect-ratio: 341 / 445;
+        width: 100%;
     }
-    .stage-glow {
-        right: 2%;
+    .c-print-touch {
+        width: 80%;
+        left: 0;
+        top: 2%;
     }
-    .stage-ring {
+    .c-print-touch img {
+        border-width: 7px;
+    }
+    .c-print-talk {
+        width: 54%;
+        left: 42%;
+        top: 34%;
+    }
+    .c-print-sign, .c-scrap-peach, .c-scrap-green {
+        display: none;
+    }
+    .c-blob {
+        left: -6%;
+        top: 4%;
+        width: 88%;
+        height: 42%;
+    }
+    .c-blob-warm {
+        display: none;
+    }
+    .c-scrap-blue {
+        width: 30%;
+        height: 8%;
+        left: 4%;
+        top: 0%;
+    }
+    .c-tape {
+        width: 64px;
+        height: 20px;
+    }
+    .c-tape-dark {
+        top: -9px;
+        left: 36%;
+    }
+    .c-tape-talk {
+        top: -8px;
+        right: -10px;
+        width: 56px;
+        height: 19px;
+    }
+    .c-note {
         left: 2%;
+        top: 76%;
+        font-size: 19px;
     }
-    .sign-hand-zone {
-        height: 210px;
-    }
-    .hand-svg {
-        width: 172px;
-    }
-    .cap-text {
-        font-size: 13px;
-    }
-    .understand-chip {
-        top: -12px;
-    }
-    .friend-chip {
-        bottom: 58px;
+    .c-arrow {
+        left: 50%;
+        top: 66%;
+        width: 13%;
     }
     .hero-bottom {
         font-size: 7.5px;
@@ -1784,12 +1648,9 @@ h1 em, h2 em {
     .section-heading h2 {
         font-size: 32px;
     }
-    .service-grid, .offer-grid {
+    .offer-grid {
         grid-template-columns: 1fr;
         gap: 11px;
-    }
-    .service-card {
-        min-height: 0;
     }
     .how-steps {
         grid-template-columns: 1fr;
@@ -1800,6 +1661,9 @@ h1 em, h2 em {
     }
     .how-footnote {
         margin-top: 24px;
+    }
+    .interpreters-footnote {
+        flex-wrap: wrap;
     }
     .offer-cta {
         padding: 22px;
@@ -1861,7 +1725,7 @@ h1 em, h2 em {
     html {
         scroll-behavior: auto;
     }
-    .hand, .sig-arcs path, .live-dot, .scroll-hint span,
+    .scroll-hint span,
     .sc-hello:hover .glyph-hand, .sc-thanks:hover .glyph-hand,
     .sc-yes:hover .glyph-hand, .sc-ily:hover .glyph-hand .f-thumb,
     .sc-ily:hover .glyph-hand .f-index, .sc-ily:hover .glyph-hand .f-pinky {
@@ -1872,14 +1736,14 @@ h1 em, h2 em {
         transform: none;
         transition: none;
     }
-    .cap-text, .understand-chip.pop {
-        transition: none;
-        animation: none;
+    /* collage pieces keep their rotation, but never animate */
+    .js .hero-collage [data-reveal] {
+        transform: rotate(var(--r, 0deg));
     }
     .step-detail, .offer-more, .sign-mean {
         transition-duration: .01ms;
     }
-    .service-card, .offer-card, .sign-card, .value-card, .step, .provider-mini {
+    .offer-card, .sign-card, .value-card, .step, .provider-mini {
         transition: none;
     }
 }

@@ -4,8 +4,7 @@
    2. Scroll-spy + sliding orange nav indicator
    3. Smooth section navigation (locks the spy during programmatic scroll)
    4. Scroll reveals
-   5. Hero "sign → text" caption cycle
-   6. Small niceties (header shadow, year)
+   5. Small niceties (header shadow, year)
    No dependencies. Everything respects prefers-reduced-motion.
    ========================================================================== */
 (function () {
@@ -102,6 +101,14 @@
     for (var i = 0; i < sections.length; i++) {
       if (sections[i].offsetTop <= probe) active = sections[i];
     }
+
+    // hide the orange indicator after the courses section ends
+    var valuesSection = document.getElementById('values');
+    if (indicator && valuesSection) {
+      var pastCourses = probe >= valuesSection.offsetTop;
+      indicator.style.opacity = pastCourses ? '0' : '1';
+    }
+
     setActive(active.id, true);
   }
 
@@ -159,28 +166,7 @@
     revealEls.forEach(function (el) { el.classList.add('in-view'); });
   }
 
-  /* ---------- 5. Hero caption — the hand signs "Hello", Ishara writes "Hello" ---------- */
-  // The caption stays on "Hello!" (that's the sign being shown). Each wave
-  // cycle the "Understood" chip pops again to keep the demo feeling alive.
-  var chip = document.getElementById('understandChip');
-  var hero = document.getElementById('home');
-
-  if (chip && !reduceMotion) {
-    var heroVisible = true;
-    if ('IntersectionObserver' in window && hero) {
-      new IntersectionObserver(function (entries) {
-        heroVisible = entries[0].isIntersecting;
-      }, { threshold: 0.15 }).observe(hero);
-    }
-    setInterval(function () {
-      if (!heroVisible || document.hidden) return;
-      chip.classList.remove('pop');
-      void chip.offsetWidth;
-      chip.classList.add('pop');
-    }, 3400);
-  }
-
-  /* ---------- 6. Niceties ---------- */
+  /* ---------- 5. Niceties ---------- */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 
