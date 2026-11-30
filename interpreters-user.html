@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ishara-Interpreters</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/theme.css">
+
+</head>
+
+<body>
+    <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html#home" class="brand">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link active" href="interpreters-user.html" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="providers-user.html">Providers</a>
+        <a class="nav-link" href="courses-user.html">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+    <a href="dashboard.html" class="profile-link">
+        <img src="images/profile.png" alt="Profile picture">
+    </a>
+</div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="interpreters.html">Interpreters</a>
+      <a href="providers.html">Providers</a>
+      <a href="courses.html">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+    
+    <section class="intro">
+
+        <span class="tag">Our Interpreters</span>
+
+        <h1>Find an interpreter, on your terms.</h1>
+
+        <p>Connect with qualified sign language interpreters who can help you communicate clearly and overcome language barriers in different situations.</p>
+        
+    </section>
+    <section class="search-section">
+        <h2>find an interpreter</h2>
+        <div class="search-box">
+            <input type="text" id="interpreter-search" placeholder="Search interpreters by name...">
+        </div>
+        <div class="filters">
+            <div>
+                <label for="city-filter"></label>
+                <select name="city" id="city-filter" required>
+                    <option value="" disabled selected>city</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="date-filter"></label>
+                <select name="date" id="date-filter">
+                    <option value="" disabled selected>date</option>
+                    <option value="day">Today</option>
+                    <option value="week">This week</option>
+                    <option value="month">This month</option>
+                </select>
+            </div>
+            <div>
+                <label for="mode-filter"></label>
+                <select name="mode" id="mode-filter">
+                    <option value="" disabled selected>mode</option>
+                    <option value="person">In person</option>
+                    <option value="online">Online</option>
+                </select>
+            </div>
+            <div>
+                <label for="gender-filter"></label>
+                <select name="gender" id="gender-filter">
+                    <option value="" disabled selected>gender</option>
+                    <option value="F">Female</option>
+                    <option value="M">Male</option>
+                </select>
+            </div>
+
+            <label for="button"></label>
+            <button type="button" onclick="filterInterpreters()">Find interpreter</button>
+        </div>
+    </section>
+
+    <section class="results">
+        <div class="results-heading">
+            <h2>available interpreters</h2>
+            <p id="interpreter-count"> </p> <!--use it with js get element by id-->
+        </div>
+        <div id="interpreter-grid" class="card-grid">
+            
+        </div>
+    </section>
+
+    <script src="js/script.js"></script>
+    <script src="js/data/_seed-utils.js"></script>
+    <script src="js/data/users-data.js"></script>
+    <script src="js/data/interpreter-data.js"></script>
+    <script src="js/interpreters.js"></script>
+</body>
+
+</html>

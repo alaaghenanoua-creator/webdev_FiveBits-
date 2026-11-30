@@ -11,28 +11,44 @@
 </head>
 
 <body>
-    <header class="head">
-        <a href="index.html" class="logo">
-            Ishara
-        </a>
-        <div class="right">
-            <nav>
-                <a href="index.html">home</a>
-                <a href="interpreters.html">interpreters</a>
-                <a href="providers.html">providers</a>
-                <a href="courses.html">courses</a>
-            </nav>
-            <button class="login-btn">Log in</button>
-        </div>
-    </header>
+    <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html#home" class="brand">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link active" href="interpreters.html" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="providers.html">Providers</a>
+        <a class="nav-link" href="courses.html">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+        <a class="login-link" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="interpreters.html">Interpreters</a>
+      <a href="providers.html">Providers</a>
+      <a href="courses.html">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
     
     <section class="intro">
 
         <span class="tag">Our Interpreters</span>
 
-        <h1>Find a qualified interpreter, on your terms.</h1>
+        <h1>Find an interpreter, on your terms.</h1>
 
-        <p>Sign-language interpreters & service professionals</p>
+        <p>Connect with qualified sign language interpreters who can help you communicate clearly and overcome language barriers in different situations.</p>
         
     </section>
     <section class="search-section">

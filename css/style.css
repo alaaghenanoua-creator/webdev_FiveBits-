@@ -7,61 +7,133 @@ body {
 }
 
 
-/* HEADER */
-
-.head {
+/* ---------- Top bar (same as the main page) ---------- */
+.site-header {
     position: sticky;
     top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.nav-wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px 40px;
-    background-color: var(--bg);
-    border-bottom: 1px solid var(--line);
+    gap: 24px;
+    width: min(1160px, 100% - 72px);
+    height: var(--header-height);
+    margin: 0 auto;
 }
 
-.logo {
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    color: var(--navy);
     text-decoration: none;
-    color: var(--brand-900);
-    font-size: 27px;
-    font-weight: bold;
 }
 
-.logo span {
-    background-color: var(--brand-900);
-    color: white;
-    padding: 10px;
-    border-radius: 50%;
+.site-logo {
+    object-fit: contain;
 }
 
-.right {
+.main-nav {
+    position: relative;
+    display: flex;
+    gap: 30px;
+}
+
+.nav-link,
+.login-link {
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--nav-text);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.nav-link:hover,
+.nav-link.active,
+.login-link:hover {
+    color: var(--text);
+}
+
+/* Coral underline, moved by request.js */
+.nav-indicator {
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 0;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, #d9664f, #e89580);
+    box-shadow: 0 3px 8px rgba(232, 112, 90, 0.4);
+    transition: transform 0.25s, width 0.25s;
+}
+
+.nav-actions {
     display: flex;
     align-items: center;
-    gap: 25px;
+    gap: 26px;
 }
 
-nav {
-    display: flex;
-    gap: 25px;
-}
-
-nav a {
+.site-header .btn {
+    gap: 8px;
+    min-height: 47px;
+    padding: 10px 20px;
+    font-size: 14px;
     text-decoration: none;
-    color: var(--ink);
 }
 
-nav a:hover {
-    color: var(--peach-600);
+.btn-primary {
+    color: #fff;
+    background: #2273a3;
 }
 
-.login-btn {
-    background-color: var(--brand-600);
-    color: white;
-    border: none;
-    padding: 12px 25px;
-    border-radius: 25px;
+.btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: var(--shadow-hover);
+}
+
+.site-header .btn-outline {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.menu-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 11px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
     cursor: pointer;
 }
+
+.menu-toggle span {
+    display: block;
+    height: 2px;
+    margin: 3px 0;
+    background: var(--navy);
+    border-radius: 2px;
+}
+
+.mobile-nav {
+    display: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
 
 
 /* INTRODUCTION */

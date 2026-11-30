@@ -27,3 +27,22 @@ cities.forEach(city => {
     select.appendChild(option);
 });
 
+// Coral underline: sits under the active link and follows the mouse
+function moveIndicator(link) {
+    navIndicator.style.width = link.offsetWidth + 'px';
+    navIndicator.style.transform = 'translateX(' + link.offsetLeft + 'px)';
+}
+
+function resetIndicator() {
+    moveIndicator(mainNav.querySelector('.nav-link.active'));
+}
+
+mainNav.querySelectorAll('.nav-link').forEach(function (link) {
+    link.addEventListener('mouseenter', function () { moveIndicator(link); });
+    link.addEventListener('focus', function () { moveIndicator(link); });
+});
+mainNav.addEventListener('mouseleave', resetIndicator);
+mainNav.addEventListener('focusout', resetIndicator);
+window.addEventListener('resize', resetIndicator);
+document.fonts.ready.then(resetIndicator);
+resetIndicator();

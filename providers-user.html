@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ishara - Providers</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html#home" class="brand">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link active" href="interpreters-user.html" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="providers-user.html">Providers</a>
+        <a class="nav-link" href="courses-user.html">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+    <a href="dashboard.html" class="profile-link">
+        <img src="images/profile.png" alt="Profile picture">
+    </a>
+</div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="interpreters.html">Interpreters</a>
+      <a href="providers.html">Providers</a>
+      <a href="courses.html">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+
+    <!-- Page introduction -->
+    <section class="intro">
+
+        <span class="tag">Our service providers</span>
+
+        <h1>Accessible services for everyone.</h1>
+
+        <p>
+            Discover trusted professionals and organizations
+            offering accessible services for deaf and
+            hard-of-hearing people.
+        </p>
+
+    </section>
+
+
+    <!-- Search filters -->
+    <section class="search-section">
+
+        <h2>Find a service provider</h2>
+
+        <div class="search-box">
+            <input type="text" id="provider-search" placeholder="Search providers by name...">
+        </div>
+        <div class="filters">
+
+            <div>
+                <label for="city-filter">city</label>
+                <select name="provider-city" id="city-filter" required>
+                    <option value="" selected>All cities</option>
+                    <option value=""></option>
+                </select>
+            </div>
+
+            <div>
+                <label for="category">Category</label>
+                <select id="category">
+                    <option value="">All categories</option>
+                    <option value="medical">Medical</option>
+                    <option value="education">Education</option>
+                    <option value="legal">Legal</option>
+                    <option value="social">Social services</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="provider-mode">mode</label>
+                <select id="provider-mode">
+                    <option value="">All modes</option>
+                    <option value="remote">Remote</option>
+                    <option value="on-site">On-site</option>
+                </select>
+            </div>
+
+            <button type="button" onclick="filterProviders()">
+                Find provider
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Provider cards -->
+    <section class="results">
+
+        <div class="results-heading">
+            <h2>available providers</h2>
+            <p id="provider-count">  </p>
+        </div>
+
+        <div class="card-grid" id="provider-grid">
+
+            
+        </div>
+
+    </section>
+
+
+    <script src="js/script.js"></script>
+    <script src="js/data/_seed-utils.js"></script>
+    <script src="js/data/users-data.js"></script>
+    <script src="js/data/service-provider-data.js"></script>
+    <script src="js/providers.js"></script>
+
+</body>
+</html>
