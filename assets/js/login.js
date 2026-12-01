@@ -40,7 +40,6 @@
       return true;
     } catch (e) { return false; }
   }
-
   function goToDashboard(dashboard) {
     var url = window.DemoAuth && DemoAuth.dashboardUrl(dashboard);
     var target = "";
@@ -54,21 +53,15 @@
     if (target) window.location.href = target;
     else if (url) window.location.href = url;
   }
-
-  // Already signed in? Skip the form.
-  var existing = getSession();
-  if (existing && window.DemoAuth && DemoAuth.dashboardUrl(existing.dashboard)) {
-    goToDashboard(existing.dashboard);
-    return;
-  }
-
-  // Right after a successful sign-up (redirected from sign-up.html), confirm it.
+ 
+   // Right after a successful sign-up (redirected from sign-up.html), confirm it.
   try {
     if (new URLSearchParams(window.location.search).has("created")) {
       var createdBox = document.getElementById("created-alert");
       if (createdBox) createdBox.hidden = false;
     }
   } catch (e) { /* very old browser */ }
+
 
   /* ---------- Show / hide password ---------- */
   toggle.addEventListener('click', function () {

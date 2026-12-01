@@ -5,15 +5,9 @@
      - It is the ONLY place passwords exist.
      - It is loaded by the login page only (never by dashboards).
      - Passwords are plain text because this is a throwaway demo.
-
-   When the real backend exists:
-     1. Replace DemoAuth.signIn() with a fetch() to the auth API.
-     2. Delete this file.
-   Keep the same return shape: { ok, user_id, dashboard }.
    ============================================================ */
 (function () {
   "use strict";
-
   // user_id values match ishara/data/users-data.js.
   // `dashboard` is the folder name inside ishara/dashboards/.
   var ACCOUNTS = [
