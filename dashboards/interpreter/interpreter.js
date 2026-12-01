@@ -55,7 +55,7 @@
           icon: "badge-check",
           title: "Teaching role active",
           message: "Your account also has teacher access. Use the combined dashboard for courses and enrollments.",
-          action: { label: "Open interpreter-teacher dashboard", href: "../interpreter-teacher/interpreter-teacher.html?as=" + user.user_id }
+          action: { label: "Open interpreter-teacher dashboard", href: "../interpreter-teacher/interpreter-teacher.html#profile" }
         });
       }
       const verification = user.interpreter && user.interpreter.verification_status;
