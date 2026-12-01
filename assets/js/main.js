@@ -168,6 +168,30 @@
   /* ---------- 5. Niceties ---------- */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
+    /* ---------- 6. Directory links: signed-in members get the -user pages ---------- */
+  function isSignedIn() {
+    try {
+      if (window.IsharaPublicAuth) {
+        var s = window.IsharaPublicAuth.getSession();
+        return !!(s && s.user_id);
+      }
+      var raw = sessionStorage.getItem('ishara.session') || localStorage.getItem('ishara.session');
+      var data = raw ? JSON.parse(raw) : null;
+      return !!(data && data.user_id);
+    } catch (e) { return false; }
+  }
+
+  function updateMemberLinks() {
+    var signedIn = isSignedIn();
+    document.querySelectorAll('[data-user-href]').forEach(function (a) {
+      // remember the public address the first time, so we can switch back after logout
+      if (!a.hasAttribute('data-public-href')) a.setAttribute('data-public-href', a.getAttribute('href'));
+      a.setAttribute('href', signedIn ? a.getAttribute('data-user-href') : a.getAttribute('data-public-href'));
+    });
+  }
+  updateMemberLinks();
+  window.addEventListener('pageshow', updateMemberLinks);
+  window.addEventListener('storage', updateMemberLinks);
 
   // Set the initial state
   spy();
