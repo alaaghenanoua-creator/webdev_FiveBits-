@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ISHARA Teacher dashboard: requests, profiles, verification and settings.">
+  <title>ISHARA Teacher Dashboard</title>
+  <link rel="icon" type="image/png" href="../../assets/brand/logo.png">
+  <link rel="stylesheet" href="../../shared/styles/tokens.css">
+  <link rel="stylesheet" href="../../shared/styles/base.css">
+  <link rel="stylesheet" href="../../shared/styles/layout.css">
+  <link rel="stylesheet" href="../../shared/styles/components.css">
+  <link rel="stylesheet" href="teacher.css">
+  <script>
+    (function () {
+      window.ISHARA = window.ISHARA || {};
+      document.documentElement.classList.add("js");
+      try {
+        if (localStorage.getItem("ishara.sidebar.collapsed") === "1") {
+          document.documentElement.classList.add("sidebar-collapsed");
+        }
+      } catch (error) { /* storage may be unavailable */ }
+    })();
+  </script>
+  <script src="../../integration/session.js"></script>
+</head>
+<body data-role="teacher">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app" id="app">
+    <div class="app-body">
+      <header class="topbar" id="topbar"></header>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="page" id="page-root"></div>
+      </main>
+    </div>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif;background:#faf6f0;color:#2b2420">
+      ISHARA needs JavaScript for its interactive dashboards. Please enable JavaScript and reload.
+    </div>
+  </noscript>
+  <script src="../../data/_seed-utils.js"></script>
+  <script src="../../data/users-data.js"></script>
+  <script src="../../data/customer-data.js"></script>
+  <script src="../../data/interpreter-data.js"></script>
+  <script src="../../data/teacher-data.js"></script>
+  <script src="../../data/service-provider-data.js"></script>
+  <script src="../../data/courses-data.js"></script>
+  <script src="../../data/interpreter-requests-data.js"></script>
+  <script src="../../data/service-requests-data.js"></script>
+  <script src="../../data/course-requests-data.js"></script>
+  <script src="../../data/availability-data.js"></script>
+  <script src="../../data/verification-data.js"></script>
+  <script src="../../data/role-upgrade-data.js"></script>
+  <script src="../../data/notifications-data.js"></script>
+  <script src="../../data/analytics-data.js"></script>
+  <script src="../../assets/js/registration-store.js"></script>
+  <script src="../../assets/js/saved-requests.js"></script>
+  <script src="../../shared/utilities/format.js"></script>
+  <script src="../../shared/utilities/validate.js"></script>
+  <script src="../../shared/scripts/bus.js"></script>
+  <script src="../../shared/scripts/store.js"></script>
+  <script src="../../services/user-service.js"></script>
+  <script src="../../services/profile-service.js"></script>
+  <script src="../../services/notification-service.js"></script>
+  <script src="../../services/availability-service.js"></script>
+  <script src="../../services/request-service.js"></script>
+  <script src="../../services/course-service.js"></script>
+  <script src="../../services/verification-service.js"></script>
+  <script src="../../services/analytics-service.js"></script>
+  <script src="../../services/settings-service.js"></script>
+  <script src="../../integration/current-user.js"></script>
+  <script src="../../integration/data-contracts.js"></script>
+  <script src="../../shared/components/icons.js"></script>
+  <script src="../../shared/components/ui.js"></script>
+  <script src="../../shared/components/layout.js"></script>
+  <script src="../../shared/features/common.js"></script>
+  <script src="../../shared/features/availability-form.js"></script>
+  <script src="../../shared/features/request-pages.js"></script>
+  <script src="../../shared/features/course-pages.js"></script>
+  <script src="../../shared/features/provider-pages.js"></script>
+  <script src="../../shared/features/profile-pages.js"></script>
+  <script src="../../shared/features/settings-pages.js"></script>
+  <script src="../../shared/features/help-page.js"></script>
+  <script src="../../shared/features/overviews.js"></script>
+  <script src="../../shared/features/admin-pages.js"></script>
+  <script src="teacher.js"></script></body>
+</html>
