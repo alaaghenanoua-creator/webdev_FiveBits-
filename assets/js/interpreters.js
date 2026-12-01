@@ -97,7 +97,7 @@ function displayInterpreters(interpreters) {
 
     <button class="outline-btn">View profile</button>
 
-    <a href="${isLoggedIn ? 'request-interpreter.html?interpreter=' + interpreter.user_id: '../loginpage/login.html'}"
+    <a href="${isLoggedIn ? 'request-interpreter.html?interpreter=' + interpreter.user_id: 'login.html'}"
        class="main-btn">
         Send request
     </a>

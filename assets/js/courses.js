@@ -53,7 +53,7 @@ card.innerHTML = `
     </div>
 
     <div class="card-buttons">
-       <a href="${isLoggedIn ? 'request.html' : '../loginpage/login.html'}"
+       <a href="${isLoggedIn ? 'course.html' : 'login.html'}"
    class="main-btn">
     Apply for course
 </a>

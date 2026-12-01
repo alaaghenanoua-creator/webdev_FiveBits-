@@ -106,7 +106,7 @@ function displayProviders(providers = allProviders) {
 
                 <a href="${isLoggedIn
                     ? 'request-provider.html?provider=' + provider.user_id
-                    : '../loginpage/login.html'}"
+                    : 'login.html'}"
                    class="main-btn">
                     Send request
                 </a>
