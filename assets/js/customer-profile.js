@@ -1,1 +1,70 @@
-(function(){"use strict";const params=new URLSearchParams(location.search);const id=params.get("as")||params.get("id")||"cust-001";const user=ISHARA.services.user.getById(id);const profile=ISHARA.services.profile.getCustomer(id);function text(sel,val){const e=document.querySelector(sel);if(e)e.textContent=val||"—";}function hide(sel){const e=document.querySelector(sel);if(e)e.hidden=true;}function chips(sel,items){const box=document.querySelector(sel);(items||[]).forEach(v=>{const e=document.createElement("span");e.className="chip";e.textContent=v;box.appendChild(e);});}function place(loc){return loc?[loc.city,loc.country].filter(Boolean).join(", "):"";}if(!user||!profile||!user.roles.includes("customer")){document.querySelector("main").innerHTML='<section class="card" style="padding:2rem;text-align:center"><h2>Customer profile not found</h2><p>Choose a valid customer demo profile.</p><a href="dashboards/customer/customer.html">Return to dashboard</a></section>';return;}const userLocation=place(profile.location);document.title=user.full_name+" – ISHARA";text("#user-name",user.full_name);text("#personal-name",user.full_name);text("#user-location-tag",userLocation);text("#user-location",[profile.address,userLocation].filter(Boolean).join(", "));text("#fact-sign",profile.sign_language);text("#fact-communication",profile.communication);text("#fact-interpreter",(profile.interpreter_needs||[]).length?"Yes":"No");text("#user-bio",profile.bio||"This member has not written a bio yet.");text("#sign-language",profile.sign_language);text("#other-languages",profile.other_languages);text("#communication",profile.communication);text("#reading-writing",profile.reading_writing);text("#member-since",ISHARA.util.fmtDate(user.created_at));text("#contact-phone",user.phone);text("#contact-email",user.email);const img=document.querySelector("#profile-photo");if(profile.profile_picture){img.src=profile.profile_picture;img.onerror=function(){this.src="assets/images/profile-placeholder.png";};}img.alt="Profile photo of "+user.full_name;chips("#accessibility-list",profile.accessibility_needs);if(!(profile.accessibility_needs||[]).length)hide("#accessibility");chips("#interpreter-needs-list",profile.interpreter_needs);if(!(profile.interpreter_needs||[]).length)hide("#interpreter-needs");const emergency=profile.emergency_contact;if(emergency&&emergency.name){text("#emergency-name",emergency.name);text("#emergency-relation",emergency.relation);text("#emergency-phone",emergency.phone);}else hide("#emergency");const dash="dashboards/customer/customer.html?as="+encodeURIComponent(id);document.querySelectorAll("#dashboard-link,.page-back").forEach(a=>a.href=dash);})();
+function valueOrDash(value) {
+  return value ? String(value) : "—";
+}
+
+function showProfile() {
+  const customers = ISHARA.store.get().customers;
+  const id = getId() || (customers[0] || {}).user_id;
+  const user = id ? ISHARA.services.user.getById(id) : null;
+  const customer = id ? ISHARA.services.profile.getCustomer(id) : null;
+
+  if (!user || !customer || !user.roles.includes("customer")) {
+    notFound();
+    return;
+  }
+
+  const needs = customer.interpreter_needs || [];
+  const access = customer.accessibility_needs || [];
+  const city = placeText(customer.location);
+
+  document.title = user.full_name + " – ISHARA";
+
+  setText("#user-name", user.full_name);
+  showPhoto(document.querySelector("#profile-photo"), customer.profile_picture, user.full_name);
+  setTextOrHide("#user-location-tag", city);
+
+  setText("#fact-sign", valueOrDash(customer.sign_language));
+  setText("#fact-communication", valueOrDash(customer.communication));
+  setText("#fact-interpreter", needs.length > 0 ? "Yes" : "No");
+
+  setText("#user-bio", customer.bio || "This member has not written a bio yet.");
+
+  setText("#sign-language", valueOrDash(customer.sign_language));
+  setText("#other-languages", valueOrDash(customer.other_languages));
+  setText("#communication", valueOrDash(customer.communication));
+  setText("#reading-writing", valueOrDash(customer.reading_writing));
+
+  if (access.length > 0) {
+    addChips("#accessibility-list", access);
+  } else {
+    hide("#accessibility");
+  }
+
+  if (needs.length > 0) {
+    addChips("#interpreter-needs-list", needs);
+  } else {
+    hide("#interpreter-needs");
+  }
+
+  setText("#personal-name", user.full_name);
+  setText("#user-location", valueOrDash([customer.address, city].filter(Boolean).join(", ")));
+  setText("#member-since", ISHARA.util.fmtDate(user.created_at));
+
+  setText("#contact-phone", valueOrDash(user.phone));
+  setText("#contact-email", valueOrDash(user.email));
+
+  const emergency = customer.emergency_contact;
+  if (emergency && emergency.name) {
+    setText("#emergency-name", valueOrDash(emergency.name));
+    setText("#emergency-relation", valueOrDash(emergency.relation));
+    setText("#emergency-phone", valueOrDash(emergency.phone));
+  } else {
+    hide("#emergency");
+  }
+
+  if (user.email) {
+    setLink("#message-link", "mailto:" + user.email);
+  }
+}
+
+showProfile();
