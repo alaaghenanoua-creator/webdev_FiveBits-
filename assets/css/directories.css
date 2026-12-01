@@ -330,7 +330,7 @@ button:focus-visible {
     margin-top: auto;
 }
 
-.card-buttons button {
+.card-buttons button  {
     padding: 10px;
     border-radius: 20px;
     cursor: pointer;
@@ -351,12 +351,17 @@ button:focus-visible {
     background-color: var(--peach-300);
     color:var(--brand-900) ;
     border: 1px solid var(--peach-400);
+    text-decoration: none;
+    border-radius: 20px;
+    font-size: 12px;
     font-weight: bold;
+    padding: 10px;
 }
 
 .main-btn:hover {
     background-color: var(--peach-700);
     color: black;
+    text-decoration: none;
 }
 
 span.approved-badge{
