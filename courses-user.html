@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ishara-Courses</title>
+    <link rel="stylesheet" href="assets/css/directories.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
+
+</head>
+
+<body data-user="true">
+    <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html#home" class="brand">
+        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link active" href="interpreters-user.html" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="providers-user.html">Providers</a>
+        <a class="nav-link" href="courses-user.html">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+    <a href="dashboard.html" class="profile-link">
+        <img src="images/profile.png" alt="Profile picture">
+    </a>
+    </div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="interpreters.html">Interpreters</a>
+      <a href="providers.html">Providers</a>
+      <a href="courses.html">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
+        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+    
+    <section class="intro">
+
+        <span class="tag">Our courses</span>
+
+        <h1>Learn Sign Language.</h1>
+
+        <p>Explore sign language courses for all levels and develop the skills to communicate and connect with the deaf community.</p>
+        
+    </section>
+    <section class="search-section">
+        <h2>find a course</h2>
+
+        <div class="filters">
+    <div>
+    <select id="type-filter">
+        <option value="">type</option>
+        <option value="paid">Paid</option>
+        <option value="free">Free</option>
+    </select>
+     </div>
+     <div>
+    <select id="level-filter">
+        <option value="">level</option>
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+    </select>
+    </div>
+     <div>
+    <select id="mode-filter">
+        <option value="">mode</option>
+        <option value="online">Online</option>
+        <option value="person">In person</option>
+    </select>
+    </div>
+    <div>
+    <select name="city" id="city-filter" required>
+        <option value="" disabled selected>city</option>
+    </select>
+    </div>
+
+</div>
+
+    </section>
+
+    <section class="results">
+        <div class="results-heading">
+            <h2>available courses</h2>
+            <p id="course-count"> </p> 
+        </div>
+        <div id="course-grid" class="card-grid">
+            
+        </div>
+    </section>
+
+    <script src="assets/js/data/_seed-utils.js"></script>
+    <script src="assets/js/data/courses-data.js"></script>
+ <script src="assets/js/directory-filters.js"></script>
+    <script src="assets/js/courses.js"></script>
+</body>
+
+</html>
