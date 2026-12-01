@@ -453,6 +453,33 @@ span.course-type{
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .nav-wrap {
+        min-height: 70px;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .brand {
+        flex-shrink: 0;
+    }
+
+    .menu-toggle {
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .mobile-nav {
+        flex-direction: column;
+        width: 100%;
+        gap: 15px;
+        padding: 20px 17px;
+    }
+
+    .mobile-nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
 }
 
 @media (max-width: 650px) {
@@ -490,5 +517,29 @@ span.course-type{
     .card-grid {
         grid-template-columns: 1fr;
     }
+
+    /* Responsive header */
+.site-header {
+    position: relative;
+}
+
+.nav-wrap {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.brand {
+    flex-shrink: 0;
+}
+
+.main-nav {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.nav-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+}
 
 }
