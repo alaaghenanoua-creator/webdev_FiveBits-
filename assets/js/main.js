@@ -101,6 +101,13 @@
     for (var i = 0; i < sections.length; i++) {
       if (sections[i].offsetTop <= probe) active = sections[i];
     }
+
+    // hide the orange indicator after the courses section ends
+    var valuesSection = document.getElementById('values');
+    if (indicator && valuesSection) {
+      var pastCourses = probe >= valuesSection.offsetTop;
+      indicator.style.opacity = pastCourses ? '0' : '1';
+    }
     setActive(active.id, true);
   }
 

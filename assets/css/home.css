@@ -9,7 +9,6 @@
    2.  Header, nav underline indicator, mobile menu
    3.  Hero — handmade photo collage (real photographs)
    4.  Scroll-reveal system
-   5.  Services cards
    6.  How it works — step track
    7.  Interpreters — offer cards
    8.  Providers / Join Us — dark panel
@@ -193,7 +192,7 @@ h1 em, h2 em {
     background: linear-gradient(90deg, var(--peach-600), var(--peach-500));
     box-shadow: 0 1px 8px rgba(201, 111, 82, .4);
     transition: transform .4s var(--ease-out), width .4s var(--ease-out), opacity .25s ease;
-    will-change: transform, width;
+    will-change: transform, width;/*to help the browser optimize */
 }
 .nav-indicator.no-anim {
     transition: opacity .25s ease;
@@ -280,7 +279,7 @@ h1 em, h2 em {
     align-items: center;
     justify-content: space-between;
 }
-.mobile-nav a::after {
+.mobile-nav > a::after {
     content: "→";
     color: var(--line);
     font-size: 13px;
@@ -318,7 +317,7 @@ h1 em, h2 em {
     content: "";
     position: absolute;
     inset: 0;
-    background: url("../images/paper-grain.png");
+    background: url("../images/home/paper-grain.png");
     opacity: .5;
     pointer-events: none;
 }
@@ -376,26 +375,6 @@ h1 em, h2 em {
     align-items: center;
     gap: 12px;
 }
-.hero-note {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-top: 30px;
-    color: var(--ink-faint);
-    font-size: 12px;
-    font-weight: 700;
-}
-.note-icon {
-    width: 27px;
-    height: 27px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--peach-100);
-    color: var(--peach-700);
-    font-size: 17px;
-    flex: none;
-}
 
 /* --- The collage: printed photos "taped" onto the desk -------------------
    Arrangement: the wide dark print dominates upper-left, the conversation
@@ -433,10 +412,10 @@ h1 em, h2 em {
     content: "";
     position: absolute;
     inset: 0;
-    background: url("../images/paper-grain.png");
-    mix-blend-mode: multiply;
+    background: url("../images/home/paper-grain.png");/*Its purpose is to give the printed photographs a slightly tactile appearance rather than making them look perfectly smooth and digital.*/
+    mix-blend-mode: multiply; /*It changes how the texture's pixels blend with the layers beneath it.*/
     opacity: .45;
-    pointer-events: none;
+    pointer-events: none;/*This means the pseudo-element won't interfere with pointer interactions.*/
 }
 /* positions (desktop composition, mirrors the approved arrangement) */
 .c-print-talk  { width: 36%; left: 51%; top: 6%;  z-index: 2; }
@@ -461,18 +440,8 @@ h1 em, h2 em {
     top: 52%;
     width: 46%;
     height: 50%;
-    background: radial-gradient(closest-side, rgba(250, 231, 220, .8) 42%, rgba(250, 231, 220, 0) 100%);
+    background: radial-gradient(closest-side, rgba(250, 231, 220, 1) 42%, rgba(250, 231, 220, 0) 100%);
 }
-/* colour scraps peeking out from underneath the prints */
-.c-scrap {
-    position: absolute;
-    display: block;
-    z-index: 0;
-    box-shadow: 0 2px 8px rgba(43, 36, 32, .08);
-}
-.c-scrap-blue  { width: 12%; height: 9%; left: 2%;  top: 19%; background: var(--brand-100); transform: rotate(2.5deg); }
-.c-scrap-peach { width: 14%; height: 9%; left: 82%; top: 2%;  background: var(--peach-100); transform: rotate(-3deg); }
-.c-scrap-green { width: 13%; height: 9%; left: 44%; top: 72%; background: var(--st-accepted-bg); transform: rotate(-5deg); }
 /* masking tape holding the prints in place */
 .c-tape {
     position: absolute;
@@ -485,6 +454,14 @@ h1 em, h2 em {
 }
 .c-tape-dark { top: -13px; left: 34%; transform: rotate(-4deg); }
 .c-tape-talk { top: -10px; right: -14px; width: 74px; height: 24px; transform: rotate(43deg); }
+.c-tape-green {
+    background: linear-gradient(
+        100deg,
+        var(--st-accepted-bg),
+        color-mix(in srgb, var(--st-accepted-bg) 75%, white) 50%,
+        var(--st-accepted-bg)
+    );
+}
 /* tiny handwritten annotation + arrow (decorative) */
 .c-note {
     position: absolute;
@@ -559,99 +536,6 @@ h1 em, h2 em {
     transition-delay: var(--d, 0ms);
 }
 .js [data-reveal].in-view {
-    opacity: 1;
-    transform: none;
-}
-
-/* ============ 5. SERVICES ============ */
-.services-section {
-    background: var(--surface);
-}
-.service-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-}
-.service-card {
-    position: relative;
-    overflow: hidden;
-    min-height: 196px;
-    padding: 24px;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--radius-lg);
-    text-decoration: none;
-    color: var(--ink);
-    transition: transform .32s var(--ease-out), box-shadow .32s var(--ease-out), border-color .32s;
-}
-/* per-card accent, used by the top sweep line */
-.acc-blue { --acc: var(--brand-600); }
-.acc-peach { --acc: var(--peach-500); }
-.acc-deep { --acc: var(--brand-900); }
-.service-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: var(--acc, var(--brand-600));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .45s var(--ease-out);
-}
-.service-card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-2);
-    border-color: transparent;
-    color: var(--ink);
-}
-.service-card:hover::before {
-    transform: scaleX(1);
-}
-.service-card:focus-visible {
-    border-color: var(--acc, var(--brand-600));
-}
-.service-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
-    font-size: 23px;
-    margin-bottom: 19px;
-    transition: transform .4s var(--ease-spring), background var(--speed), color var(--speed);
-}
-.service-card:hover .service-icon {
-    transform: scale(1.12) rotate(-6deg);
-    background: var(--acc, var(--brand-600));
-    color: #fff;
-}
-.medical, .work, .acc-blue .service-icon { background: var(--brand-50); color: var(--brand-700); }
-.education, .daily, .acc-peach .service-icon { background: var(--peach-50); color: var(--peach-700); }
-.public, .legal, .acc-deep .service-icon { background: var(--bg-2); color: var(--brand-700); }
-.service-card h3 {
-    font-size: 17px;
-    margin: 0 0 7px;
-}
-.service-card p {
-    max-width: 280px;
-    font-size: 12px;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    margin: 0;
-}
-.service-arrow {
-    position: absolute;
-    right: 22px;
-    top: 22px;
-    color: var(--acc, var(--brand-600));
-    font-size: 18px;
-    opacity: 0;
-    transform: translate(-10px, 10px);
-    transition: opacity .3s ease, transform .35s var(--ease-out);
-}
-.service-card:hover .service-arrow {
     opacity: 1;
     transform: none;
 }
@@ -1599,9 +1483,6 @@ h1 em, h2 em {
     .hero-collage {
         width: min(100%, 460px);
     }
-    .c-scrap-green {
-        display: none;
-    }
     .how-steps {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1612,7 +1493,7 @@ h1 em, h2 em {
     .step-link {
         display: none;
     }
-    .offer-grid, .service-grid {
+    .offer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
     .courses-layout {
@@ -1723,7 +1604,7 @@ h1 em, h2 em {
         left: 42%;
         top: 34%;
     }
-    .c-print-sign, .c-scrap-peach, .c-scrap-green {
+    .c-print-sign {
         display: none;
     }
     .c-blob {
@@ -1734,12 +1615,6 @@ h1 em, h2 em {
     }
     .c-blob-warm {
         display: none;
-    }
-    .c-scrap-blue {
-        width: 30%;
-        height: 8%;
-        left: 4%;
-        top: 0%;
     }
     .c-tape {
         width: 64px;
@@ -1775,12 +1650,9 @@ h1 em, h2 em {
     .section-heading h2 {
         font-size: 32px;
     }
-    .service-grid, .offer-grid {
+    .offer-grid {
         grid-template-columns: 1fr;
         gap: 11px;
-    }
-    .service-card {
-        min-height: 0;
     }
     .how-steps {
         grid-template-columns: 1fr;
@@ -1873,7 +1745,7 @@ h1 em, h2 em {
     .step-detail, .offer-more, .sign-mean {
         transition-duration: .01ms;
     }
-    .service-card, .offer-card, .sign-card, .value-card, .step, .provider-mini {
+    .offer-card, .sign-card, .value-card, .step, .provider-mini {
         transition: none;
     }
 }
