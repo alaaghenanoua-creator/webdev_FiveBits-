@@ -6,6 +6,7 @@ const count = document.querySelector("#interpreter-count");
 
 const users = ISHARA.seed.users;
 const interpreterProfiles = ISHARA.seed.interpreters;
+
 const availabilityRecords = ISHARA.seed.availability || [];
 
 // Turns a weekly availability record (data/availability-data.js) into the
@@ -26,6 +27,10 @@ function availabilityLine(record) {
     return "Available " + span + " · " + enabled[0].start + "–" + enabled[0].end;
 }
 
+
+//to check the version of the page 
+const isLoggedIn = document.body.dataset.user === "true";
+
 const interpreters = users
     .filter(user => user.roles.includes("interpreter"))
     .map(user => {
@@ -40,6 +45,7 @@ const interpreters = users
             name: user.full_name,
             city: profile.location.city,
             mode: profile.service_methods.join(", "),
+
             methods: profile.service_methods,
             gender: user.gender,
             speciality: "Sign language interpreting",
@@ -88,24 +94,22 @@ function displayInterpreters(interpreters) {
             </div>
 
             <div class="card-buttons">
-                <button class="outline-btn">View profile</button>
-                <button class="main-btn">Send request</button>
-            </div>
+
+    <button class="outline-btn">View profile</button>
+
+    <a href="${isLoggedIn ? 'request-interpreter.html?interpreter=' + interpreter.user_id: '../loginpage/login.html'}"
+       class="main-btn">
+        Send request
+    </a>
+</div>
         `;
 
-        // "View profile" → the interpreter's own profile page.
-        card.querySelector(".outline-btn").addEventListener("click", function () {
-            window.location.href = "interpreter-profile.html?id=" + interpreter.user_id;
-        });
-
-        // "Send request" → the request form with this interpreter preselected.
-        card.querySelector(".main-btn").addEventListener("click", function () {
-            window.location.href = "request-interpreter.html?interpreter=" + interpreter.user_id;
-        });
-
         container.appendChild(card);
-
+        //view profile
+    card.querySelector(".outline-btn").addEventListener("click", function () {
+    window.location.href = "interpreter-profile.html?id=" + interpreter.user_id;
     });
+     });
 
     count.textContent = interpreters.length + " interpreters found";
 
@@ -122,6 +126,7 @@ function filterInterpreters() {
     const city = document.querySelector("#city-filter").value;
     const gender = document.querySelector("#gender-filter").value;
     const mode = document.querySelector("#mode-filter").value;
+
 
     // The selects offer F/M and person/online; the records store
     // female/male and on-site/remote — translated here, options untouched.
@@ -141,7 +146,8 @@ function filterInterpreters() {
     displayInterpreters(results);
 }
 
-//search by name
+
+//search by name 
 function searchInterpreters() {
     const search = document.querySelector("#interpreter-search").value.toLowerCase();
     const results = interpreters.filter(interpreter =>
@@ -155,6 +161,7 @@ const interpreterSearch = document.querySelector("#interpreter-search");
 
 if (interpreterSearch) {
     interpreterSearch.addEventListener("input", searchInterpreters);
+
 }
 
 // Header "Log in" → the sign-in page next to the homepage.
@@ -162,6 +169,8 @@ const loginBtn = document.querySelector(".login-btn");
 
 if (loginBtn) {
     loginBtn.addEventListener("click", function () {
-        window.location.href = "login.html";
+        window.location.href = '../loginpage/login.html';
     });
 }
+
+
