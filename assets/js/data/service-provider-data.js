@@ -9,7 +9,7 @@
   ISHARA.seed.providers = [
     {
       user_id: "serv-001",
-      profile_picture: "images/serv-001.jpg",
+      profile_picture: "assets/images/serv-001.jpg",
       organization_name: "Bridge Access Center",
       service_type: "Accessibility services",
       location: { city: "Oran", country: "Algeria", address: "12 Boulevard de la Soummam" },
@@ -52,7 +52,7 @@
     },
     {
       user_id: "serv-002",
-      profile_picture: "images/serv-002.jpg",
+      profile_picture: "assets/images/serv-002.jpg",
       organization_name: "HandSpeak Studio",
       service_type: "Sign language training",
       location: { city: "Oran", country: "Algeria", address: "Rue Larbi Ben M'hidi" },

@@ -10,7 +10,7 @@
   ISHARA.seed.teachers = [
     {
       user_id: "teach-001",
-      profile_picture: "images/teach-001.jpg",
+      profile_picture: "assets/images/teach-001.jpg",
       id_document_reference: "DOC-ID-2026-1031",
       qualification_document_reference: "DOC-TEACH-2026-0311",
       specialties: ["Deaf education", "Sign linguistics", "Inclusive workplaces"],
@@ -20,7 +20,7 @@
     },
     {
       user_id: "inter-002",
-      profile_picture: "images/inter-002.jpg",
+      profile_picture: "assets/images/inter-002.jpg",
       id_document_reference: "DOC-ID-2026-1088",
       qualification_document_reference: "DOC-TEACH-2026-0342",
       specialties: ["Interpreter training", "Medical interpreting", "Ethics"],
@@ -30,7 +30,7 @@
     },
     {
       user_id: "teach-003",
-      profile_picture: "images/teach-003.jpg",
+      profile_picture: "assets/images/teach-003.jpg",
       id_document_reference: "DOC-ID-2026-1160",
       qualification_document_reference: "DOC-TEACH-2026-0366",
       specialties: ["Deaf history", "Community education"],

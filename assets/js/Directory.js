@@ -117,7 +117,7 @@ function getCourseItems() {
 
 function createCard(item) {
   const image = document.createElement("img");
-  image.src = "profile.png";
+  image.src = "assets/images/profile.png";
   image.alt = "";
   showPhoto(image, item.photo, item.name);
 

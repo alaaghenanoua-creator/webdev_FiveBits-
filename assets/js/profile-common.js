@@ -119,7 +119,7 @@ function showPhoto(img, src, personName) {
   img.addEventListener(
     "error",
     () => {
-      img.src = "profile.png";
+      img.src = "assets/images/profile.png";
     },
     { once: true }
   );

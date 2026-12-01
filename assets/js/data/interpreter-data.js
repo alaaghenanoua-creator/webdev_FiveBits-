@@ -10,7 +10,7 @@
   ISHARA.seed.interpreters = [
     {
       user_id: "inter-001",
-      profile_picture: "images/inter-001.jpg",
+      profile_picture: "assets/images/inter-001.jpg",
       id_document_reference: "DOC-ID-2026-1042",
       location: { city: "Oran", country: "Algeria" },
       languages: ["Algerian Sign Language", "International Sign"],
@@ -41,7 +41,7 @@
     },
     {
       user_id: "inter-002",
-      profile_picture: "images/inter-002.jpg",
+      profile_picture: "assets/images/inter-002.jpg",
       id_document_reference: "DOC-ID-2026-1088",
       location: { city: "Oran", country: "Algeria" },
       languages: ["Algerian Sign Language", "French Sign Language"],
@@ -65,7 +65,7 @@
     },
     {
       user_id: "inter-003",
-      profile_picture: "images/inter-003.jpg",
+      profile_picture: "assets/images/inter-003.jpg",
       id_document_reference: "DOC-ID-2026-1155",
       location: { city: "Oran", country: "Algeria" },
       languages: ["Algerian Sign Language"],
