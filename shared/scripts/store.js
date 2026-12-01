@@ -9,7 +9,7 @@
   "use strict";
 
   const KEY = "ishara.db.v1";
-  const VERSION = "1.0.8";
+  const VERSION = "1.0.0";
   let db = null;
   let lastRaw = null;
   let saving = false;
@@ -50,6 +50,53 @@
     };
   }
 
+
+  function mergeSeedIntoDb(target) {
+    const seed = ISHARA.seed || {};
+    const collections = [
+      "users", "customers", "interpreters", "teachers", "providers", "courses",
+      "interpreterRequests", "serviceRequests", "courseRequests", "availability", "notifications"
+    ];
+    let changed = false;
+    collections.forEach(function (name) {
+      const incoming = Array.isArray(seed[name]) ? seed[name] : [];
+      if (!Array.isArray(target[name])) target[name] = [];
+      const existing = target[name];
+      const identity = function (item) {
+        return item && (item.user_id || item.request_id || item.course_id || item.availability_id || item.notification_id || item.id);
+      };
+      incoming.forEach(function (item) {
+        const id = identity(item);
+        const record = id && existing.find(function (entry) { return identity(entry) === id; });
+        if (!id || !record) {
+          existing.push(clone(item));
+          changed = true;
+        } else if (name === "customers") {
+          // Repair older demo customer records by filling missing/empty fields from seeds.
+          // Preserve populated values so existing profile edits are not overwritten.
+          function fillMissing(destination, source) {
+            Object.keys(source || {}).forEach(function (key) {
+              const current = destination[key];
+              const incomingValue = source[key];
+              const isEmpty = current === undefined || current === null || current === "" ||
+                (Array.isArray(current) && current.length === 0) ||
+                (current && typeof current === "object" && !Array.isArray(current) && Object.keys(current).length === 0);
+              if (isEmpty) {
+                destination[key] = clone(incomingValue);
+                changed = true;
+              } else if (current && incomingValue && typeof current === "object" && typeof incomingValue === "object" &&
+                         !Array.isArray(current) && !Array.isArray(incomingValue)) {
+                fillMissing(current, incomingValue);
+              }
+            });
+          }
+          fillMissing(record, item);
+        }
+      });
+    });
+    return changed;
+  }
+
   function readRaw() {
     try { return localStorage.getItem(KEY); }
     catch (error) { console.warn("[ISHARA] localStorage is unavailable.", error); return null; }
@@ -72,7 +119,9 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.meta && parsed.meta.version === VERSION && Array.isArray(parsed.users)) {
           db = parsed;
+          const merged = mergeSeedIntoDb(db);
           lastRaw = raw;
+          if (merged) save();
           return db;
         }
       } catch (error) {

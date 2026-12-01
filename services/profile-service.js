@@ -245,7 +245,7 @@
       if (!service) {
         service = {
           service_id: ISHARA.store.nextId("psvc", provider.services),
-          name: "", description: "", methods: [], duration_minutes: 60, price: null, currency: "DZD"
+          name: "", description: "", methods: [], duration_minutes: 60, price: null, currency: "TND"
         };
         provider.services.push(service);
       }

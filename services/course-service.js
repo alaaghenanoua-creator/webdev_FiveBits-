@@ -104,7 +104,7 @@
       duration: duration,
       course_type: input.course_type,
       price: input.course_type === "paid" ? Number(input.price) : null,
-      currency: input.currency || "DZD",
+      currency: input.currency || "TND",
       qualification_document_reference: String(input.qualification_document_reference).trim()
     };
   }
