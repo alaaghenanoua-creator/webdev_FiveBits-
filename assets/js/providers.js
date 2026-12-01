@@ -1,24 +1,28 @@
+
 "use strict";
 
 const container = document.querySelector("#provider-grid");
-
-const count = document.querySelector("#provider-count")
+const count = document.querySelector("#provider-count");
 
 const users = ISHARA.seed.users;
 const providerProfiles = ISHARA.seed.providers;
 const providerAvailability = ISHARA.seed.availability || [];
 
-// Turns a weekly availability record (data/availability-data.js) into the
-// short green line on the card, e.g. "Available Mon–Fri · 08:30–17:00".
+// Turns a weekly availability record into a short line on the card.
 function availabilityLine(record) {
     if (!record) return "Availability on request";
 
-    const names = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+    const names = {
+        mon: "Mon", tue: "Tue", wed: "Wed",
+        thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun"
+    };
+
     const enabled = record.weekly.filter(day => day.enabled);
 
     if (enabled.length === 0) return "Availability on request";
 
     const days = enabled.map(day => names[day.day]);
+
     const span = (enabled.length === 5 && days.join(",") === "Mon,Tue,Wed,Thu,Fri")
         ? "Mon–Fri"
         : days.join(", ");
@@ -26,6 +30,10 @@ function availabilityLine(record) {
     return "Available " + span + " · " + enabled[0].start + "–" + enabled[0].end;
 }
 
+// Check whether the user is logged in.
+const isLoggedIn = document.body.dataset.user === "true";
+
+// Connect users with their provider profiles.
 const allProviders = users
     .filter(user => user.roles.includes("service_provider"))
     .map(user => {
@@ -41,7 +49,6 @@ const allProviders = users
             ...profile,
             name: user.full_name,
             city: profile.location.city,
-            // The records store categories as a list (e.g. ["social services"]).
             category: (profile.categories || []).join(", "),
             categories: profile.categories || [],
             services: (profile.services || []).map(service => service.name),
@@ -56,16 +63,20 @@ const allProviders = users
                 .join("")
         };
     })
-    .filter(provider => provider !== null && provider.verification_status === "approved");
+    .filter(provider =>
+        provider !== null &&
+        provider.verification_status === "approved"
+    );
 
 function displayProviders(providers = allProviders) {
-  container.innerHTML = "";
+    container.innerHTML = "";
+
     providers.forEach(function(provider) {
 
         const card = document.createElement("div");
 
         card.classList.add("profile-card");
-        card.classList.add("provider-card")
+        card.classList.add("provider-card");
 
         card.dataset.city = provider.city;
         card.dataset.category = provider.category;
@@ -79,7 +90,7 @@ function displayProviders(providers = allProviders) {
 
                 <div>
                     <h3>${provider.name}</h3>
-                    <span>Professional provider</span>
+                    <span>${provider.organization_name || "Professional provider"}</span>
                 </div>
             </div>
 
@@ -92,42 +103,45 @@ function displayProviders(providers = allProviders) {
 
             <div class="card-buttons">
                 <button class="outline-btn">View profile</button>
-                <button class="main-btn">Send request</button>
+
+                <a href="${isLoggedIn
+                    ? 'request-provider.html?provider=' + provider.user_id
+                    : '../loginpage/login.html'}"
+                   class="main-btn">
+                    Send request
+                </a>
             </div>
         `;
 
-        // "View profile" → the provider's own profile page.
+        // View profile.
         card.querySelector(".outline-btn").addEventListener("click", function () {
             window.location.href = "provider-profile.html?id=" + provider.user_id;
         });
 
-        // "Send request" → the request form with this provider preselected.
-        card.querySelector(".main-btn").addEventListener("click", function () {
-            window.location.href = "request-provider.html?provider=" + provider.user_id;
-        });
-
         container.appendChild(card);
-
     });
 
-    if(providers.length===0){
-        container.textContent= " No providers found"
+    if (providers.length === 0) {
+        container.textContent = "No providers found.";
     }
 
-    count.textContent= providers.length + " providers found "
-
+    count.textContent = providers.length + " providers found";
 }
 
 displayProviders();
 
-//filter
+// Filter providers.
 function filterProviders() {
     const city = document.querySelector("#city-filter").value;
     const categ = document.querySelector("#category").value;
     const mode = document.querySelector("#provider-mode").value;
 
-    // The select offers person/online while records store on-site/remote.
-    const modeValue = mode === "person" ? "on-site" : mode === "online" ? "remote" : mode;
+    // Translate the select values into the values stored in the data.
+    const modeValue = mode === "person"
+        ? "on-site"
+        : mode === "online"
+            ? "remote"
+            : mode;
 
     const results = allProviders.filter(provider => {
 
@@ -138,18 +152,18 @@ function filterProviders() {
             )) &&
             (mode === "" || provider.methods.includes(modeValue))
         );
-
     });
 
     displayProviders(results);
 }
 
-
-//search by name
+// Search by provider name or organization name.
 function searchProviders() {
     const search = document.querySelector("#provider-search").value.toLowerCase();
+
     const results = allProviders.filter(provider =>
-        provider.name.toLowerCase().includes(search)
+        provider.name.toLowerCase().includes(search) ||
+        (provider.organization_name || "").toLowerCase().includes(search)
     );
 
     displayProviders(results);
@@ -161,7 +175,7 @@ if (providerSearch) {
     providerSearch.addEventListener("input", searchProviders);
 }
 
-// Header "Log in" → the sign-in page next to the homepage.
+// Header "Log in" button.
 const loginBtn = document.querySelector(".login-btn");
 
 if (loginBtn) {

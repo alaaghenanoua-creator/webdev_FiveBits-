@@ -11,6 +11,8 @@ const cityFilter = document.querySelector("#city-filter");
 
 const courses = ISHARA.seed.courses;
 
+//to check the version of the page 
+const isLoggedIn = document.body.dataset.user === "true";
 
 // Display courses
 function displayCourses(courses) {
@@ -51,9 +53,10 @@ card.innerHTML = `
     </div>
 
     <div class="card-buttons">
-        <button class="main-btn apply-btn" data-id="${course.course_id}">
-            Apply for course
-        </button>
+       <a href="${isLoggedIn ? 'request.html' : '../loginpage/login.html'}"
+   class="main-btn">
+    Apply for course
+</a>
     </div>
 `;
 
@@ -99,27 +102,3 @@ cityFilter.addEventListener("change", filterCourses);
 // Initial display
 displayCourses(courses);
 
-// "Apply for course" → sign-in first; enrolment happens inside the dashboards.
-container.addEventListener("click", function (event) {
-    const button = event.target.closest(".apply-btn");
-    if (button) {
-        let session = null;
-        try { session = JSON.parse(sessionStorage.getItem("ishara.session") || localStorage.getItem("ishara.session") || "null"); } catch (e) {}
-        if (!session || !session.user_id) {
-            const target = window.location.pathname.split("/").pop() + window.location.search + "#courses";
-            window.location.href = "login.html?returnTo=" + encodeURIComponent(target);
-        } else {
-            const destination = window.IsharaPublicAuth && window.IsharaPublicAuth.dashboardUrl(session.dashboard);
-            window.location.href = destination ? destination + "#courses" : "login.html";
-        }
-    }
-});
-
-// Header "Log in" → the sign-in page next to the homepage.
-const loginBtn = document.querySelector(".login-btn");
-
-if (loginBtn) {
-    loginBtn.addEventListener("click", function () {
-        window.location.href = "login.html";
-    });
-}

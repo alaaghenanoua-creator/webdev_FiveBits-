@@ -4,6 +4,7 @@
    primary. Built for the ISHARA accessibility platform (frontend-first).
    --------------------------------------------------------------------------
    HOW TO USE THIS FILE
+
    1. Link it on EVERY page:  <link rel="stylesheet" href="assets/css/theme.css">
    2. Use the class names documented in components.html.
    3. Change colors ONLY in :root below — the whole site updates at once.
