@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deaf User Profile – ISHARA</title>
+  <link rel="stylesheet" href="assets/css/deaf.css">
+  <script>window.ISHARA = window.ISHARA || {};</script>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="card header">
+      <div class="head-body">
+        <div class="avatar"><img id="profile-photo" src="assets/images/profile.png" alt="Profile photo"></div>
+
+        <div class="head-text">
+          <h1 id="user-name"></h1>
+          <p class="role">Deaf User</p>
+          <div class="tags">
+            <span class="tag" id="user-location-tag"></span>
+            <span class="tag">Uses sign language</span>
+            <span class="tag accent">Deaf user</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div><b id="fact-sign">—</b><span>Sign language</span></div>
+        <div><b id="fact-communication">—</b><span>Preferred communication</span></div>
+        <div><b id="fact-interpreter">—</b><span>Interpreter needed</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+
+        <section class="card" id="about">
+          <h2>About <em>me</em></h2>
+          <p class="about" id="user-bio"></p>
+        </section>
+
+        <section class="card" id="communication-prefs">
+          <h2>Communication <em>preferences</em></h2>
+          <div class="info">
+            <div><span>Primary sign language</span><strong id="sign-language">—</strong></div>
+            <div><span>Other languages</span><strong id="other-languages">—</strong></div>
+            <div><span>Preferred communication</span><strong id="communication">—</strong></div>
+            <div><span>Reading &amp; writing</span><strong id="reading-writing">—</strong></div>
+          </div>
+        </section>
+
+        <section class="card" id="accessibility">
+          <h2>Accessibility <em>needs</em></h2>
+          <div class="chips" id="accessibility-list"></div>
+        </section>
+
+        <section class="card" id="interpreter-needs">
+          <h2>Interpreter <em>needs</em></h2>
+          <div class="chips" id="interpreter-needs-list"></div>
+        </section>
+
+      </div>
+
+      <aside class="side">
+
+        <section class="card" id="personal">
+          <h2>Personal <em>information</em></h2>
+          <table>
+            <tr>
+              <td>Name</td>
+              <td id="personal-name">—</td>
+            </tr>
+            <tr>
+              <td>Location</td>
+              <td id="user-location">—</td>
+            </tr>
+            <tr>
+              <td>Account type</td>
+              <td>Deaf user</td>
+            </tr>
+            <tr>
+              <td>Member since</td>
+              <td id="member-since">—</td>
+            </tr>
+          </table>
+        </section>
+
+        <section class="card" id="reach">
+          <h2>Contact <em>details</em></h2>
+          <table>
+            <tr>
+              <td>Phone (text only)</td>
+              <td id="contact-phone">—</td>
+            </tr>
+            <tr>
+              <td>Email</td>
+              <td id="contact-email">—</td>
+            </tr>
+          </table>
+        </section>
+
+        <section class="card" id="emergency">
+          <h2>Emergency <em>contact</em></h2>
+          <p class="note">Shown to verified providers and interpreters only</p>
+          <table>
+            <tr>
+              <td>Name</td>
+              <td id="emergency-name">—</td>
+            </tr>
+            <tr>
+              <td>Relation</td>
+              <td id="emergency-relation">—</td>
+            </tr>
+            <tr>
+              <td>Phone</td>
+              <td id="emergency-phone">—</td>
+            </tr>
+          </table>
+        </section>
+
+
+
+      </aside>
+    </div>
+
+    <footer>&copy; 2026 ISHARA. All rights reserved.</footer>
+  </main>
+
+  <script src="assets/js/data/_seed-utils.js"></script>
+  <script src="assets/js/data/users-data.js"></script>
+  <script src="assets/js/data/customer-data.js"></script>
+  <script src="assets/js/data/interpreter-data.js"></script>
+  <script src="assets/js/data/teacher-data.js"></script>
+  <script src="assets/js/data/service-provider-data.js"></script>
+  <script src="assets/js/data/courses-data.js"></script>
+  <script src="assets/js/data/interpreter-requests-data.js"></script>
+  <script src="assets/js/data/service-requests-data.js"></script>
+  <script src="assets/js/data/course-requests-data.js"></script>
+  <script src="assets/js/data/availability-data.js"></script>
+  <script src="assets/js/data/verification-data.js"></script>
+  <script src="assets/js/data/role-upgrade-data.js"></script>
+  <script src="assets/js/data/notifications-data.js"></script>
+  <script src="assets/js/data/analytics-data.js"></script>
+  <script src="shared/utilities/format.js"></script>
+  <script src="shared/utilities/validate.js"></script>
+  <script src="shared/scripts/bus.js"></script>
+  <script src="shared/scripts/store.js"></script>
+  <script src="services/user-service.js"></script>
+  <script src="services/profile-service.js"></script>
+  <script src="services/notification-service.js"></script>
+  <script src="services/availability-service.js"></script>
+  <script src="services/request-service.js"></script>
+  <script src="services/course-service.js"></script>
+  <script src="services/verification-service.js"></script>
+  <script src="services/analytics-service.js"></script>
+  <script src="services/settings-service.js"></script>
+  <script src="integration/current-user.js"></script>
+  <script src="integration/data-contracts.js"></script>
+  <script src="assets/js/fivebits-common.js"></script>
+  <script src="assets/js/Deaf.js"></script>
+</body>
+
+</html>

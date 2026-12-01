@@ -28,6 +28,7 @@
     var data = JSON.stringify({
       user_id: result.user_id,
       dashboard: result.dashboard,
+      full_name: result.full_name || "",
       signed_in_at: new Date().toISOString()
     });
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -39,18 +40,28 @@
       return true;
     } catch (e) { return false; }
   }
-
   function goToDashboard(dashboard) {
     var url = window.DemoAuth && DemoAuth.dashboardUrl(dashboard);
-    if (url) window.location.href = url;
+    var target = "";
+    try {
+      var params = new URLSearchParams(window.location.search);
+      target = params.get("returnTo") || sessionStorage.getItem("ishara.returnTo") || localStorage.getItem("ishara.returnTo") || "";
+      if (target && !/^(request-interpreter|request-provider|courses)\.html(?:[?#][^\\]*)?$/.test(target)) target = "";
+      sessionStorage.removeItem("ishara.returnTo");
+      localStorage.removeItem("ishara.returnTo");
+    } catch (e) { target = ""; }
+    if (target) window.location.href = target;
+    else if (url) window.location.href = url;
   }
+ 
+   // Right after a successful sign-up (redirected from sign-up.html), confirm it.
+  try {
+    if (new URLSearchParams(window.location.search).has("created")) {
+      var createdBox = document.getElementById("created-alert");
+      if (createdBox) createdBox.hidden = false;
+    }
+  } catch (e) { /* very old browser */ }
 
-  // Already signed in? Skip the form.
-  var existing = getSession();
-  if (existing && window.DemoAuth && DemoAuth.dashboardUrl(existing.dashboard)) {
-    goToDashboard(existing.dashboard);
-    return;
-  }
 
   /* ---------- Show / hide password ---------- */
   toggle.addEventListener('click', function () {

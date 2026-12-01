@@ -1,4 +1,10 @@
 /* ==========================================================================
+   ISHARA — Homepage
+   Built on assets/css/theme.css design tokens ("Warm Calm").
+   Accent rule: Ishara orange (--peach-500/600) marks active + interactive
+   states; brand blue stays the primary action color.
+   --------------------------------------------------------------------------
+   CONTENTS
    1.  Base & layout primitives
    2.  Header, nav underline indicator, mobile menu
    3.  Hero — handmade photo collage (real photographs)
@@ -13,6 +19,8 @@
    13. Footer
    14. Responsive
    15. Reduced motion
+   ========================================================================== */
+
 /* ============ 1. BASE & LAYOUT ============ */
 :root {
     --content: 1160px;
@@ -173,7 +181,7 @@ h1 em, h2 em {
 .main-nav a.active {
     color: var(--ink);
 }
-/* Orange underline — slides to the active section */
+/* Orange underline — slides to the active section (see js/main.js) */
 .nav-indicator {
     position: absolute;
     bottom: -9px;
@@ -1596,7 +1604,7 @@ h1 em, h2 em {
         left: 42%;
         top: 34%;
     }
-    .c-print-sign, .c-scrap-peach, .c-scrap-green {
+    .c-print-sign {
         display: none;
     }
     .c-blob {
@@ -1607,12 +1615,6 @@ h1 em, h2 em {
     }
     .c-blob-warm {
         display: none;
-    }
-    .c-scrap-blue {
-        width: 30%;
-        height: 8%;
-        left: 4%;
-        top: 0%;
     }
     .c-tape {
         width: 64px;

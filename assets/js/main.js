@@ -108,7 +108,6 @@
       var pastCourses = probe >= valuesSection.offsetTop;
       indicator.style.opacity = pastCourses ? '0' : '1';
     }
-
     setActive(active.id, true);
   }
 
