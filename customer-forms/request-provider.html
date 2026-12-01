@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISHARA – Request a provider</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/request.css">
+    <link rel="stylesheet" href="assets/css/public-auth.css">
+    <link rel="icon" type="image/png" href="assets/brand/logo.png">
+    <!-- Creates ISHARA, which the data files need -->
+    <script>window.ISHARA = window.ISHARA || {};</script>
+  <script src="assets/js/public-auth.js" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- ========== Top bar (same as the main page) ========== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <img src="assets/brand/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <span>ISHARA</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="index.html#how-it-works">How it works</a>
+        <a class="nav-link" href="interpreters.html">Interpreters</a>
+        <a class="nav-link active" href="providers.html" aria-current="page">Providers</a>
+        <a class="nav-link" href="courses.html">Courses</a>
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      </nav>
+      <div class="nav-actions">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="btn btn-primary" href="sign-up.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="interpreters.html">Interpreters</a>
+      <a href="providers.html">Providers</a>
+      <a href="courses.html">Courses</a>
+      <div class="mobile-nav-actions">
+        <a class="btn btn-outline" href="login.html">Log in</a>
+        <a class="btn btn-primary" href="sign-up.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+    <!-- ========== Page title ========== -->
+    <div class="page-intro">
+        <h1>Request a provider</h1>
+        <p>Tell us when, where and why. It only takes a minute.</p>
+    </div>
+
+    <main id="main">
+        <article>
+            <form id="request_form" method="post" autocomplete="on" novalidate>
+
+                <!-- 1. WHEN -->
+                <section class="step" aria-labelledby="when_title">
+                    <h2 id="when_title"><span class="badge">1</span> When</h2>
+                    <div class="when-grid">
+                        <div class="field">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date" autocomplete="off" required>
+                        </div>
+                        <div class="field">
+                            <label for="start_time">Start time</label>
+                            <input type="time" id="start_time" name="start_time" autocomplete="off" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. WHERE -->
+                <section class="step" aria-labelledby="where_title">
+                    <h2 id="where_title"><span class="badge">2</span> Where</h2>
+
+                    <div class="choices" id="where_choices" role="radiogroup" aria-labelledby="where_title">
+                        <label class="choice">
+                            <span class="choice__icon" aria-hidden="true">📍</span>
+                            <span class="choice__text">
+                                <strong>In person</strong>
+                                <small>Meet at the provider's location</small>
+                            </span>
+                            <input type="radio" name="where" id="in_person" value="in_person">
+                        </label>
+                        <label class="choice">
+                            <span class="choice__icon" aria-hidden="true">💻</span>
+                            <span class="choice__text">
+                                <strong>Remote (video call)</strong>
+                                <small>You get a video link after the provider accepts</small>
+                            </span>
+                            <input type="radio" name="where" id="remote" value="remote">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 3. PURPOSE -->
+                <section class="step" aria-labelledby="purpose_title">
+                    <h2 id="purpose_title"><span class="badge">3</span> Purpose</h2>
+                    <p class="hint">Choose a general category only. Please don't include diagnoses, case numbers or
+                        other personal details.</p>
+
+                    <div class="purpose-grid" id="purpose_choices" role="radiogroup" aria-labelledby="purpose_title">
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="medical">
+                            Medical appointment
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="legal_administrative">
+                            Legal or administrative
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="education">
+                            Education
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="employment_interview">
+                            Employment or interview
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="public_service">
+                            Public service
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="family_event">
+                            Family or personal event
+                        </label>
+                        <label class="tile">
+                            <input type="radio" name="purpose" value="other">
+                            Other
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 4. ADDITIONAL INFORMATION -->
+                <section class="step" aria-labelledby="info_title">
+                    <h2 id="info_title"><span class="badge">4</span> Additional information</h2>
+                    <div class="field">
+                        <label for="additional_info">Anything the provider should know? <span
+                                class="optional">optional</span></label>
+                        <input type="text" id="additional_info" name="additional_info" maxlength="300"
+                            autocomplete="off" placeholder="e.g. We need live captions for a team meeting">
+                    </div>
+                </section>
+
+                <div class="actions">
+                    <button type="reset" id="cancel_btn" class="btn">Cancel</button>
+                    <button type="submit" id="review_btn" class="btn">Review request <span
+                            aria-hidden="true">→</span></button>
+                </div>
+            </form>
+        </article>
+
+        <aside>
+            <div class="card provider_info">
+                <p class="card__label">Your request goes to</p>
+                <div class="person">
+                    <div class="avatar" id="provider_avatar" aria-hidden="true">?</div>
+                    <div>
+                        <h3 id="provider_name">No provider selected</h3>
+                        <p id="provider_details">Choose one from the list.</p>
+                    </div>
+                </div>
+                <dl class="person-facts" id="provider_facts"></dl>
+                <span class="chip chip--verified" id="chip_verified" hidden>✓ Verified</span>
+                <span class="chip chip--unverified" id="chip_unverified" hidden>Not verified</span>
+                <a class="change-link" id="provider_link" href="providers.html">Choose a provider</a>
+            </div>
+            <div class="card privacy">
+                <h3> Your privacy</h3>
+                <ul>
+                    <li>Only the provider and ISHARA administrators can see this request.</li>
+                    <li>The video link for a remote request is shared only after the provider accepts.</li>
+                    <li>You can cancel at any time from your dashboard.</li>
+                </ul>
+            </div>
+        </aside>
+    </main>
+
+    <footer>&copy; 2026 ISHARA · <a href="index.html" style="color:inherit">Home</a> · <a href="providers.html" style="color:inherit">Providers</a></footer>
+
+    <!-- Data layer + services + contracts (same order as the dashboards) -->
+    <script src="data/_seed-utils.js"></script>
+    <script src="data/users-data.js"></script>
+    <script src="data/customer-data.js"></script>
+    <script src="data/interpreter-data.js"></script>
+    <script src="data/teacher-data.js"></script>
+    <script src="data/service-provider-data.js"></script>
+    <script src="data/courses-data.js"></script>
+    <script src="data/interpreter-requests-data.js"></script>
+    <script src="data/service-requests-data.js"></script>
+    <script src="data/course-requests-data.js"></script>
+    <script src="data/availability-data.js"></script>
+    <script src="data/verification-data.js"></script>
+    <script src="data/role-upgrade-data.js"></script>
+    <script src="data/notifications-data.js"></script>
+    <script src="data/analytics-data.js"></script>
+    <script src="assets/js/registration-store.js"></script>
+    <script src="assets/js/saved-requests.js"></script>
+    <script src="shared/utilities/format.js"></script>
+    <script src="shared/utilities/validate.js"></script>
+    <script src="shared/scripts/bus.js"></script>
+    <script src="shared/scripts/store.js"></script>
+    <script src="services/user-service.js"></script>
+    <script src="services/profile-service.js"></script>
+    <script src="services/notification-service.js"></script>
+    <script src="services/availability-service.js"></script>
+    <script src="services/request-service.js"></script>
+    <script src="services/course-service.js"></script>
+    <script src="services/verification-service.js"></script>
+    <script src="services/analytics-service.js"></script>
+    <script src="services/settings-service.js"></script>
+    <script src="integration/current-user.js"></script>
+    <script src="integration/data-contracts.js"></script>
+    <script src="assets/js/request-provider.js"></script>
+</body>
+
+</html>
