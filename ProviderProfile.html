@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Provider – ISHARA</title>
+  <link rel="stylesheet" href="assets/css/Provider.css">
+  <script>window.ISHARA = window.ISHARA || {};</script>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="card header">
+      <div class="head-body">
+        <div class="avatar"><img id="profile-photo" src="assets/images/profile.png" alt="Profile photo"></div>
+        <div class="head-text">
+          <h1 id="provider-name"></h1>
+          <p class="role" id="provider-role"></p>
+          <div class="tags">
+            <span class="tag" id="provider-location"></span>
+            <span class="tag" id="provider-type"></span>
+            <span class="tag accent">Verified</span>
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+
+        <div><b id="provider-services-count"></b><span>Services</span></div>
+        <div><b id="provider-methods-count"></b><span>Service methods</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+
+        <section class="card" id="about">
+          <h2>About <em>us</em></h2>
+          <p id="provider-bio"></p>
+        </section>
+
+        <section class="card" id="services">
+          <h2>Services <em>offered</em></h2>
+          <div class="service-list" id="provider-services"></div>
+        </section>
+
+        <section class="card" id="methods">
+          <h2>How we <em>work</em></h2>
+          <div class="chips" id="provider-methods"></div>
+        </section>
+
+
+      </div>
+
+      <aside class="side">
+
+        <section class="card" id="availability">
+          <h2>Working <em>hours</em></h2>
+          <span class="status" id="hours-status">Available</span>
+          <table>
+            <tbody id="hours-body"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="place">
+          <h2>Location &amp; <em>contact</em></h2>
+          <p class="note" id="provider-address"></p>
+          <table>
+            <tbody id="contact-body"></tbody>
+          </table>
+        </section>
+
+
+        <section class="card" id="book">
+          <h2>Ready to <em>book?</em></h2>
+          <div class="btns">
+            <a class="btn primary" id="book-link" href="#">Book an appointment</a>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <footer>&copy; 2026 ISHARA. All rights reserved.</footer>
+  </main>
+
+  <script src="assets/js/data/_seed-utils.js"></script>
+  <script src="assets/js/data/users-data.js"></script>
+  <script src="assets/js/data/customer-data.js"></script>
+  <script src="assets/js/data/interpreter-data.js"></script>
+  <script src="assets/js/data/teacher-data.js"></script>
+  <script src="assets/js/data/service-provider-data.js"></script>
+  <script src="assets/js/data/courses-data.js"></script>
+  <script src="assets/js/data/interpreter-requests-data.js"></script>
+  <script src="assets/js/data/service-requests-data.js"></script>
+  <script src="assets/js/data/course-requests-data.js"></script>
+  <script src="assets/js/data/availability-data.js"></script>
+  <script src="assets/js/data/verification-data.js"></script>
+  <script src="assets/js/data/role-upgrade-data.js"></script>
+  <script src="assets/js/data/notifications-data.js"></script>
+  <script src="assets/js/data/analytics-data.js"></script>
+  <script src="shared/utilities/format.js"></script>
+  <script src="shared/utilities/validate.js"></script>
+  <script src="shared/scripts/bus.js"></script>
+  <script src="shared/scripts/store.js"></script>
+  <script src="services/user-service.js"></script>
+  <script src="services/profile-service.js"></script>
+  <script src="services/notification-service.js"></script>
+  <script src="services/availability-service.js"></script>
+  <script src="services/request-service.js"></script>
+  <script src="services/course-service.js"></script>
+  <script src="services/verification-service.js"></script>
+  <script src="services/analytics-service.js"></script>
+  <script src="services/settings-service.js"></script>
+  <script src="integration/current-user.js"></script>
+  <script src="integration/data-contracts.js"></script>
+  <script src="assets/js/fivebits-common.js"></script>
+  <script src="assets/js/Provider.js"></script>
+</body>
+
+</html>

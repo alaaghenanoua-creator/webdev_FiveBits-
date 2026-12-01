@@ -36,19 +36,19 @@
     {
       notification_id: "n-005", user_id: "cust-002", type: "request",
       title: "Interpreter request declined",
-      message: "Karim Nasser declined your community workshop request. Reason: not available in Sousse on that date.",
+      message: "Karim Nasser declined your community workshop request. Reason: not available in Oran on that date.",
       created_at: S.ago(5, 12, 30), read: true, link: "#requests", related_id: "ir-005"
     },
     {
       notification_id: "n-006", user_id: "cust-003", type: "course",
       title: "Enrollment request rejected",
-      message: "Your request to join Introduction to Tunisian Sign Language was rejected: this cohort is full.",
+      message: "Your request to join Introduction to Algerian Sign Language was rejected: this cohort is full.",
       created_at: S.ago(4, 9, 20), read: false, link: "#requests", related_id: "cr-003"
     },
     {
       notification_id: "n-007", user_id: "inter-001", type: "request",
       title: "New interpretation request",
-      message: "Marc Lefèvre requested an on-site interpretation at Ariana.",
+      message: "Marc Lefèvre requested an on-site interpretation at Oran.",
       created_at: S.ago(1, 9, 35), read: false, link: "#incoming", related_id: "ir-002"
     },
     {
@@ -96,7 +96,7 @@
     {
       notification_id: "n-015", user_id: "teach-001", type: "course",
       title: "New enrollment request",
-      message: "Amina Yusuf requested a place in Introduction to Tunisian Sign Language.",
+      message: "Amina Yusuf requested a place in Introduction to Algerian Sign Language.",
       created_at: S.ago(2, 11, 0), read: false, link: "#course-requests", related_id: "cr-001"
     },
     {
