@@ -1,4 +1,4 @@
-const BOOK_URL = "dashboards/customer/customer.html";
+const BOOK_URL = "dashboards/customer/customer.html";//refers to book an appointement button 
 
 function createServiceCard(service) {
   const title = document.createElement("h3");
@@ -35,7 +35,7 @@ function createServiceCard(service) {
 }
 
 function showProvider() {
-  const id = getId() || (ISHARA.publicData.getAllApprovedServiceProviders()[0] || {}).user_id;
+  const id = getId() || (ISHARA.publicData.getAllApprovedServiceProviders()[0] || {}).user_id;//if we didnt find an id we display first provider 
   const provider = id ? ISHARA.publicData.getServiceProviderById(id) : null;
 
   if (!provider) {
