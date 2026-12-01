@@ -46,3 +46,35 @@ mainNav.addEventListener('focusout', resetIndicator);
 window.addEventListener('resize', resetIndicator);
 document.fonts.ready.then(resetIndicator);
 resetIndicator();
+
+
+/* ---------- 1. Mobile menu ---------- */
+  var header = document.getElementById('siteHeader');
+  var toggle = document.getElementById('menuToggle');
+  var mobileNav = document.getElementById('mobileNav');
+
+  function closeMenu() {
+    if (!toggle || !mobileNav) return;
+    toggle.setAttribute('aria-expanded', 'false');
+    mobileNav.classList.remove('open');
+  }
+
+  if (toggle && mobileNav) {
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      mobileNav.classList.toggle('open', !open);
+    });
+    mobileNav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMenu();
+    });
+    document.addEventListener('click', function (e) {
+      if (header && !header.contains(e.target)) closeMenu();
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 820) closeMenu();
+    });
+  }
