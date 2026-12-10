@@ -33,7 +33,7 @@ function showCourse() {
   const asInterpreter = profile && profile.interpreter;
   const teacherName =
     (teacher && teacher.full_name) || (publicCourse && publicCourse.creator_name) || "Instructor";
-  const teacherUrl = "Teacher.html?id=" + encodeURIComponent(teacherId);
+  const teacherUrl = "teacher-profile.html?id=" + encodeURIComponent(teacherId);
 
   const isFree = course.course_type === "free";
   const venue = course.venue || null;

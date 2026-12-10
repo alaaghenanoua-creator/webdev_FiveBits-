@@ -1,0 +1,514 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap");
+
+/* ===== Tokens ===== */
+:root {
+    --ink: #2b2420;
+    --ink-soft: #6e6157;
+    --ink-faint: #9c8f84;
+    --bg: #faf6f0;
+    --surface: #ffffff;
+    --line: #e6dcd0;
+    --line-soft: #efe7dc;
+    --brand-900: #143d59;
+    --brand-700: #1c5a80;
+    --brand-600: #2274a5;
+    --brand-100: #daebf4;
+    --brand-50: #edf5f9;
+    --peach-700: #a9543c;
+    --peach-500: #e08a6d;
+    --peach-300: #f2c1ac;
+    --peach-100: #fae7dc;
+    --peach-50: #fcf1ea;
+    --font-body: "Nunito Sans", "Segoe UI", Tahoma, Arial, sans-serif;
+    --fs-xs: .75rem;
+    --fs-sm: .875rem;
+    --fs-md: 1rem;
+    --fs-lg: 1.25rem;
+    --fs-xl: 1.5rem;
+    --fs-2xl: 2rem;
+    --sp-1: .25rem;
+    --sp-2: .5rem;
+    --sp-3: .75rem;
+    --sp-4: 1rem;
+    --sp-5: 1.5rem;
+    --sp-6: 2rem;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-1: 0 1px 2px rgba(43, 36, 32, .05), 0 2px 8px rgba(43, 36, 32, .05);
+    --shadow-2: 0 2px 6px rgba(43, 36, 32, .07), 0 12px 32px rgba(43, 36, 32, .10);
+    --ring: 0 0 0 3px rgba(34, 116, 165, .45);
+    --speed: 160ms;
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: var(--font-body);
+    font-size: var(--fs-md);
+    line-height: 1.6;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+    margin: 0 0 var(--sp-3);
+    font-weight: 800;
+}
+
+h1 {
+    font-size: var(--fs-2xl);
+}
+
+h2 {
+    font-size: var(--fs-xl);
+}
+
+p {
+    margin: 0 0 var(--sp-4);
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+    border-radius: var(--radius-sm);
+}
+
+/* needed because the JS calls hide() which sets the hidden attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* ===== Page shell ===== */
+.page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    display: grid;
+    gap: var(--sp-5);
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+}
+
+/* The aside is empty on this page, so the layout is one column. */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+}
+
+.main {
+    display: grid;
+    gap: var(--sp-5);
+}
+
+.side:not(:has(*)) {
+    display: none;
+}
+
+/* ===== Header ===== */
+.header {
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: var(--shadow-2);
+}
+
+/* decorative colour band (this page has no .banner element) */
+.header::before {
+    content: "";
+    display: block;
+    height: 150px;
+    background: #ffffff;
+}
+
+.head-body {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-5);
+    padding: 0 var(--sp-6);
+    margin-top: -68px;
+    position: relative;
+}
+
+.avatar {
+    flex: none;
+    width: 136px;
+    height: 136px;
+    padding: 5px;
+    border-radius: 34px;
+    background: linear-gradient(135deg, var(--peach-500), var(--brand-600));
+    box-shadow: var(--shadow-2);
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 29px;
+    background: var(--surface);
+}
+
+.head-text {
+    min-width: 0;
+    padding-bottom: var(--sp-2);
+}
+
+.head-text h1 {
+    font-size: 2.25rem;
+    letter-spacing: -.02em;
+    margin-bottom: var(--sp-1);
+    min-height: 1.2em;
+}
+
+.role {
+    margin: 0 0 var(--sp-3);
+    color: var(--brand-700);
+    font-weight: 700;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.tag {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    padding: .35em .9em;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+}
+
+.tag.accent {
+    background: var(--brand-600);
+    border-color: var(--brand-600);
+    color: #fff;
+}
+
+/* ===== Facts (3 boxes on this page) ===== */
+.facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-3);
+    padding: var(--sp-5) var(--sp-6) var(--sp-6);
+}
+
+.facts div {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--radius);
+    background: var(--brand-50);
+    border: 1px solid var(--brand-100);
+}
+
+.facts div:nth-child(2) {
+    background: var(--peach-50);
+    border-color: var(--peach-100);
+}
+
+.facts div:nth-child(3) {
+    background: var(--bg);
+    border-color: var(--line);
+}
+
+.facts b {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--brand-700);
+}
+
+.facts div:nth-child(2) b {
+    color: var(--peach-700);
+}
+
+.facts div:nth-child(3) b {
+    color: var(--ink);
+}
+
+.facts span {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+/* ===== Section cards ===== */
+section.card {
+    padding: var(--sp-5) var(--sp-6);
+    border-radius: 24px;
+}
+
+section.card h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--fs-lg);
+    margin-bottom: var(--sp-4);
+}
+
+section.card h2::before {
+    content: "";
+    width: 5px;
+    height: 1.15em;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--peach-500), var(--brand-600));
+}
+
+section.card h2 em {
+    font-style: normal;
+    color: var(--brand-600);
+}
+
+#about p {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--ink-soft);
+}
+
+/* ===== Chips (specialties / languages) ===== */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    padding: .25em .75em;
+    border-radius: 999px;
+    background: var(--peach-100);
+    color: var(--peach-700);
+}
+
+.chips .chip {
+    gap: .5em;
+    font-size: var(--fs-sm);
+    padding: .5em 1.05em;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    transition: background var(--speed), border-color var(--speed), color var(--speed);
+}
+
+.chips .chip::before {
+    content: "";
+    width: .5em;
+    height: .5em;
+    border-radius: 50%;
+    background: var(--peach-500);
+}
+
+.chips .chip:hover {
+    background: var(--peach-50);
+    border-color: var(--peach-300);
+    color: var(--peach-700);
+}
+
+/* ===== Qualifications list ===== */
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-3);
+}
+
+.list li {
+    position: relative;
+    padding: .7rem var(--sp-4) .7rem 3rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-weight: 600;
+}
+
+.list li::before {
+    content: "\2713";
+    position: absolute;
+    left: .8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.5rem;
+    height: 1.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--brand-600);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+/* ===== Course cards (built by createCourseCard in JS) ===== */
+.course-list {
+    display: grid;
+    gap: var(--sp-3);
+}
+
+.course-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-4);
+    align-items: center;
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    transition: background var(--speed), border-color var(--speed);
+}
+
+.course-card:hover {
+    background: var(--peach-50);
+    border-color: var(--peach-300);
+}
+
+.course-card h3 {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-md);
+}
+
+.course-meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.course-side {
+    display: grid;
+    justify-items: end;
+    gap: var(--sp-2);
+}
+
+.course-price {
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    color: var(--brand-700);
+}
+
+.link-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: .55rem 1.1rem;
+    border-radius: 999px;
+    border: 2px solid var(--brand-600);
+    background: var(--surface);
+    color: var(--brand-700);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background var(--speed);
+}
+
+.link-btn:hover {
+    background: var(--brand-50);
+}
+
+/* message shown when the teacher has no courses */
+.note {
+    margin: 0;
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius-sm);
+    background: var(--peach-50);
+    border: 1px solid var(--peach-100);
+    color: var(--peach-700);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+footer {
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: var(--fs-sm);
+    padding-top: var(--sp-4);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 700px) {
+    .header::before {
+        height: 120px;
+    }
+
+    .head-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 0 var(--sp-4);
+    }
+
+    .head-text h1 {
+        font-size: 1.75rem;
+    }
+
+    .tags {
+        justify-content: center;
+    }
+
+    .facts {
+        grid-template-columns: 1fr;
+        padding: var(--sp-5) var(--sp-4);
+    }
+
+    section.card {
+        padding: var(--sp-5) var(--sp-4);
+    }
+
+    .course-card {
+        grid-template-columns: 1fr;
+    }
+
+    .course-side {
+        justify-items: start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
