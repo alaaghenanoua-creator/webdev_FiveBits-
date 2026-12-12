@@ -31,7 +31,13 @@ function availabilityLine(record) {
 }
 
 // Check whether the user is logged in.
-const isLoggedIn = document.body.dataset.user === "true";
+function hasSignedInSession() {
+    try {
+        const active = JSON.parse(sessionStorage.getItem("ishara.session") || localStorage.getItem("ishara.session") || "null");
+        return !!(active && active.user_id && active.dashboard);
+    } catch (error) { return false; }
+}
+const isLoggedIn = hasSignedInSession();
 
 // Connect users with their provider profiles.
 const allProviders = users
@@ -173,13 +179,4 @@ const providerSearch = document.querySelector("#provider-search");
 
 if (providerSearch) {
     providerSearch.addEventListener("input", searchProviders);
-}
-
-// Header "Log in" button.
-const loginBtn = document.querySelector(".login-btn");
-
-if (loginBtn) {
-    loginBtn.addEventListener("click", function () {
-        window.location.href = "login.html";
-    });
 }

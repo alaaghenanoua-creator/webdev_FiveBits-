@@ -29,7 +29,13 @@ function availabilityLine(record) {
 
 
 //to check the version of the page 
-const isLoggedIn = document.body.dataset.user === "true";
+function hasSignedInSession() {
+    try {
+        const active = JSON.parse(sessionStorage.getItem("ishara.session") || localStorage.getItem("ishara.session") || "null");
+        return !!(active && active.user_id && active.dashboard);
+    } catch (error) { return false; }
+}
+const isLoggedIn = hasSignedInSession();
 
 const interpreters = users
     .filter(user => user.roles.includes("interpreter"))
@@ -163,14 +169,4 @@ if (interpreterSearch) {
     interpreterSearch.addEventListener("input", searchInterpreters);
 
 }
-
-// Header "Log in" → the sign-in page next to the homepage.
-const loginBtn = document.querySelector(".login-btn");
-
-if (loginBtn) {
-    loginBtn.addEventListener("click", function () {
-        window.location.href = '../loginpage/login.html';
-    });
-}
-
 

@@ -36,7 +36,10 @@
         var profile = Object.assign({}, data);
         profile.location = profile.location || { city: profile.city || "", country: profile.country || "Algeria" };
         profile.location.country = profile.location.country || "Algeria";
-        if (entry.role === "provider") {
+        if (entry.role === "customer") {
+          if (profile.communication == null) profile.communication = profile.comm_pref || "";
+          delete profile.comm_pref;
+        } else if (entry.role === "provider") {
           profile.organization_name = profile.org || profile.organization_name || "";
           profile.service_type = profile.service || profile.service_type || "";
           profile.categories = profile.categories || (profile.service ? [profile.service] : []);

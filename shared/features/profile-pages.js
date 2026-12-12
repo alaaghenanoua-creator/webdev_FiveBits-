@@ -171,18 +171,19 @@
   }
 
   function customer(ctx) {
+    function csv(value) { return Array.isArray(value) ? value.join(", ") : (value || ""); }
     function render() {
       const profile = PROFILE.getCustomer(ctx.user.user_id);
       const user = ctx.user;
       return ui.pageHeader({
         eyebrow: "Customer dashboard",
         title: "Profile",
-        description: "Your descriptive profile. Service and interpreter preferences are managed in Settings.",
-        actions: '<a class="btn btn-secondary" href="../../customer-profile.html?as=' + encodeURIComponent(ctx.user.user_id) + '">' + icon("user", 16) + ' View detailed profile</a> <a class="btn btn-secondary" href="#settings">' + icon("settings", 16) + ' Settings</a>'
+        description: "Keep your communication and accessibility details up to date for the people you request.",
+        actions: '<a class="btn btn-secondary" href="#settings">' + icon("settings", 16) + ' Settings</a>'
       }) +
       '<div class="card mb-4">' +
         '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 80) + '</div>' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
           '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
             '<div class="profile-head-sub">' + esc(profile.location.city + ", " + profile.location.country) + ' · member since ' + esc(U.fmtDate(user.created_at)) + '</div>' +
             '<div class="profile-stats">' +
@@ -203,6 +204,17 @@
             ui.field({ label: "Country", name: "country", type: "text", required: true, value: profile.location.country }) +
             ui.field({ label: "Address", name: "address", type: "text", full: true, value: profile.address || "" }) +
             ui.field({ label: "Short bio", name: "bio", type: "textarea", full: true, rows: 3, value: profile.bio || "" }) +
+            '<div class="field field-full"><span class="field-label">Communication and accessibility</span><p class="help-text">These details appear on your requester profile when an approved interpreter, teacher, or service provider opens your request.</p></div>' +
+            ui.field({ label: "Primary sign language", name: "sign_language", type: "text", value: profile.sign_language || "", placeholder: "e.g. Tunisian Sign Language" }) +
+            ui.field({ label: "Other languages (comma separated)", name: "other_languages", type: "text", value: csv(profile.other_languages), placeholder: "e.g. Arabic, French" }) +
+            ui.field({ label: "Preferred communication", name: "communication", type: "text", value: profile.communication || profile.comm_pref || "", placeholder: "e.g. Sign language, written text" }) +
+            ui.field({ label: "Reading and writing", name: "reading_writing", type: "text", value: profile.reading_writing || "", placeholder: "e.g. Comfortable with written Arabic" }) +
+            ui.field({ label: "Accessibility needs (comma separated)", name: "accessibility_needs", type: "text", value: csv(profile.accessibility_needs), placeholder: "e.g. Live captions, clear lighting" }) +
+            ui.field({ label: "Interpreter needs (comma separated)", name: "interpreter_needs", type: "text", value: csv(profile.interpreter_needs), placeholder: "e.g. Medical terminology, female interpreter" }) +
+            '<div class="field field-full"><span class="field-label">Emergency contact</span><p class="help-text">Visible only to verified interpreters and service providers handling your request.</p></div>' +
+            ui.field({ label: "Contact name", name: "emergency_name", type: "text", value: profile.emergency_contact && profile.emergency_contact.name || "" }) +
+            ui.field({ label: "Relationship", name: "emergency_relation", type: "text", value: profile.emergency_contact && profile.emergency_contact.relation || "" }) +
+            ui.field({ label: "Contact phone", name: "emergency_phone", type: "tel", value: profile.emergency_contact && profile.emergency_contact.phone || "" }) +
             '<div class="field field-full"><span class="field-label">Profile picture</span>' +
               '<input type="file" id="customer-picture-input" accept="image/*" class="input">' +
               '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
@@ -233,7 +245,18 @@
             location: { city: values.city, country: values.country },
             address: values.address,
             bio: values.bio,
-            profile_picture: values.profile_picture || null
+            profile_picture: values.profile_picture || null,
+            sign_language: values.sign_language,
+            other_languages: values.other_languages,
+            communication: values.communication,
+            reading_writing: values.reading_writing,
+            accessibility_needs: values.accessibility_needs,
+            interpreter_needs: values.interpreter_needs,
+            emergency_contact: {
+              name: values.emergency_name,
+              relation: values.emergency_relation,
+              phone: values.emergency_phone
+            }
           });
           ui.toast({ type: "success", title: "Profile saved", message: "Your customer profile is up to date." });
           ctx.refresh();
@@ -259,7 +282,7 @@
       }) +
       '<div class="card mb-4">' +
         '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 80) + '</div>' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
           '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
             '<div class="profile-head-sub">' + esc(profile.location.city + ", " + profile.location.country) + ' · ' + esc(profile.years_experience) + ' years experience</div>' +
             '<div class="profile-stats">' +
@@ -380,7 +403,7 @@
       }) +
       '<div class="card mb-4">' +
         '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 80) + '</div>' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
           '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
             '<div class="profile-head-sub">' + esc(profile.specialties.join(", ")) + ' · ' + esc(profile.years_experience) + ' years teaching</div>' +
             '<div class="profile-stats">' +
@@ -481,7 +504,7 @@
       }) +
       '<div class="card mb-4">' +
         '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 80) + '</div>' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
           '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
             '<div class="profile-head-sub">' + esc(interpreterProfile.location.city + ", " + interpreterProfile.location.country) + ' · ' + esc(interpreterProfile.years_experience) + ' years interpreting</div>' +
             '<div class="profile-stats">' +
@@ -652,7 +675,7 @@
       }) +
       '<div class="card mb-4">' +
         '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 80) + '</div>' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
           '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
             '<div class="profile-head-sub">Administrator · member since ' + esc(U.fmtDate(user.created_at)) + '</div>' +
             '<div class="profile-stats">' +

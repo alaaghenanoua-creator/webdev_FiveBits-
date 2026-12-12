@@ -279,6 +279,8 @@
   letter-spacing: -.02em;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#profile-avatar-preview { width: 56px; height: 56px; flex: 0 0 56px; overflow: hidden; border-radius: 50%; }
+#profile-avatar-preview > .avatar { width: 100%; height: 100%; }
 .avatar-24 { width: 24px; height: 24px; font-size: .55rem; }
 .avatar-28 { width: 28px; height: 28px; font-size: .6rem; }
 .avatar-32 { width: 32px; height: 32px; font-size: .64rem; }
@@ -298,6 +300,8 @@
 
 .avatar-group { display: inline-flex; }
 .avatar-group .avatar + .avatar { margin-left: -8px; border: 2px solid var(--surface); }
+.customer-profile-link { color: var(--brand-700); font-weight: 700; text-decoration: none; }
+.customer-profile-link:hover { color: var(--brand-900); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ------------------------------------------------------------
    Statistics

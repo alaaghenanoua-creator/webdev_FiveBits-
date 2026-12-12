@@ -172,7 +172,7 @@
           ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
           if (hiddenInput) hiddenInput.value = dataUrl;
-          if (previewEl) previewEl.innerHTML = '<img class="avatar avatar-80" src="' + dataUrl + '" alt="Profile preview">';
+          if (previewEl) previewEl.innerHTML = '<img class="avatar avatar-56" src="' + dataUrl + '" alt="Profile preview">';
           ui.toast({ type: "success", title: "Image ready", message: "Save the form to keep the new profile picture." });
         };
         img.onerror = function () {
