@@ -1,3 +1,3 @@
 # Customer profile integration
 
-The new `customer-profile.html` displays the detailed Deaf/customer profile fields from the shared customer record. It reuses the existing customer data file and links back to the dashboard. Open from Customer Dashboard → Profile → View detailed profile. Emergency-contact fields are demo data and should be permission-controlled in a real application.
+`customer-profile.html` displays the Deaf/customer profile attached to a request. Open it by selecting a customer name in an interpreter request or appointment, a service-provider request, or a teacher enrollment. The page checks the signed-in recipient, request owner, and approved role profile before showing details. Emergency contacts are shown only to approved interpreter and service-provider recipients. Customers maintain communication, accessibility, interpreter, and emergency-contact details in their dashboard profile; seed data files remain unchanged.

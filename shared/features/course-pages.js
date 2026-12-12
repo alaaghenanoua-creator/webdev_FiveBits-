@@ -17,6 +17,12 @@
 
   function esc(v) { return U.escapeHtml(v); }
 
+  function customerProfileLink(request, name) {
+    const href = "../../customer-profile.html?id=" + encodeURIComponent(request.cust_id) +
+      "&type=course&request=" + encodeURIComponent(request.request_id);
+    return '<a class="customer-profile-link" href="' + esc(href) + '">' + esc(name) + '</a>';
+  }
+
   function durationOptions() {
     return [30, 45, 60, 90, 120, 180, 240].map(function (value) {
       return { value: value, label: U.durationLabel(value) };
@@ -185,7 +191,7 @@
           return '<div class="info-tile">' +
             '<div class="row between start wrap row-3">' +
               '<div class="row row-3">' + ui.avatar(student, 32) +
-                '<div><div class="cell-title">' + esc(student ? student.full_name : request.cust_id) + '</div>' +
+                '<div><div class="cell-title">' + customerProfileLink(request, student ? student.full_name : request.cust_id) + '</div>' +
                 '<div class="cell-sub">Requested ' + esc(U.fmtDate(request.created_at)) + '</div></div>' +
               '</div>' +
               ui.badge(request.status) +
@@ -352,7 +358,7 @@
       return '<article class="request-card">' +
         '<div class="request-card-head">' +
           ui.avatar(student, 36) +
-          '<div class="grow"><div class="request-card-title">' + esc(student ? student.full_name : request.cust_id) + '</div>' +
+          '<div class="grow"><div class="request-card-title">' + customerProfileLink(request, student ? student.full_name : request.cust_id) + '</div>' +
             '<div class="request-card-sub">' + esc(course ? course.title : "Course") + ' · #' + esc(String(request.request_id).toUpperCase()) + '</div></div>' +
           ui.badge(request.status) +
         '</div>' +

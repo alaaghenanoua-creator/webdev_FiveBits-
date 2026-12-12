@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="assets/css/directories.css">
     <link rel="stylesheet" href="assets/css/theme.css">
 
+    <link rel="stylesheet" href="assets/css/public-auth.css">
+    <script src="assets/js/public-auth.js" defer></script>
 </head>
 
 <body data-user="true">
@@ -24,10 +26,9 @@
         <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
       </nav>
       <div class="nav-actions">
-    <a href="dashboard.html" class="profile-link">
-        <img src="images/profile.png" alt="Profile picture">
-    </a>
-    </div>
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="btn btn-primary" href="sign-up.html">Sign up <span aria-hidden="true">↗</span></a>
+      </div>
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
@@ -37,8 +38,8 @@
       <a href="providers.html">Providers</a>
       <a href="courses.html">Courses</a>
       <div class="mobile-nav-actions">
-        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
-        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="login.html">Log in</a>
+        <a class="btn btn-primary" href="sign-up.html">Sign up <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
   </header>

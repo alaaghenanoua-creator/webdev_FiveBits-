@@ -18,6 +18,12 @@
 
   function esc(v) { return U.escapeHtml(v); }
 
+  function customerProfileLink(request, name) {
+    const href = "../../customer-profile.html?id=" + encodeURIComponent(request.cust_id) +
+      "&type=service&request=" + encodeURIComponent(request.request_id);
+    return '<a class="customer-profile-link" href="' + esc(href) + '">' + esc(name) + '</a>';
+  }
+
   function metaItem(iconName, label, value) {
     return '<div class="meta-item">' + icon(iconName, 14) +
       '<span>' + esc(label) + ': <strong>' + esc(value == null ? "—" : value) + '</strong></span></div>';
@@ -45,7 +51,7 @@
       return '<article class="request-card">' +
         '<div class="request-card-head">' +
           ui.avatar(customer, 36) +
-          '<div class="grow"><div class="request-card-title">' + esc(customer ? customer.full_name : "Customer") + '</div>' +
+          '<div class="grow"><div class="request-card-title">' + customerProfileLink(request, customer ? customer.full_name : "Customer") + '</div>' +
             '<div class="request-card-sub">Customer ID ' + esc(request.cust_id) + ' · #' + esc(String(request.request_id).toUpperCase()) + '</div></div>' +
           ui.badge(request.status) +
         '</div>' +
