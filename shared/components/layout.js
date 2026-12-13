@@ -125,9 +125,7 @@
     if (!headerEl) return;
     const inner = headerEl.querySelector("#header-user-inner");
     if (!inner) return;
-    const profileRoute = config.profileRoute || "profile";
-    const avatarUser = currentRoute === profileRoute ? { full_name: user.full_name } : user;
-    inner.innerHTML = ui.avatar(avatarUser, 32) +
+    inner.innerHTML = ui.avatar(user, 32) +
       '<span class="header-user-name">' + esc(user.full_name || "Account") + '</span>';
     const link = headerEl.querySelector("#header-user");
     if (link) link.setAttribute("aria-label", "Open " + (user.full_name || "your") + " profile");

@@ -380,8 +380,7 @@
       return ui.pageHeader({
         eyebrow: "Admin dashboard",
         title: "Course Verification",
-        description: "Review course content, creator identity and the teaching qualification document. Only approved courses enter public course discovery.",
-        actions: '<a class="btn btn-secondary" href="#verification-history">' + icon("list", 16) + ' Verification history</a>'
+        description: "Review course content, creator identity and the teaching qualification document. Only approved courses enter public course discovery."
       }) +
       '<div class="tabs" role="tablist">' +
         [{ value: "pending", label: "Pending" }, { value: "approved", label: "Approved" },
