@@ -921,7 +921,6 @@ html, body { height: 100%; overflow: hidden; }
 .auth-page {
   height: 100vh; height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
 
   /* background image */
   background-color: var(--bg);   /* fallback if the image fails to load */
@@ -1025,31 +1024,6 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
   text-transform: uppercase; color: var(--ink-faint);
 }
 
-/* ---------- Brand side ---------- */
-.auth-aside {
-  min-height: 0; overflow: hidden;
-  background: transparent;
-  color: var(--brand-900);
-  display: flex; flex-direction: column;
-  padding: var(--sp-4) clamp(20px, 3vw, 48px) clamp(20px, 3vw, 40px);
-}
-.aside-art { flex: 1; min-height: 0; }
-.aside-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.aside-copy { max-width: 32rem; }
-.aside-copy h2 {
-  margin: 12px 0 10px;
-  font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -.045em;
-  color: var(--brand-900);
-}
-.aside-copy h2 em { color: var(--peach-700); }
-.aside-copy p { margin: 0 0 var(--sp-4); color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
-.eyebrow-light { color: var(--peach-700); }
-.aside-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); list-style: none; margin: 0; padding: 0; }
-.aside-tags li {
-  font-size: var(--fs-xs); font-weight: 800;
-  padding: .35em .9em; border-radius: 999px;
-  background: rgba(255, 255, 255, .7); color: var(--brand-700);
-}
 
 /* ---------- Motion ---------- */
 @keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
