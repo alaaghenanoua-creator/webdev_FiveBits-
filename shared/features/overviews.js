@@ -34,7 +34,7 @@
           '</div>'
         : '<div class="appointment-panel">' +
             '<div class="appointment-person">' + (o.avatar || "") +
-              '<div class="grow"><div class="appointment-name">' + esc(o.title || "") + '</div>' +
+              '<div class="grow"><div class="appointment-name">' + (o.titleHtml || esc(o.title || "")) + '</div>' +
                 '<div class="appointment-role">' + esc(o.subtitle || "") + '</div></div>' +
             '</div>' +
             '<div class="appointment-meta">' + (o.meta || "") + '</div>' +
@@ -152,8 +152,7 @@
       if (!upcoming) {
         next = nextCard({
           empty: true,
-          emptyText: "No upcoming appointment. Create a request to get started.",
-          emptyAction: '<button type="button" class="btn btn-secondary btn-sm" data-overview-new-request="interpreter">New request</button>'
+          emptyText: "No upcoming appointment. Create a request to get started."
         });
       } else {
         let person = null;
@@ -232,8 +231,11 @@
         emptyText: "No upcoming appointments. Accept a request to fill your schedule.",
         emptyAction: '<a class="btn btn-secondary btn-sm" href="#incoming">Review requests</a>',
         badge: upcoming ? upcoming.status : null,
-        avatar: upcoming ? ui.avatar(C.user(upcoming.cust_id), 44) : "",
-        title: upcoming ? (C.user(upcoming.cust_id) || {}).full_name : "",
+        avatar: upcoming ? ui.avatar(C.user(upcoming.cust_id), 48, "appointment-avatar") : "",
+        titleHtml: upcoming
+          ? '<a class="customer-profile-link" href="' + esc("../../customer-profile.html?id=" + encodeURIComponent(upcoming.cust_id) +
+              "&type=interpreter&request=" + encodeURIComponent(upcoming.request_id)) + '">' + esc((C.user(upcoming.cust_id) || {}).full_name || "Customer") + '</a>'
+          : "",
         subtitle: upcoming ? upcoming.purpose : "",
         meta: upcoming
           ? metaLine("calendar", U.fmtDateTime(upcoming.appointment_datetime)) +
@@ -257,21 +259,6 @@
       ]) +
       '<div class="two-col mt-4">' +
         next +
-        recentCard({
-          title: "Recent activity",
-          rows: recent.length ? '<div class="request-list">' + recent.map(function (r) {
-            return '<button type="button" class="request-row" data-overview-detail="interpreter" data-request-id="' + esc(r.request_id) + '">' +
-              '<span class="request-row-icon">' + icon("hand", 18) + '</span>' +
-              '<span class="request-row-main"><span class="request-row-title">' + esc(C.user(r.cust_id) ? C.user(r.cust_id).full_name : "Customer") + '</span>' +
-                '<span class="request-row-meta">' + esc(U.fmtDateTime(r.appointment_datetime)) + ' · ' + esc(r.purpose) + '</span></span>' +
-              ui.badge(r.status) + '<span class="request-row-chevron">' + icon("chevron-right", 16) + '</span></button>';
-          }).join("") + '</div>' : null,
-          emptyTitle: "No activity yet",
-          emptyMessage: "Interpretation requests will appear here.",
-          viewAllRoute: "incoming"
-        }) +
-      '</div>' +
-      '<div class="two-col mt-4">' +
         ui.card({
           title: "Availability",
           subtitle: "Your current scheduling window.",
@@ -283,13 +270,20 @@
               ]) + '<div class="mt-3"><a class="btn btn-secondary btn-sm" href="#settings">Edit availability</a></div>'
             : '<p class="small muted">No availability published yet.</p><div class="mt-3"><a class="btn btn-secondary btn-sm" href="#settings">Set availability</a></div>'
         }) +
-        ui.card({
-          title: "Quick actions",
-          body: '<div class="row wrap row-3">' +
-            '<a class="btn btn-secondary btn-sm" href="#incoming">Review incoming</a>' +
-            '<a class="btn btn-secondary btn-sm" href="#appointments">My appointments</a>' +
-            '<a class="btn btn-secondary btn-sm" href="#profile">Teaching role</a>' +
-          '</div>'
+      '</div>' +
+      '<div class="mt-4">' +
+        recentCard({
+          title: "Recent activity",
+          rows: recent.length ? '<div class="request-list">' + recent.map(function (r) {
+            return '<button type="button" class="request-row" data-overview-detail="interpreter" data-request-id="' + esc(r.request_id) + '">' +
+              ui.avatar(C.user(r.cust_id) || { full_name: "Customer" }, 40, "interpreter-activity-avatar") +
+              '<span class="request-row-main"><span class="request-row-title">' + esc(C.user(r.cust_id) ? C.user(r.cust_id).full_name : "Customer") + '</span>' +
+                '<span class="request-row-meta">' + esc(U.fmtDateTime(r.appointment_datetime)) + ' · ' + esc(r.purpose) + '</span></span>' +
+              ui.badge(r.status) + '<span class="request-row-chevron">' + icon("chevron-right", 16) + '</span></button>';
+          }).join("") + '</div>' : null,
+          emptyTitle: "No activity yet",
+          emptyMessage: "Interpretation requests will appear here.",
+          viewAllRoute: "incoming"
         }) +
       '</div>';
     }

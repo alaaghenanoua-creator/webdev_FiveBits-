@@ -1474,3 +1474,46 @@ a.info-tile:hover {
 .radio-card-title,
 .radio-card-desc { display: block; }
 .request-grid { align-items: start; }
+
+
+/* Keep supporting dashboard text readable across roles and screen sizes. */
+#app :where(.xs, .caps, .cell-sub, .notif-time, .notif-msg, .notif-title, .notif-empty, .section-eyebrow, .request-card-sub, .meta-item, .form-note, .radio-card-title, .radio-card-desc, .switch-label, .switch-desc, .profile-head-sub, .profile-stat, .cert-title, .cert-sub, .avail-day, .avail-time-gap, .mini-stat-label, .kpi-line span, .info-tile-label, .info-tile-value, .filter-count, .banner-title, .banner-msg, .table .cell-title, .appointment-role) {
+  font-size: max(.75rem, .84em);
+  line-height: 1.45;
+}
+
+
+/* Customer request cards use a consistent height; long notes stay inside the card. */
+.request-grid.customer-request-grid { grid-auto-rows: 300px; }
+.customer-request-card {
+  height: 300px;
+  overflow: hidden;
+  padding: 15px;
+  gap: 8px;
+}
+.customer-request-card .request-card-title,
+.customer-request-card .request-card-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+.customer-request-card .request-card-meta { min-height: 60px; }
+.customer-request-card .meta-item { min-width: 0; overflow: hidden; }
+.customer-request-card .meta-item > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+.customer-request-card .request-card-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  padding: 7px 9px;
+}
+.customer-request-card .request-card-footer { padding-top: 8px; }
+@media (max-width: 620px) {
+  .customer-request-card .request-card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

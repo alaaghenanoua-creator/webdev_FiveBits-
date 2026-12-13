@@ -20,13 +20,13 @@
 
   function roleKey(ctx) { return SETTINGS.roleKeyFor(ctx.user); }
 
-  function accountCard(ctx) {
+  function accountCard(ctx, hideProfileButton) {
     const user = ctx.user;
     const verification = ISHARA.services.user.getVerificationForUser(user.user_id);
     return ui.card({
       title: "Account information",
       subtitle: "Identity and account status are managed centrally.",
-      actions: '<a class="btn btn-outline btn-sm" href="#profile">Open profile</a>',
+      actions: hideProfileButton ? "" : '<a class="btn btn-outline btn-sm" href="#profile">Open profile</a>',
       body: ui.detailList([
         { label: "User ID", value: user.user_id },
         { label: "Full name", value: user.full_name },
@@ -234,24 +234,44 @@
       title: "Settings",
       render: function () {
         const settings = SETTINGS.get(ctx.user.user_id, roleKey(ctx));
-        return ui.pageHeader({
+        const header = ui.pageHeader({
           eyebrow: o.eyebrow || "Account",
           title: "Settings",
           description: o.description || "Manage account preferences, notifications and security interfaces.",
-          actions: '<a class="btn btn-secondary" href="#profile">' + icon("user", 16) + ' Profile</a>'
-        }) +
-        '<div class="two-col">' + accountCard(ctx) + securityCard() + '</div>' +
-        '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
-        '<div class="two-col mt-4">' + emailCard() + passwordCard() + '</div>' +
-        '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+          actions: o.hideProfileButton ? "" : '<a class="btn btn-secondary" href="#profile">' + icon("user", 16) + ' Profile</a>'
+        });
+        if (o.customerLayout) {
+          return header +
+            '<div class="customer-settings-layout">' +
+              '<div class="customer-settings-account">' + accountCard(ctx, true) + '</div>' +
+              '<div class="customer-settings-access stack stack-4">' + emailCard() + passwordCard() + '</div>' +
+            '</div>' +
+            '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+        }
+        if (o.interpreterLayout) {
+          return header +
+            '<div class="interpreter-settings-layout">' +
+              '<div class="interpreter-settings-account">' + accountCard(ctx) + '</div>' +
+              '<div class="interpreter-settings-access stack stack-4">' + emailCard() + passwordCard() + '</div>' +
+            '</div>' +
+            '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
+            '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+        }
+        return header +
+          '<div class="two-col">' + accountCard(ctx) + securityCard() + '</div>' +
+          '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
+          '<div class="two-col mt-4">' + emailCard() + passwordCard() + '</div>' +
+          '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
       },
       mount: function (root) {
         const settings = SETTINGS.get(ctx.user.user_id, roleKey(ctx));
-        bindPreferences(root, o.formId, ctx, o.mapPreferences);
+        if (!o.customerLayout && !o.interpreterLayout) {
+          bindPreferences(root, o.formId, ctx, o.mapPreferences);
+          bindSecurity(root);
+        }
         bindNotifications(root, ctx, o.notificationFields);
         bindEmail(root);
         bindPassword(root);
-        bindSecurity(root);
         if (o.mountExtra) o.mountExtra(root, settings);
       }
     };
@@ -263,43 +283,9 @@
   function customer(ctx) {
     return pageShell(ctx, {
       eyebrow: "Customer account",
-      description: "Manage how you receive requests and which service method you prefer. Preferences are used to prefill new requests.",
-      formId: "preferences-form",
-      preferencesHtml: function (settings) {
-        return preferencesCard({
-          title: "Request preferences",
-          subtitle: "Used as defaults when you create a new request.",
-          formId: "preferences-form",
-          body: '<div class="form-grid">' +
-            ui.field({
-              label: "Preferred interpreter gender", name: "preferred_interpreter_gender", type: "select",
-              value: settings.preferences.preferred_interpreter_gender,
-              options: [
-                { value: "no_preference", label: "No preference" },
-                { value: "female", label: "Female interpreter" },
-                { value: "male", label: "Male interpreter" },
-                { value: "non_binary", label: "Non-binary interpreter" }
-              ]
-            }) +
-            '<div class="field"><span class="field-label">Preferred service method</span>' +
-              ui.radioCards({
-                name: "preferred_service_method",
-                value: settings.preferences.preferred_service_method,
-                options: [
-                  { value: "remote", label: "Remote", description: "Online meetings and calls" },
-                  { value: "on-site", label: "On-site", description: "Meet at a physical location" }
-                ]
-              }) + '</div>' +
-          '</div>' +
-          '<div class="form-note mt-3">These are defaults only. You can choose a different method for each request.</div>'
-        });
-      },
-      mapPreferences: function (values) {
-        return {
-          preferred_interpreter_gender: values.preferred_interpreter_gender || "no_preference",
-          preferred_service_method: values.preferred_service_method || "remote"
-        };
-      },
+      description: "Review your account information and manage email and password requests.",
+      customerLayout: true,
+      hideProfileButton: true,
       notificationFields: [
         { name: "request_updates", label: "Request updates", description: "When a provider or interpreter responds to a request." },
         { name: "course_updates", label: "Course updates", description: "Enrollment decisions and course changes." },
@@ -317,38 +303,15 @@
   function interpreter(ctx) {
     return pageShell(ctx, {
       eyebrow: "Interpreter account",
-      description: "Manage scheduling defaults, weekly availability and notifications.",
-      formId: "interpreter-preferences-form",
-      preferencesHtml: function (settings) {
-        return '<div class="stack stack-4">' +
-          preferencesCard({
-            title: "Scheduling preferences",
-            subtitle: "Defaults for new appointment requests.",
-            formId: "interpreter-preferences-form",
-            body: '<div class="form-grid">' +
-              ui.field({
-                label: "Default session duration", name: "default_duration", type: "select",
-                value: settings.preferences.default_duration,
-                options: [30, 45, 60, 90, 120, 180].map(function (v) { return { value: v, label: U.durationLabel(v) }; })
-              }) +
-              ui.field({
-                label: "Minimum notice (hours)", name: "minimum_notice_hours", type: "number", min: 0, max: 168,
-                value: settings.preferences.minimum_notice_hours
-              }) +
-            '</div>'
-          }) +
-          ui.card({
-            title: "Weekly availability",
-            subtitle: "Used for scheduling preferences. Customers see your availability on your public profile later.",
-            body: ISHARA.features.availabilityForm.render(ctx.user.user_id, "interpreter")
-          }) +
-        '</div>';
-      },
-      mapPreferences: function (values) {
-        return {
-          default_duration: Number(values.default_duration) || 60,
-          minimum_notice_hours: Number(values.minimum_notice_hours) || 0
-        };
+      description: "Manage your account, availability and notifications.",
+      interpreterLayout: true,
+      hideProfileButton: true,
+      preferencesHtml: function () {
+        return ui.card({
+          title: "Availability",
+          subtitle: "Set your weekly working hours and supported service methods.",
+          body: ISHARA.features.availabilityForm.render(ctx.user.user_id, "interpreter")
+        });
       },
       notificationFields: [
         { name: "new_requests", label: "New requests", description: "When a customer sends you an interpretation request." },
