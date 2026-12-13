@@ -686,51 +686,77 @@
       return ui.pageHeader({
         eyebrow: "Admin dashboard",
         title: "Profile",
-        description: "Your administrator account. Verification is not required for admin accounts.",
-        actions: '<a class="btn btn-secondary" href="#settings">' + icon("settings", 16) + ' Settings</a>'
+        description: "Keep your administrator contact details and profile photo up to date."
       }) +
-      '<div class="card mb-4">' +
-        '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
-          '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
-            '<div class="profile-head-sub">Administrator · member since ' + esc(U.fmtDate(user.created_at)) + '</div>' +
-            '<div class="profile-stats">' +
-              '<span class="profile-stat"><strong>' + esc(user.email) + '</strong>email</span>' +
-              '<span class="profile-stat"><strong>' + esc(user.phone) + '</strong>phone</span>' +
-            '</div>' +
-          '</div>' +
-          ui.badge(user.account_status) +
+      '<div class="admin-profile-layout">' +
+        '<div class="admin-profile-workspace">' +
+          '<form id="admin-profile-form" class="form" novalidate>' +
+            '<input type="hidden" name="profile_picture" value="' + esc(user.profile_picture || "") + '">' +
+            '<section class="card admin-profile-form-card">' +
+              '<div class="card-header"><div><h2 class="card-title">Personal information</h2><p class="card-sub">Update your name, phone number, and profile photo.</p></div></div>' +
+              '<div class="form-grid">' +
+                ui.field({ label: "Full name", name: "full_name", type: "text", required: true, value: user.full_name, autocomplete: "name" }) +
+                ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone, autocomplete: "tel" }) +
+                '<div class="field field-full"><span class="field-label">Profile photo</span>' +
+                  '<input type="file" id="admin-picture-input" accept="image/*" class="input">' +
+                  '<p class="help-text">Choose a PNG, JPG, or WebP image. It will be resized and stored in this browser.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>' +
+            '</section>' +
+          '</form>' +
         '</div>' +
-      '</div>' +
-      '<div class="two-col">' +
-        ui.card({
-          title: "Account information",
-          body: ui.detailList([
-            { label: "User ID", value: user.user_id },
-            { label: "Full name", value: user.full_name },
-            { label: "Email", value: user.email },
-            { label: "Phone", value: user.phone },
-            { label: "Role", value: "Administrator" },
-            { label: "Verification", value: "Not required" },
-            { label: "Account status", html: ui.badge(user.account_status) }
-          ])
-        }) +
-        ui.card({
-          title: "Administrative access",
-          body: '<p class="small muted">This account can review account and course verification, approve teaching role upgrades, manage account status and inspect the verification history.</p>' +
-            '<div class="mt-3">' + ui.banner({
-              tone: "info",
-              icon: "shield",
-              title: "Security",
-              message: "Two-factor authentication and session management are provided by the authentication module.",
-              dismissible: false
-            }) + '</div>' +
-            '<div class="mt-3"><a class="btn btn-secondary btn-sm" href="#settings">Open security settings</a></div>'
-        }) +
+        '<aside class="admin-profile-sidebar">' +
+          '<section class="card admin-profile-summary">' +
+            '<div class="admin-profile-kicker">Your profile</div>' +
+            '<div class="admin-profile-summary-head">' +
+              '<div id="admin-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
+              '<div class="admin-profile-summary-name"><h2>' + esc(user.full_name) + '</h2>' +
+                '<p>Administrator · member since ' + esc(U.fmtDate(user.created_at)) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="admin-profile-detail-list">' +
+              '<div class="admin-profile-detail-row"><span>Email</span><strong>' + esc(user.email) + '</strong></div>' +
+              '<div class="admin-profile-detail-row"><span>Phone</span><strong>' + esc(user.phone || "—") + '</strong></div>' +
+              '<div class="admin-profile-detail-row"><span>Role</span><strong>Administrator</strong></div>' +
+              '<div class="admin-profile-detail-row"><span>Account status</span><strong>' + ui.badge(user.account_status) + '</strong></div>' +
+            '</div>' +
+          '</section>' +
+        '</aside>' +
       '</div>';
     }
 
-    return { title: "Profile", render: render, mount: function () {} };
+    function mount(root) {
+      const form = root.querySelector("#admin-profile-form");
+      const hidden = form.querySelector('[name="profile_picture"]');
+      const preview = root.querySelector("#admin-avatar-preview");
+      C.bindImageUpload(root.querySelector("#admin-picture-input"), hidden, preview);
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const values = ui.serialize(form);
+        const result = ISHARA.validate(values, {
+          full_name: [ISHARA.validators.required("Add your full name."), ISHARA.validators.minLength(2)],
+          phone: [ISHARA.validators.required("Add a phone number."), ISHARA.validators.phone()]
+        });
+        if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
+        try {
+          ISHARA.store.update(function (dbRef) {
+            const account = dbRef.users.find(function (item) { return item.user_id === ctx.user.user_id; });
+            if (!account) throw new Error("Administrator account not found.");
+            account.full_name = String(values.full_name).trim();
+            account.phone = String(values.phone).trim();
+            account.profile_picture = values.profile_picture || null;
+            return account;
+          }, "profile-updated");
+          ui.toast({ type: "success", title: "Profile saved", message: "Your administrator profile is up to date." });
+          ctx.refresh();
+        } catch (error) {
+          ui.toast({ type: "error", title: "Could not save profile", message: error.message });
+        }
+      });
+    }
+
+    return { title: "Profile", render: render, mount: mount };
   }
 
   ISHARA.features.profilePages = {

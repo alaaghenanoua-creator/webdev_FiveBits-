@@ -13,6 +13,7 @@
     { route: "role-upgrades", label: "Role Upgrade Requests", icon: "award" },
     { route: "account-management", label: "Account Management", icon: "users" },
     { route: "verification-history", label: "Verification History", icon: "list" },
+    { route: "profile", label: "Profile", icon: "user" },
     { route: "settings", label: "Settings", icon: "settings" }
   ];
 

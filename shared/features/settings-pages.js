@@ -266,6 +266,14 @@
             '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
             '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
         }
+        if (o.adminLayout) {
+          return header +
+            '<div class="admin-settings-layout">' +
+              '<div class="admin-settings-account">' + accountCard(ctx, true) + '</div>' +
+              '<div class="admin-settings-access stack stack-4">' + emailCard() + passwordCard() + '</div>' +
+            '</div>' +
+            '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+        }
         return header +
           '<div class="two-col">' + accountCard(ctx) + securityCard() + '</div>' +
           '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
@@ -274,10 +282,10 @@
       },
       mount: function (root) {
         const settings = SETTINGS.get(ctx.user.user_id, roleKey(ctx));
-        if (!o.customerLayout && !o.interpreterLayout) {
+        if (!o.customerLayout && !o.interpreterLayout && !o.adminLayout) {
           bindPreferences(root, o.formId, ctx, o.mapPreferences);
         }
-        if (!o.customerLayout && !o.interpreterLayout && !o.providerLayout) {
+        if (!o.customerLayout && !o.interpreterLayout && !o.providerLayout && !o.adminLayout) {
           bindSecurity(root);
         }
         bindNotifications(root, ctx, o.notificationFields);
@@ -553,33 +561,9 @@
   function admin(ctx) {
     return pageShell(ctx, {
       eyebrow: "Administrator account",
-      description: "Manage administrative preferences and review notifications.",
-      formId: "admin-preferences-form",
-      preferencesHtml: function (settings) {
-        return preferencesCard({
-          title: "Administrative preferences",
-          subtitle: "How the admin workspace behaves.",
-          formId: "admin-preferences-form",
-          body: '<div class="form-grid">' +
-            ui.field({
-              label: "Rows per page", name: "items_per_page", type: "select",
-              value: settings.preferences.items_per_page,
-              options: [10, 25, 50, 100].map(function (v) { return { value: v, label: v + " rows" }; })
-            }) +
-            '<div class="field"><span class="field-label">Display</span>' +
-              ui.switchField({ name: "compact_tables", label: "Compact tables", description: "Reduce row height in admin tables.", checked: !!settings.preferences.compact_tables }) +
-              ui.switchField({ name: "email_digest", label: "Email digest", description: "Receive a daily summary of verification activity.", checked: !!settings.preferences.email_digest }) +
-            '</div>' +
-          '</div>'
-        });
-      },
-      mapPreferences: function (values) {
-        return {
-          items_per_page: Number(values.items_per_page) || 10,
-          compact_tables: !!values.compact_tables,
-          email_digest: !!values.email_digest
-        };
-      },
+      description: "Manage your account information, email, password and notifications.",
+      adminLayout: true,
+      hideProfileButton: true,
       notificationFields: [
         { name: "verification_queue", label: "Verification queue", description: "New account and course verification submissions." },
         { name: "role_requests", label: "Role upgrade requests", description: "Interpreter requests for the teaching role." },

@@ -14,3 +14,81 @@
 
 /* Review queue cards should not stretch too tall */
 .request-grid { align-items: start; }
+
+/* Admin profile: editable details beside a descriptive account summary. */
+.admin-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  align-items: start;
+  gap: 18px;
+}
+.admin-profile-workspace,
+.admin-profile-sidebar { min-width: 0; }
+.admin-profile-sidebar { position: sticky; top: calc(var(--header-h) + 16px); }
+.admin-profile-form-card { padding: 20px; }
+.admin-profile-summary { padding: 20px; }
+.admin-profile-kicker {
+  margin-bottom: 16px;
+  color: var(--peach-700);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.admin-profile-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+#admin-avatar-preview {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  flex: 0 0 56px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#admin-avatar-preview > .avatar { width: 100%; height: 100%; }
+#admin-avatar-preview > img.avatar { display: block; object-fit: cover; }
+.admin-profile-summary-name { min-width: 0; }
+.admin-profile-summary-name h2 { overflow-wrap: anywhere; font-size: 1.2rem; }
+.admin-profile-summary-name p { margin-top: 4px; color: var(--ink-soft); font-size: .88rem; }
+.admin-profile-detail-list { display: flex; flex-direction: column; }
+.admin-profile-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.admin-profile-detail-row > span { flex: 0 0 auto; color: var(--ink-soft); }
+.admin-profile-detail-row > strong { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .admin-profile-layout { grid-template-columns: minmax(0, 1fr) minmax(270px, 350px); gap: 14px; }
+  .admin-profile-summary,
+  .admin-profile-form-card { padding: 16px; }
+}
+@media (max-width: 700px) {
+  .admin-profile-layout { grid-template-columns: 1fr; }
+  .admin-profile-sidebar { position: static; grid-row: 1; }
+  .admin-profile-workspace { grid-row: 2; }
+  .admin-profile-summary,
+  .admin-profile-form-card { padding: 16px; }
+}
+
+/* Admin settings: account information beside stacked email and password management. */
+.admin-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .95fr);
+  align-items: start;
+  gap: 18px;
+}
+.admin-settings-account,
+.admin-settings-access { min-width: 0; }
+.admin-settings-access { gap: 16px; }
+@media (max-width: 850px) {
+  .admin-settings-layout { grid-template-columns: 1fr; }
+}

@@ -561,8 +561,7 @@
       return ui.pageHeader({
         eyebrow: "Admin dashboard",
         title: "Overview",
-        description: "Platform health, verification queues and recent administrative activity. Traffic figures below are clearly marked sample analytics.",
-        actions: '<a class="btn btn-secondary" href="#account-verification">' + icon("shield-check", 16) + ' Review queues</a>'
+        description: "Platform health, verification queues and recent administrative activity. Traffic figures below are clearly marked sample analytics."
       }) +
       statRow([
         { label: "Total accounts", value: users.total, hint: "Registered identities", icon: "users", tone: "brand" },
