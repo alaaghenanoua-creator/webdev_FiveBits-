@@ -452,6 +452,17 @@ button.request-row:hover { background: rgba(241,233,222,.35); }
 .request-row-icon.peach { background: var(--peach-50); color: var(--peach-600); }
 .request-row-icon.green { background: var(--st-accepted-bg); color: var(--st-accepted-fg); }
 .request-row-icon.amber { background: var(--st-pending-bg); color: var(--st-pending-fg); }
+.request-row > .request-row-avatar {
+  display: block;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  flex: 0 0 36px;
+  object-fit: cover;
+}
 .request-row-main { min-width: 0; flex: 1; }
 .request-row-title { font-size: .8rem; font-weight: 800; }
 .request-row-meta {

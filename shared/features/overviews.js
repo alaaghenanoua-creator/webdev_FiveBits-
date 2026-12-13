@@ -83,7 +83,7 @@
   function serviceRow(request, ctx) {
     const customer = C.user(request.cust_id);
     return '<button type="button" class="request-row" data-overview-detail="service" data-request-id="' + esc(request.request_id) + '">' +
-      '<span class="request-row-icon peach">' + icon("building", 18) + '</span>' +
+      ui.avatar(customer, 36, "request-row-avatar") +
       '<span class="request-row-main"><span class="request-row-title">' + esc(customer ? customer.full_name : "Customer") + '</span>' +
         '<span class="request-row-meta">' + esc(U.fmtDateTime(request.requested_datetime)) + ' · ' + esc(C.methodLabel(request.service_method)) + '</span></span>' +
       ui.badge(request.status) +
@@ -374,13 +374,10 @@
       }).sort(function (a, b) { return new Date(a.requested_datetime) - new Date(b.requested_datetime); })[0] || null;
       const recent = all.slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 5);
       const availability = AV.getWorkingSummary(ctx.user.user_id, "provider");
-      const providerProfile = C.provider(ctx.user.user_id);
-      const services = providerProfile ? (providerProfile.services || []).length : 0;
 
       let next = nextCard({
         empty: !upcoming,
         emptyText: "No upcoming service appointments. Accept a request to fill your schedule.",
-        emptyAction: '<a class="btn btn-secondary btn-sm" href="#service-requests">Review requests</a>',
         badge: upcoming ? upcoming.status : null,
         avatar: upcoming ? ui.avatar(C.user(upcoming.cust_id), 44) : "",
         title: upcoming ? (C.user(upcoming.cust_id) || {}).full_name : "",
@@ -390,7 +387,6 @@
             metaLine("building", C.orgName(upcoming.serv_id)) +
             metaLine("file-text", "Requested " + U.fmtDate(upcoming.created_at))
           : "",
-        action: upcoming ? '<button type="button" class="btn btn-secondary btn-block" data-overview-detail="service" data-request-id="' + esc(upcoming.request_id) + '">View details</button>' : ""
       });
 
       return ui.pageHeader({
@@ -405,36 +401,26 @@
         { label: "Completed appointments", value: stats.completed, hint: "All time", icon: "badge-check", tone: "teal" }
       ]) +
       '<div class="two-col mt-4">' +
-        next +
+        '<div class="stack stack-4">' +
+          next +
+          ui.card({
+            title: "Availability",
+            subtitle: "Your current scheduling window.",
+            body: availability
+              ? ui.detailList([
+                  { label: "Working days", value: availability.enabled_days },
+                  { label: "Hours", value: availability.hours },
+                  { label: "Methods", value: availability.methods.map(C.methodLabel).join(", ") }
+                ]) + '<div class="mt-3"><a class="btn btn-secondary btn-sm" href="#availability">Edit availability</a></div>'
+              : '<p class="small muted">No availability published yet.</p><div class="mt-3"><a class="btn btn-secondary btn-sm" href="#availability">Set availability</a></div>'
+          }) +
+        '</div>' +
         recentCard({
           title: "Recent requests",
           rows: recent.length ? '<div class="request-list">' + recent.map(function (r) { return serviceRow(r, ctx); }).join("") + '</div>' : null,
           emptyTitle: "No requests yet",
           emptyMessage: "Customer service requests will appear here.",
           viewAllRoute: "service-requests"
-        }) +
-      '</div>' +
-      '<div class="two-col mt-4">' +
-        ui.card({
-          title: "Availability",
-          subtitle: "Your current scheduling window.",
-          body: availability
-            ? ui.detailList([
-                { label: "Working days", value: availability.enabled_days },
-                { label: "Hours", value: availability.hours },
-                { label: "Methods", value: availability.methods.map(C.methodLabel).join(", ") }
-              ]) + '<div class="mt-3"><a class="btn btn-secondary btn-sm" href="#availability">Edit availability</a></div>'
-            : '<p class="small muted">No availability published yet.</p><div class="mt-3"><a class="btn btn-secondary btn-sm" href="#availability">Set availability</a></div>'
-        }) +
-        ui.card({
-          title: "Quick actions",
-          body: ui.detailList([
-            { label: "Services", value: services + " published" },
-            { label: "Organization", value: providerProfile ? providerProfile.organization_name : "—" }
-          ]) + '<div class="mt-3 row wrap row-2">' +
-            '<a class="btn btn-secondary btn-sm" href="#my-services">Manage services</a>' +
-            '<a class="btn btn-secondary btn-sm" href="#profile">Organization profile</a>' +
-          '</div>'
         }) +
       '</div>';
     }

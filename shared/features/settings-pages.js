@@ -257,6 +257,15 @@
             '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
             '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
         }
+        if (o.providerLayout) {
+          return header +
+            '<div class="provider-settings-layout">' +
+              '<div class="provider-settings-account">' + accountCard(ctx, true) + '</div>' +
+              '<div class="provider-settings-access stack stack-4">' + emailCard() + passwordCard() + '</div>' +
+            '</div>' +
+            '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
+            '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+        }
         return header +
           '<div class="two-col">' + accountCard(ctx) + securityCard() + '</div>' +
           '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
@@ -267,6 +276,8 @@
         const settings = SETTINGS.get(ctx.user.user_id, roleKey(ctx));
         if (!o.customerLayout && !o.interpreterLayout) {
           bindPreferences(root, o.formId, ctx, o.mapPreferences);
+        }
+        if (!o.customerLayout && !o.interpreterLayout && !o.providerLayout) {
           bindSecurity(root);
         }
         bindNotifications(root, ctx, o.notificationFields);
@@ -385,6 +396,8 @@
     return pageShell(ctx, {
       eyebrow: "Organization account",
       description: "Manage organization defaults, booking rules and notifications.",
+      providerLayout: true,
+      hideProfileButton: true,
       formId: "provider-preferences-form",
       preferencesHtml: function (settings) {
         return preferencesCard({
