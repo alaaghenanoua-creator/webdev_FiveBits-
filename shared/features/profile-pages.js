@@ -171,14 +171,13 @@
   }
 
   function customer(ctx) {
-    function csv(value) { return Array.isArray(value) ? value.join(", ") : (value || ""); }
     function render() {
       const profile = PROFILE.getCustomer(ctx.user.user_id);
       const user = ctx.user;
       return ui.pageHeader({
         eyebrow: "Customer dashboard",
         title: "Profile",
-        description: "Keep your communication and accessibility details up to date for the people you request."
+        description: "Keep your personal contact details and profile photo up to date."
       }) +
       '<div class="customer-profile-layout">' +
       '<form id="customer-profile-form" class="form customer-profile-form" novalidate>' +
@@ -190,17 +189,6 @@
             ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone, autocomplete: "tel" }) +
             ui.field({ label: "Address", name: "address", type: "text", full: true, value: profile.address || "", autocomplete: "street-address" }) +
             ui.field({ label: "Short bio", name: "bio", type: "textarea", full: true, rows: 3, value: profile.bio || "" }) +
-          '</div></div>' +
-        '</section>' +
-        '<section class="card customer-profile-section">' +
-          '<div class="card-header"><div><h2 class="card-title">Communication and accessibility</h2><p class="card-sub">These details are shared with approved providers handling your request.</p></div></div>' +
-          '<div class="card-body"><div class="form-grid">' +
-            ui.field({ label: "Primary sign language", name: "sign_language", type: "text", value: profile.sign_language || "", placeholder: "e.g. Tunisian Sign Language" }) +
-            ui.field({ label: "Other languages (comma separated)", name: "other_languages", type: "text", value: csv(profile.other_languages), placeholder: "e.g. Arabic, French" }) +
-            ui.field({ label: "Preferred communication", name: "communication", type: "text", value: profile.communication || profile.comm_pref || "", placeholder: "e.g. Sign language, written text" }) +
-            ui.field({ label: "Reading and writing", name: "reading_writing", type: "text", value: profile.reading_writing || "", placeholder: "e.g. Comfortable with written Arabic" }) +
-            ui.field({ label: "Accessibility needs (comma separated)", name: "accessibility_needs", type: "text", value: csv(profile.accessibility_needs), placeholder: "e.g. Live captions, clear lighting" }) +
-            ui.field({ label: "Interpreter needs (comma separated)", name: "interpreter_needs", type: "text", value: csv(profile.interpreter_needs), placeholder: "e.g. Medical terminology, female interpreter" }) +
           '</div></div>' +
         '</section>' +
         '<section class="card customer-profile-section">' +
@@ -259,12 +247,6 @@
             address: values.address,
             bio: values.bio,
             profile_picture: values.profile_picture || null,
-            sign_language: values.sign_language,
-            other_languages: values.other_languages,
-            communication: values.communication,
-            reading_writing: values.reading_writing,
-            accessibility_needs: values.accessibility_needs,
-            interpreter_needs: values.interpreter_needs,
             emergency_contact: {
               name: values.emergency_name,
               relation: values.emergency_relation,
