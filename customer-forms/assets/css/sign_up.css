@@ -1053,7 +1053,7 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
 @media (max-width: 900px) {
   .auth-page {
     grid-template-columns: minmax(0, 1fr);
-    background: linear-gradient(180deg, #fff 0%, var(--peach-50) 60%, var(--peach-100) 100%);
+   
   }
   .auth-aside { display: none; }
   .auth { padding-inline: var(--sp-4); }
