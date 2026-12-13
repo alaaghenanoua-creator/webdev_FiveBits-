@@ -178,51 +178,66 @@
       return ui.pageHeader({
         eyebrow: "Customer dashboard",
         title: "Profile",
-        description: "Keep your communication and accessibility details up to date for the people you request.",
-        actions: '<a class="btn btn-secondary" href="#settings">' + icon("settings", 16) + ' Settings</a>'
+        description: "Keep your communication and accessibility details up to date for the people you request."
       }) +
-      '<div class="card mb-4">' +
-        '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
-          '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
-            '<div class="profile-head-sub">' + esc(profile.location.city + ", " + profile.location.country) + ' · member since ' + esc(U.fmtDate(user.created_at)) + '</div>' +
-            '<div class="profile-stats">' +
-              '<span class="profile-stat"><strong>' + esc(user.email) + '</strong>email</span>' +
-              '<span class="profile-stat"><strong>' + esc(user.phone) + '</strong>phone</span>' +
-            '</div>' +
-          '</div>' +
-          '<span class="badge badge-neutral badge-no-dot">Customer</span>' +
-        '</div>' +
-      '</div>' +
-      '<form id="customer-profile-form" class="form" novalidate>' +
+      '<div class="customer-profile-layout">' +
+      '<form id="customer-profile-form" class="form customer-profile-form" novalidate>' +
         '<input type="hidden" name="profile_picture" value="' + esc(profile.profile_picture || "") + '">' +
-        '<div class="card">' +
-          '<div class="form-grid">' +
-            ui.field({ label: "Full name", name: "full_name", type: "text", required: true, value: user.full_name }) +
-            ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone }) +
-            ui.field({ label: "City", name: "city", type: "text", required: true, value: profile.location.city }) +
-            ui.field({ label: "Country", name: "country", type: "text", required: true, value: profile.location.country }) +
-            ui.field({ label: "Address", name: "address", type: "text", full: true, value: profile.address || "" }) +
+        '<section class="card customer-profile-section">' +
+          '<div class="card-header"><div><h2 class="card-title">Personal information</h2><p class="card-sub">Basic details for your profile.</p></div></div>' +
+          '<div class="card-body"><div class="form-grid">' +
+            ui.field({ label: "Full name", name: "full_name", type: "text", required: true, value: user.full_name, autocomplete: "name" }) +
+            ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone, autocomplete: "tel" }) +
+            ui.field({ label: "Address", name: "address", type: "text", full: true, value: profile.address || "", autocomplete: "street-address" }) +
             ui.field({ label: "Short bio", name: "bio", type: "textarea", full: true, rows: 3, value: profile.bio || "" }) +
-            '<div class="field field-full"><span class="field-label">Communication and accessibility</span><p class="help-text">These details appear on your requester profile when an approved interpreter, teacher, or service provider opens your request.</p></div>' +
+          '</div></div>' +
+        '</section>' +
+        '<section class="card customer-profile-section">' +
+          '<div class="card-header"><div><h2 class="card-title">Communication and accessibility</h2><p class="card-sub">These details are shared with approved providers handling your request.</p></div></div>' +
+          '<div class="card-body"><div class="form-grid">' +
             ui.field({ label: "Primary sign language", name: "sign_language", type: "text", value: profile.sign_language || "", placeholder: "e.g. Tunisian Sign Language" }) +
             ui.field({ label: "Other languages (comma separated)", name: "other_languages", type: "text", value: csv(profile.other_languages), placeholder: "e.g. Arabic, French" }) +
             ui.field({ label: "Preferred communication", name: "communication", type: "text", value: profile.communication || profile.comm_pref || "", placeholder: "e.g. Sign language, written text" }) +
             ui.field({ label: "Reading and writing", name: "reading_writing", type: "text", value: profile.reading_writing || "", placeholder: "e.g. Comfortable with written Arabic" }) +
             ui.field({ label: "Accessibility needs (comma separated)", name: "accessibility_needs", type: "text", value: csv(profile.accessibility_needs), placeholder: "e.g. Live captions, clear lighting" }) +
             ui.field({ label: "Interpreter needs (comma separated)", name: "interpreter_needs", type: "text", value: csv(profile.interpreter_needs), placeholder: "e.g. Medical terminology, female interpreter" }) +
-            '<div class="field field-full"><span class="field-label">Emergency contact</span><p class="help-text">Visible only to verified interpreters and service providers handling your request.</p></div>' +
+          '</div></div>' +
+        '</section>' +
+        '<section class="card customer-profile-section">' +
+          '<div class="card-header"><div><h2 class="card-title">Emergency contact</h2><p class="card-sub">Visible only to verified interpreters and service providers handling your request.</p></div></div>' +
+          '<div class="card-body"><div class="form-grid">' +
             ui.field({ label: "Contact name", name: "emergency_name", type: "text", value: profile.emergency_contact && profile.emergency_contact.name || "" }) +
             ui.field({ label: "Relationship", name: "emergency_relation", type: "text", value: profile.emergency_contact && profile.emergency_contact.relation || "" }) +
             ui.field({ label: "Contact phone", name: "emergency_phone", type: "tel", value: profile.emergency_contact && profile.emergency_contact.phone || "" }) +
-            '<div class="field field-full"><span class="field-label">Profile picture</span>' +
-              '<input type="file" id="customer-picture-input" accept="image/*" class="input">' +
-              '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
-            '</div>' +
+          '</div></div>' +
+        '</section>' +
+        '<section class="card customer-profile-section">' +
+          '<div class="card-header"><div><h2 class="card-title">Profile picture</h2><p class="card-sub">Choose a picture to display with your profile.</p></div></div>' +
+          '<div class="card-body"><div class="field">' +
+            '<label for="customer-picture-input">Choose an image</label>' +
+            '<input type="file" id="customer-picture-input" accept="image/*" class="input">' +
+            '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+          '</div></div>' +
+        '</section>' +
+        '<div class="form-actions customer-profile-actions"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>' +
+      '</form>' +
+
+      '<aside class="customer-profile-sidebar">' +
+      '<section class="card customer-profile-overview">' +
+        '<div class="customer-profile-kicker">Your profile</div>' +
+        '<div class="customer-profile-summary-head">' +
+          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
+          '<div class="customer-profile-summary-name"><h2>' + esc(user.full_name) + '</h2>' +
+            '<p>Customer · Member since ' + esc(U.fmtDate(user.created_at)) + '</p>' +
           '</div>' +
-          '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>' +
         '</div>' +
-      '</form>';
+        '<div class="customer-profile-summary-details">' +
+          '<div class="customer-profile-detail-row"><span>Email address</span><strong>' + esc(user.email) + '</strong></div>' +
+          '<div class="customer-profile-detail-row"><span>Phone number</span><strong>' + esc(user.phone || "Not provided") + '</strong></div>' +
+        '</div>' +
+      '</section>' +
+      '</aside>' +
+      '</div>';
     }
 
     function mount(root) {
@@ -233,16 +248,14 @@
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
           full_name: [ISHARA.validators.required("Add your full name."), ISHARA.validators.minLength(2)],
-          phone: [ISHARA.validators.required("Add a phone number."), ISHARA.validators.phone()],
-          city: [ISHARA.validators.required("Add your city.")],
-          country: [ISHARA.validators.required("Add your country.")]
+          phone: [ISHARA.validators.required("Add a phone number."), ISHARA.validators.phone()]
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
         try {
           PROFILE.updateCustomer(ctx.user.user_id, {
             full_name: values.full_name,
             phone: values.phone,
-            location: { city: values.city, country: values.country },
+            location: PROFILE.getCustomer(ctx.user.user_id).location || { city: "", country: "" },
             address: values.address,
             bio: values.bio,
             profile_picture: values.profile_picture || null,
@@ -588,8 +601,6 @@
         const result = ISHARA.validate(values, {
           full_name: [ISHARA.validators.required("Add your full name."), ISHARA.validators.minLength(2)],
           phone: [ISHARA.validators.required("Add a phone number."), ISHARA.validators.phone()],
-          city: [ISHARA.validators.required("Add your city.")],
-          country: [ISHARA.validators.required("Add your country.")]
         });
         if (!result.valid) { ui.setFormErrors(common, result.errors); return; }
         try {

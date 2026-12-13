@@ -8,6 +8,7 @@
 
 html {
   height: 100%;
+  font-size: clamp(16px, calc(14px + .25vw), 18px);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -17,7 +18,7 @@ body {
   min-height: 100%;
   font-family: var(--font-body);
   font-size: var(--fs-md);
-  line-height: var(--lh-body);
+  line-height: 1.65;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -35,10 +36,10 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -.015em;
 }
 
-h1 { font-size: 1.9rem; }
-h2 { font-size: 1.25rem; }
-h3 { font-size: 1.05rem; }
-h4 { font-size: .95rem; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.2rem; }
+h4 { font-size: 1.05rem; }
 
 p { margin: 0; }
 
@@ -161,7 +162,7 @@ svg { display: block; }
 .caps {
   text-transform: uppercase;
   letter-spacing: .1em;
-  font-size: .68rem;
+  font-size: .75rem;
   font-weight: 800;
 }
 .text-right { text-align: right; }
@@ -213,7 +214,7 @@ svg { display: block; }
 }
 @media (max-width: 700px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-  h1 { font-size: 1.55rem; }
+  h1 { font-size: 1.7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

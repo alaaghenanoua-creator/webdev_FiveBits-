@@ -152,8 +152,7 @@
       if (!upcoming) {
         next = nextCard({
           empty: true,
-          emptyText: "No upcoming appointment. Create a request to get started.",
-          emptyAction: '<button type="button" class="btn btn-secondary btn-sm" data-overview-new-request="interpreter">New request</button>'
+          emptyText: "No upcoming appointment. Create a request to get started."
         });
       } else {
         let person = null;

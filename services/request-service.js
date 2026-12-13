@@ -63,6 +63,77 @@
       .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
   }
 
+  function expireOverduePendingRequests(customerId) {
+    const current = db();
+    const now = Date.now();
+    const isOverdue = function (record, datetime) {
+      return record.status === "pending" && (!customerId || record.cust_id === customerId) &&
+        datetime && !Number.isNaN(new Date(datetime).getTime()) && new Date(datetime).getTime() <= now;
+    };
+    const overdue = [];
+    current.interpreterRequests.forEach(function (record) {
+      if (isOverdue(record, record.appointment_datetime)) overdue.push({ type: "interpreter", id: record.request_id });
+    });
+    current.serviceRequests.forEach(function (record) {
+      if (isOverdue(record, record.requested_datetime)) overdue.push({ type: "service", id: record.request_id });
+    });
+    current.courseRequests.forEach(function (record) {
+      const course = current.courses.find(function (item) { return item.course_id === record.course_id; });
+      if (course && isOverdue(record, course.start_datetime)) overdue.push({ type: "course", id: record.request_id });
+    });
+    if (!overdue.length) return 0;
+
+    return ISHARA.store.update(function (dbRef) {
+      let expiredCount = 0;
+      overdue.forEach(function (item) {
+        const collection = item.type === "interpreter" ? dbRef.interpreterRequests :
+          item.type === "service" ? dbRef.serviceRequests : dbRef.courseRequests;
+        const record = collection.find(function (entry) { return entry.request_id === item.id; });
+        if (!record || record.status !== "pending" || (customerId && record.cust_id !== customerId)) return;
+        let scheduledDate;
+        let recipientId;
+        let link;
+        if (item.type === "interpreter") {
+          scheduledDate = record.appointment_datetime;
+          recipientId = record.inter_id;
+          link = "#incoming";
+        } else if (item.type === "service") {
+          scheduledDate = record.requested_datetime;
+          recipientId = record.serv_id;
+          link = "#service-requests";
+        } else {
+          const course = dbRef.courses.find(function (entry) { return entry.course_id === record.course_id; });
+          scheduledDate = course && course.start_datetime;
+          recipientId = record.creator_user_id;
+          link = "#course-requests";
+        }
+        if (!scheduledDate || new Date(scheduledDate).getTime() > Date.now()) return;
+        record.status = "cancelled";
+        record.cancelled_at = nowISO();
+        record.cancellation_reason = "Date passed";
+        const message = "This request was automatically cancelled because its scheduled date has passed. Reason: Date passed.";
+        ISHARA.services.notification.push(dbRef, record.cust_id, {
+          type: item.type === "course" ? "course" : "request",
+          title: "Request automatically cancelled",
+          message: message,
+          link: "#requests",
+          related_id: record.request_id
+        });
+        if (recipientId) {
+          ISHARA.services.notification.push(dbRef, recipientId, {
+            type: item.type === "course" ? "course" : "request",
+            title: "Request automatically cancelled",
+            message: message,
+            link: link,
+            related_id: record.request_id
+          });
+        }
+        expiredCount += 1;
+      });
+      return expiredCount;
+    }, "overdue-requests-cancelled");
+  }
+
   function createInterpreterRequest(input) {
     const customer = getUser(input.cust_id);
     if (!customer) fail("Customer account not found.");
@@ -630,6 +701,7 @@
     cancelCourseRequest: cancelCourseRequest,
     canCancelCourseRequest: canCancelCourseRequest,
     canCancelUnified: canCancelUnified,
+    expireOverduePendingRequests: expireOverduePendingRequests,
     getAllForCustomer: getAllForCustomer,
     getUpcomingForCustomer: getUpcomingForCustomer,
     getRecentForCustomer: getRecentForCustomer,
