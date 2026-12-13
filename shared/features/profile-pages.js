@@ -290,71 +290,77 @@
       return ui.pageHeader({
         eyebrow: "Interpreter dashboard",
         title: "Profile",
-        description: "Your professional interpreter profile. Verification documents are private and are not exposed on public pages.",
-        actions: '<a class="btn btn-secondary" href="#settings">' + icon("settings", 16) + ' Settings</a>'
+        description: "Your professional interpreter profile. Verification documents are private and are not exposed on public pages."
       }) +
-      '<div class="card mb-4">' +
-        '<div class="profile-head">' +
-          '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
-          '<div class="profile-head-main"><h2>' + esc(user.full_name) + '</h2>' +
-            '<div class="profile-head-sub">' + esc(profile.location.city + ", " + profile.location.country) + ' · ' + esc(profile.years_experience) + ' years experience</div>' +
-            '<div class="profile-stats">' +
-              '<span class="profile-stat"><strong>' + esc(languageText(profile.languages)) + '</strong>languages</span>' +
-              '<span class="profile-stat"><strong>' + esc(profile.service_methods.map(C.methodLabel).join(", ")) + '</strong>methods</span>' +
-              '<span class="profile-stat"><strong>' + esc(U.money(profile.hourly_rate, profile.currency)) + '</strong>per hour</span>' +
-            '</div>' +
-          '</div>' +
-          ui.badge(profile.verification_status) +
-        '</div>' +
-      '</div>' +
-      '<div class="two-col mb-4">' +
-        '<form id="interpreter-profile-form" class="form" novalidate>' +
-          '<input type="hidden" name="profile_picture" value="' + esc(profile.profile_picture || "") + '">' +
-          ui.card({
-            title: "Profile details",
-            body: '<div class="form-grid">' +
-              ui.field({ label: "Full name", name: "full_name", type: "text", required: true, value: user.full_name }) +
-              ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone }) +
-              ui.field({ label: "City", name: "city", type: "text", required: true, value: profile.location.city }) +
-              ui.field({ label: "Country", name: "country", type: "text", required: true, value: profile.location.country }) +
-              ui.field({ label: "Sign languages (comma separated)", name: "languages", type: "text", full: true, required: true, value: profile.languages.join(", ") }) +
-              '<div class="field field-full"><span class="field-label">Service methods<span class="req" aria-hidden="true">*</span></span>' +
-                ui.checkboxGroup({
-                  name: "service_methods",
-                  values: profile.service_methods,
-                  options: [
-                    { value: "remote", label: "Remote (online)" },
-                    { value: "on-site", label: "On-site" }
-                  ]
-                }) + '</div>' +
-              ui.field({ label: "Hourly rate (TND)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: profile.hourly_rate }) +
-              ui.field({ label: "Years of experience", name: "years_experience", type: "number", min: 0, max: 60, value: profile.years_experience }) +
-              ui.field({ label: "Professional bio", name: "bio", type: "textarea", full: true, rows: 4, value: profile.bio }) +
-              '<div class="field field-full"><span class="field-label">Profile picture</span>' +
-                '<input type="file" id="interpreter-picture-input" accept="image/*" class="input">' +
-                '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+      '<div class="interpreter-profile-layout">' +
+        '<aside class="interpreter-profile-sidebar">' +
+          '<section class="card interpreter-profile-summary">' +
+            '<div class="interpreter-profile-kicker">Your profile</div>' +
+            '<div class="interpreter-profile-summary-head">' +
+              '<div id="profile-avatar-preview">' + ui.avatar(user, 56) + '</div>' +
+              '<div class="interpreter-profile-summary-name"><h2>' + esc(user.full_name) + '</h2>' +
+                '<p>Interpreter · ' + esc(profile.location.city || "Location not set") + '</p>' +
               '</div>' +
             '</div>' +
-            '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>'
-          }) +
-        '</form>' +
-        '<div class="stack stack-4">' +
-          ui.card({
-            title: "Verification",
-            actions: ui.badge(profile.verification_status),
-            body: ui.detailList([
-              { label: "Identity document", value: maskRef(profile.id_document_reference) + " (private)" },
-              { label: "Verification", value: U.statusLabel(profile.verification_status) },
-              { label: "Submitted", value: verification ? U.fmtDate(verification.submission_date) : "—" },
-              { label: "Decision", value: verification && verification.decision_date ? U.fmtDate(verification.decision_date) : "—" }
-            ])
-          }) +
-          ui.card({
-            title: "Certificates",
-            subtitle: "Optional during registration; add later at any time.",
-            body: certificateList(profile.certificates, true, ctx)
-          }) +
-          roleUpgradeCard(ctx) +
+            '<div class="interpreter-profile-detail-list">' +
+              '<div class="interpreter-profile-detail-row"><span>Languages</span><strong>' + esc(languageText(profile.languages)) + '</strong></div>' +
+              '<div class="interpreter-profile-detail-row"><span>Experience</span><strong>' + esc(profile.years_experience) + ' years</strong></div>' +
+              '<div class="interpreter-profile-detail-row"><span>Works</span><strong>' + esc(profile.service_methods.map(C.methodLabel).join(", ")) + '</strong></div>' +
+              '<div class="interpreter-profile-detail-row"><span>Hourly rate</span><strong>' + esc(U.money(profile.hourly_rate, profile.currency)) + '</strong></div>' +
+              (profile.rating != null ? '<div class="interpreter-profile-detail-row"><span>Rating</span><strong>' + esc(profile.rating) + ' / 5</strong></div>' : '') +
+              '<div class="interpreter-profile-verification">' + ui.badge(profile.verification_status) + '</div>' +
+            '</div>' +
+          '</section>' +
+        '</aside>' +
+        '<div class="interpreter-profile-workspace">' +
+          '<form id="interpreter-profile-form" class="form interpreter-profile-form" novalidate>' +
+            '<input type="hidden" name="profile_picture" value="' + esc(profile.profile_picture || "") + '">' +
+            ui.card({
+              title: "Profile details",
+              subtitle: "Keep your contact and professional information up to date.",
+              body: '<div class="form-grid">' +
+                ui.field({ label: "Full name", name: "full_name", type: "text", required: true, value: user.full_name }) +
+                ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone }) +
+                ui.field({ label: "City", name: "city", type: "text", required: true, value: profile.location.city }) +
+                ui.field({ label: "Sign languages (comma separated)", name: "languages", type: "text", full: true, required: true, value: profile.languages.join(", ") }) +
+                '<div class="field field-full"><span class="field-label">Service methods<span class="req" aria-hidden="true">*</span></span>' +
+                  ui.checkboxGroup({
+                    name: "service_methods",
+                    values: profile.service_methods,
+                    options: [
+                      { value: "remote", label: "Remote (online)" },
+                      { value: "on-site", label: "On-site" }
+                    ]
+                  }) + '</div>' +
+                ui.field({ label: "Hourly rate (TND)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: profile.hourly_rate }) +
+                ui.field({ label: "Years of experience", name: "years_experience", type: "number", min: 0, max: 60, value: profile.years_experience }) +
+                ui.field({ label: "Professional bio", name: "bio", type: "textarea", full: true, rows: 4, value: profile.bio }) +
+                '<div class="field field-full"><span class="field-label">Profile picture</span>' +
+                  '<input type="file" id="interpreter-picture-input" accept="image/*" class="input">' +
+                  '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>'
+            }) +
+          '</form>' +
+          '<div class="stack stack-4">' +
+            ui.card({
+              title: "Verification",
+              actions: ui.badge(profile.verification_status),
+              body: ui.detailList([
+                { label: "Identity document", value: maskRef(profile.id_document_reference) + " (private)" },
+                { label: "Verification", value: U.statusLabel(profile.verification_status) },
+                { label: "Submitted", value: verification ? U.fmtDate(verification.submission_date) : "—" },
+                { label: "Decision", value: verification && verification.decision_date ? U.fmtDate(verification.decision_date) : "—" }
+              ])
+            }) +
+            ui.card({
+              title: "Certificates",
+              subtitle: "Optional during registration; add later at any time.",
+              body: certificateList(profile.certificates, true, ctx)
+            }) +
+            roleUpgradeCard(ctx) +
+          '</div>' +
         '</div>' +
       '</div>';
     }
@@ -369,7 +375,6 @@
           full_name: [ISHARA.validators.required("Add your full name."), ISHARA.validators.minLength(2)],
           phone: [ISHARA.validators.required("Add a phone number."), ISHARA.validators.phone()],
           city: [ISHARA.validators.required("Add your city.")],
-          country: [ISHARA.validators.required("Add your country.")],
           languages: [ISHARA.validators.required("Add at least one sign language.")],
           hourly_rate: [ISHARA.validators.required("Add your hourly rate."), ISHARA.validators.min(1)]
         });
@@ -380,7 +385,7 @@
           PROFILE.updateInterpreter(ctx.user.user_id, {
             full_name: values.full_name,
             phone: values.phone,
-            location: { city: values.city, country: values.country },
+            location: { city: values.city, country: PROFILE.getInterpreter(ctx.user.user_id).location.country },
             languages: values.languages.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
             service_methods: methods,
             hourly_rate: Number(values.hourly_rate),

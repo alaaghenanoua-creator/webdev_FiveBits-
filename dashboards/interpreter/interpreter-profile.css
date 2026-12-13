@@ -10,3 +10,104 @@
 /* Accept and reject actions stay visually paired */
 .request-card-footer .btn-success { order: 1; }
 .request-card-footer .btn-danger { order: 2; }
+
+
+/* Keep uploaded customer photos constrained in the next-appointment card. */
+.appointment-person > .appointment-avatar {
+  display: block;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  flex: 0 0 48px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.interpreter-activity-avatar,
+.interpreter-incoming-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+
+/* Interpreter profile summary and editable workspace */
+.interpreter-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  grid-template-areas: "workspace profile";
+  align-items: start;
+  gap: 18px;
+}
+.interpreter-profile-sidebar { grid-area: profile; min-width: 0; position: sticky; top: calc(var(--header-h) + 16px); }
+.interpreter-profile-workspace { grid-area: workspace; }
+.interpreter-profile-summary { padding: 20px; }
+.interpreter-profile-kicker {
+  margin-bottom: 16px;
+  color: var(--peach-700);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.interpreter-profile-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+.interpreter-profile-summary-name { min-width: 0; }
+.interpreter-profile-summary-name h2 { overflow-wrap: anywhere; font-size: 1.2rem; }
+.interpreter-profile-summary-name p { margin-top: 4px; color: var(--ink-soft); font-size: .88rem; }
+.interpreter-profile-detail-list { display: flex; flex-direction: column; }
+.interpreter-profile-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.interpreter-profile-detail-row span { flex: 0 0 auto; color: var(--ink-soft); }
+.interpreter-profile-detail-row strong {
+  min-width: 0;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.interpreter-profile-verification { padding-top: 14px; }
+.interpreter-profile-workspace { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+.interpreter-profile-form { min-width: 0; }
+.interpreter-profile-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .interpreter-profile-layout { grid-template-columns: minmax(0, 1fr) minmax(270px, 350px); gap: 14px; }
+  .interpreter-profile-summary { padding: 16px; }
+}
+@media (max-width: 700px) {
+  .interpreter-profile-layout { grid-template-columns: 1fr; grid-template-areas: "profile" "workspace"; }
+  .interpreter-profile-sidebar { position: static; }
+  .interpreter-profile-form .form-grid { grid-template-columns: 1fr; }
+  .interpreter-profile-summary { padding: 16px; }
+}
+
+
+/* Interpreter Settings account actions layout */
+.interpreter-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .95fr);
+  align-items: start;
+  gap: 18px;
+}
+.interpreter-settings-account,
+.interpreter-settings-access { min-width: 0; }
+.interpreter-settings-access { gap: 16px; }
+@media (max-width: 850px) {
+  .interpreter-settings-layout { grid-template-columns: 1fr; }
+}

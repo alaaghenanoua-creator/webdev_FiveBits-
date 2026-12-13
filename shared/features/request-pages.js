@@ -292,7 +292,7 @@
       const pending = request.status === "pending";
       return '<article class="request-card">' +
         '<div class="request-card-head">' +
-          '<span class="request-row-icon">' + icon("hand", 18) + '</span>' +
+          ui.avatar(customer || { full_name: "Customer" }, 40, "interpreter-incoming-avatar") +
           '<div class="grow"><div class="request-card-title">' + customerProfileLink(request, customer ? customer.full_name : "Customer", "interpreter") + '</div>' +
             '<div class="request-card-sub">' + esc(request.purpose) + ' · #' + esc(String(request.request_id).toUpperCase()) + '</div></div>' +
           ui.badge(request.status) +
@@ -347,8 +347,7 @@
       return ui.pageHeader({
         eyebrow: "Interpretation work",
         title: "Incoming Requests",
-        description: "Review requests addressed to you. Accepting or rejecting updates the customer's request immediately.",
-        actions: '<a class="btn btn-secondary" href="#appointments">' + icon("calendar", 16) + ' My appointments</a>'
+        description: "Review requests addressed to you. Accepting or rejecting updates the customer's request immediately."
       }) +
       '<div class="tabs" role="tablist">' +
         [{ value: "pending", label: "Pending" }, { value: "accepted", label: "Accepted" },
@@ -412,7 +411,8 @@
           if (!ok) return;
           try {
             REQ.respondInterpreterRequest(id, "accepted", null, ctx.user.user_id);
-            ui.toast({ type: "success", title: "Request accepted", message: "The customer can now see the confirmed appointment." });
+            state.status = "accepted";
+            ui.toast({ type: "success", title: "Request accepted", message: "The request is now in Accepted and My Appointments." });
             ctx.refresh();
           } catch (error) {
             ui.toast({ type: "error", title: "Could not accept request", message: error.message });
@@ -435,7 +435,8 @@
           if (!result.confirmed) return;
           try {
             REQ.respondInterpreterRequest(id, "rejected", result.reason, ctx.user.user_id);
-            ui.toast({ type: "success", title: "Request rejected", message: "The customer was notified with your reason." });
+            state.status = "rejected";
+            ui.toast({ type: "success", title: "Request rejected", message: "The request is now in Rejected. The customer was notified." });
             ctx.refresh();
           } catch (error) {
             ui.toast({ type: "error", title: "Could not reject request", message: error.message });
@@ -449,7 +450,6 @@
 
   function appointments(ctx) {
     const state = { tab: "upcoming", q: "" };
-    const now = Date.now();
 
     function all() {
       return REQ.getInterpreterRequests({ interId: ctx.user.user_id }).filter(function (r) {
@@ -457,6 +457,7 @@
       });
     }
     function filtered() {
+      const now = Date.now();
       return all().filter(function (r) {
         if (state.tab === "upcoming") return r.status === "accepted" && new Date(r.appointment_datetime).getTime() > now;
         if (state.tab === "past") return r.status === "accepted" && new Date(r.appointment_datetime).getTime() <= now;
@@ -516,6 +517,7 @@
 
     function render() {
       const items = all();
+      const now = Date.now();
       const counts = {
         upcoming: items.filter(function (r) { return r.status === "accepted" && new Date(r.appointment_datetime).getTime() > now; }).length,
         past: items.filter(function (r) { return r.status === "accepted" && new Date(r.appointment_datetime).getTime() <= now; }).length,
@@ -526,8 +528,7 @@
       return ui.pageHeader({
         eyebrow: "Interpretation work",
         title: "My Appointments",
-        description: "Accepted and completed appointments. Past accepted appointments can be marked as completed once they have started.",
-        actions: '<a class="btn btn-secondary" href="#incoming">' + icon("inbox", 16) + ' Incoming requests</a>'
+        description: "Accepted and completed appointments. Past accepted appointments can be marked as completed once they have started."
       }) +
       '<div class="tabs" role="tablist">' +
         [{ value: "upcoming", label: "Upcoming" }, { value: "past", label: "Past" },

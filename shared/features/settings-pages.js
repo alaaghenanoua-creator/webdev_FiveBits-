@@ -248,6 +248,15 @@
             '</div>' +
             '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
         }
+        if (o.interpreterLayout) {
+          return header +
+            '<div class="interpreter-settings-layout">' +
+              '<div class="interpreter-settings-account">' + accountCard(ctx) + '</div>' +
+              '<div class="interpreter-settings-access stack stack-4">' + emailCard() + passwordCard() + '</div>' +
+            '</div>' +
+            '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
+            '<div class="mt-4">' + notificationsCard(settings, o.notificationFields) + '</div>';
+        }
         return header +
           '<div class="two-col">' + accountCard(ctx) + securityCard() + '</div>' +
           '<div class="mt-4">' + o.preferencesHtml(settings) + '</div>' +
@@ -256,7 +265,7 @@
       },
       mount: function (root) {
         const settings = SETTINGS.get(ctx.user.user_id, roleKey(ctx));
-        if (!o.customerLayout) {
+        if (!o.customerLayout && !o.interpreterLayout) {
           bindPreferences(root, o.formId, ctx, o.mapPreferences);
           bindSecurity(root);
         }
@@ -294,38 +303,15 @@
   function interpreter(ctx) {
     return pageShell(ctx, {
       eyebrow: "Interpreter account",
-      description: "Manage scheduling defaults, weekly availability and notifications.",
-      formId: "interpreter-preferences-form",
-      preferencesHtml: function (settings) {
-        return '<div class="stack stack-4">' +
-          preferencesCard({
-            title: "Scheduling preferences",
-            subtitle: "Defaults for new appointment requests.",
-            formId: "interpreter-preferences-form",
-            body: '<div class="form-grid">' +
-              ui.field({
-                label: "Default session duration", name: "default_duration", type: "select",
-                value: settings.preferences.default_duration,
-                options: [30, 45, 60, 90, 120, 180].map(function (v) { return { value: v, label: U.durationLabel(v) }; })
-              }) +
-              ui.field({
-                label: "Minimum notice (hours)", name: "minimum_notice_hours", type: "number", min: 0, max: 168,
-                value: settings.preferences.minimum_notice_hours
-              }) +
-            '</div>'
-          }) +
-          ui.card({
-            title: "Weekly availability",
-            subtitle: "Used for scheduling preferences. Customers see your availability on your public profile later.",
-            body: ISHARA.features.availabilityForm.render(ctx.user.user_id, "interpreter")
-          }) +
-        '</div>';
-      },
-      mapPreferences: function (values) {
-        return {
-          default_duration: Number(values.default_duration) || 60,
-          minimum_notice_hours: Number(values.minimum_notice_hours) || 0
-        };
+      description: "Manage your account, availability and notifications.",
+      interpreterLayout: true,
+      hideProfileButton: true,
+      preferencesHtml: function () {
+        return ui.card({
+          title: "Availability",
+          subtitle: "Set your weekly working hours and supported service methods.",
+          body: ISHARA.features.availabilityForm.render(ctx.user.user_id, "interpreter")
+        });
       },
       notificationFields: [
         { name: "new_requests", label: "New requests", description: "When a customer sends you an interpretation request." },
