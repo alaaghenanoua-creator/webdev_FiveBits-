@@ -1528,3 +1528,34 @@ a.info-tile:hover {
 @media (max-width: 620px) {
   .customer-request-card .request-card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Clearer typography across dashboard cards and controls. */
+#app .card {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+#app .card-title { font-size: 1.18rem; line-height: 1.35; }
+#app .card-sub { font-size: .94rem; line-height: 1.5; }
+#app .card-body { font-size: 1rem; line-height: 1.55; }
+#app .card :where(.small) { font-size: .96rem; line-height: 1.5; }
+#app .card :where(.xs, .caps, .request-card-sub, .request-row-meta, .appointment-role, .profile-head-sub, .profile-stat, .cert-sub, .form-note, .help-text, .field-error, .switch-desc, .radio-card-desc, .banner-msg, .empty-msg, .meta-line, .meta-item, .next-empty, .mini-stat-label, .cell-sub) {
+  font-size: .86rem;
+  line-height: 1.5;
+}
+#app .card :where(.request-card-title, .request-row-title, .appointment-name, .banner-title, .switch-label, .radio-card-title) {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+#app .card .detail-list { font-size: .92rem; line-height: 1.5; }
+#app .card .field-label,
+#app .card .field > label { font-size: .88rem; line-height: 1.4; }
+#app .card :where(.input, .select, .textarea) { font-size: .96rem; line-height: 1.45; }
+#app .card .badge { font-size: .8rem; }
+#app .card .btn { font-size: .9rem; }
+#app .card .btn-sm { font-size: .84rem; }
+#app .stat-label { font-size: .92rem; }
+#app .stat-hint { font-size: .84rem; line-height: 1.45; }
+#app .tab { font-size: .9rem; }
+#app .table { font-size: .9rem; }
+#app .table th { font-size: .8rem; }
+#app .table :where(.cell-title, .cell-sub) { font-size: .86rem; line-height: 1.45; }
