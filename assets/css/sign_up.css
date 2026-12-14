@@ -958,9 +958,13 @@ h1 em, h2 em { color: var(--brand-600); font-style: normal; }
 .auth-inner {
   flex: 1; min-height: 0;
   width: 100%; max-width: 460px; margin: 0 auto;
+  align-items: center;
   display: flex; flex-direction: column; justify-content: center;
 }
 .auth-card {
+    width: 140%;
+  max-width: 650px;
+   min-height: 1500px;
   background: var(--surface);
   border: 1px solid var(--line-soft);
   border-radius: 26px;

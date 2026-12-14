@@ -11,6 +11,7 @@ function getStored() {
   }
 }
 
+
 function addToList(role, obj) {
   if (ISHARA.registration && ISHARA.registration.sync) ISHARA.registration.sync();
 }
@@ -44,10 +45,16 @@ function addToList(role, obj) {
     roleInput.value = role;
     title.textContent = TITLES[role];
 
+    var isProvider = role === 'provider';
+    form.querySelector('label[for="name"]').textContent = isProvider ? "Manager's name" : 'Full name';
+    document.getElementById('name').dataset.errorRequired = isProvider ? "Enter the manager's name." : 'Enter your full name.';
+    form.querySelector('label[for="email"]').textContent = isProvider ? "Organization's email" : 'Email';
+    document.getElementById('email').dataset.errorRequired = isProvider ? "Enter the company's email." : 'Enter your email address.';
+
     groups.forEach(function (g) {
       var on = g.dataset.role === role;
       g.hidden = !on;
-      g.disabled = !on;            // disabled fields are skipped by validation AND not submitted
+      g.disabled = !on;
     });
 
     clearErrors();
