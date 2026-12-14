@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6f0">
+  <title>Create an account — Ishara</title>
+  <meta name="description" content="Create your Ishara account.">
+  <link rel="icon" type="image/png" href="assets/brand/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/sign_up.css">
+ 
+<script>window.ISHARA = window.ISHARA || {};</script>
+<script src="data/_seed-utils.js"></script>
+<script src="data/users-data.js"></script>
+<script src="data/customer-data.js"></script>
+<script src="data/interpreter-data.js"></script>
+<script src="data/service-provider-data.js"></script>
+<script src="data/teacher-data.js"></script>
+  <script src="data/courses-data.js"></script>
+  <script src="data/interpreter-requests-data.js"></script>
+  <script src="data/service-requests-data.js"></script>
+  <script src="data/course-requests-data.js"></script>
+  <script src="data/availability-data.js"></script>
+  <script src="data/verification-data.js"></script>
+  <script src="data/role-upgrade-data.js"></script>
+  <script src="data/notifications-data.js"></script>
+  <script src="data/analytics-data.js"></script>
+<script src="assets/js/registration-store.js"></script>
+<script src="assets/js/sign_up.js?v=3" defer></script>
+<script src="assets/js/public-auth.js" defer></script>
+    <link rel="stylesheet" href="assets/css/public-auth.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="auth-page">
+
+    <!-- ===================== SIGN-UP SIDE ===================== -->
+    <main class="auth" id="main">
+      <header class="auth-top">
+        <a class="auth-brand" href="index.html">
+          <img src="assets/brand/logo.png" alt="Ishara logo" width="48" height="48">
+          <span>ISHARA</span>
+        </a>
+       
+      </header>
+
+      <div class="auth-inner">
+        <div class="auth-card">
+
+          <!-- ============ STEP 1 : choose a role ============ -->
+          <section class="panel" id="panel-roles" aria-labelledby="step1-title">
+            <div class="panel-head">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> STEP 1 OF 2</span>
+              <h1 id="step1-title">How will you use <em>Ishara?</em></h1>
+              <p class="auth-lead">Choose the option that fits you best. You can fill in your details on the next step.</p>
+            </div>
+
+            <div class="panel-body">
+              <nav aria-labelledby="step1-title">
+                <ul class="role-list">
+                  <li>
+                    <a class="role-card" href="#customer" data-role="customer">
+                      <span class="role-text">
+                        <span class="role-title">I need an interpreter or service</span>
+                        <span class="role-desc">Search providers and send requests.</span>
+                      </span>
+                      <span class="role-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="role-card" href="#interpreter" data-role="interpreter">
+                      <span class="role-text">
+                        <span class="role-title">I offer interpreting</span>
+                        <span class="role-desc">Create a profile and get verified.</span>
+                      </span>
+                      <span class="role-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="role-card" href="#provider" data-role="provider">
+                      <span class="role-text">
+                        <span class="role-title">I provide sign-language services</span>
+                        <span class="role-desc">Create a profile &amp make your services accessible to more people</span>
+                      </span>
+                      <span class="role-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a class="role-card" href="#teacher" data-role="teacher">
+                      <span class="role-text">
+                        <span class="role-title">I teach or train sign language</span>
+                        <span class="role-desc">Create a profile and offer classes.</span>
+                      </span>
+                      <span class="role-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+
+            <p class="register panel-foot">Already have an account? <a href="login.html">Sign in</a></p>
+          </section>
+
+          <!-- ============ STEP 2 : your details ============ -->
+          <section class="panel" id="panel-details" aria-labelledby="step2-title" hidden>
+            <div class="panel-head">
+              <span class="eyebrow"><span class="eyebrow-dot"></span> STEP 2 OF 2</span>
+              <h1 id="step2-title" tabindex="-1">Your details</h1>
+            </div>
+
+            <!-- enctype is required, otherwise the files are not uploaded -->
+            <form id="details-form" class="panel-form" action="register.php" method="post" enctype="multipart/form-data" novalidate>
+              <div class="panel-body">
+                <input type="hidden" name="role" id="role-input" value="">
+                <div class="error-summary" tabindex="-1" role="alert" hidden></div>
+
+                <!-- ---------- Common fields ---------- -->
+                <div class="field">
+                  <label for="name">Full name</label>
+                  <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Amina Benali" required data-error-required="Enter your full name.">
+                  <p class="field-error" data-error-for="name" hidden></p>
+                </div>
+
+    
+
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required data-error-required="Enter your email address." data-error-type="Enter a valid email address.">
+                  <p class="field-error" data-error-for="email" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="phone">Phone number</label>
+                  <p class="hint" id="phone-hint">Start with 0 or +213.</p>
+                  <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="0551 23 45 67" pattern="(\+213|0)( ?[0-9]){8,9}" required aria-describedby="phone-hint" data-error-required="Enter your phone number." data-error-type="Enter a valid phone number, e.g. 0551 23 45 67.">
+                  <p class="field-error" data-error-for="phone" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="password">Password</label>
+                  <p class="hint" id="pw-hint">At least 10 characters.</p>
+                  <div class="password-wrap">
+                    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Create a password" minlength="10" required aria-describedby="pw-hint" data-error-required="Create a password." data-error-min="Your password must be at least 10 characters.">
+                    <button class="btn btn-secondary password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+                  </div>
+                  <p class="field-error" data-error-for="password" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="confirm">Confirm password</label>
+                  <input type="password" id="confirm" autocomplete="new-password" placeholder="Repeat your password" required data-match="password" data-error-required="Enter your password again." data-error-match="The passwords don't match.">
+                  <p class="field-error" data-error-for="confirm" hidden></p>
+                </div>
+             
+                                    <div class="field">
+                    <label for="i-city">City</label>
+                    <input type="text" id="i-city" name="city" list="wilaya-list" placeholder="Choose your city…" autocomplete="address-level2" required data-error-required="Choose your city." data-error-type="Invalid wilaya. Choose one from the list." pattern="Adrar|Chlef|Laghouat|Oum El Bouaghi|Batna|Béjaïa|Biskra|Béchar|Blida|Bouira|Tamanrasset|Tébessa|Tlemcen|Tiaret|Tizi Ouzou|Algiers|Djelfa|Jijel|Sétif|Saïda|Skikda|Sidi Bel Abbès|Annaba|Guelma|Constantine|Médéa|Mostaganem|M'Sila|Mascara|Ouargla|Oran|El Bayadh|Illizi|Bordj Bou Arréridj|Boumerdès|El Tarf|Tindouf|Tissemsilt|El Oued|Khenchela|Souk Ahras|Tipaza|Mila|Aïn Defla|Naâma|Aïn Témouchent|Ghardaïa|Relizane|Timimoun|Bordj Badji Mokhtar|Ouled Djellal|Béni Abbès|In Salah|In Guezzam|Touggourt|Djanet|El Mghair|El Menia|Aflou|Barika|El Kantara|Bir El Ater|El Aricha|Ksar Chellala|Aïn Ouessara|Messaad|Ksar El Boukhari|Bou Saâda|El Abiodh Sidi Cheikh">
+                    <datalist id="wilaya-list">
+                      <option value="Adrar"></option><option value="Chlef"></option><option value="Laghouat"></option><option value="Oum El Bouaghi"></option>
+                      <option value="Batna"></option><option value="Béjaïa"></option><option value="Biskra"></option><option value="Béchar"></option>
+                      <option value="Blida"></option><option value="Bouira"></option><option value="Tamanrasset"></option><option value="Tébessa"></option>
+                      <option value="Tlemcen"></option><option value="Tiaret"></option><option value="Tizi Ouzou"></option><option value="Algiers"></option>
+                      <option value="Djelfa"></option><option value="Jijel"></option><option value="Sétif"></option><option value="Saïda"></option>
+                      <option value="Skikda"></option><option value="Sidi Bel Abbès"></option><option value="Annaba"></option><option value="Guelma"></option>
+                      <option value="Constantine"></option><option value="Médéa"></option><option value="Mostaganem"></option><option value="M'Sila"></option>
+                      <option value="Mascara"></option><option value="Ouargla"></option><option value="Oran"></option><option value="El Bayadh"></option>
+                      <option value="Illizi"></option><option value="Bordj Bou Arréridj"></option><option value="Boumerdès"></option><option value="El Tarf"></option>
+                      <option value="Tindouf"></option><option value="Tissemsilt"></option><option value="El Oued"></option><option value="Khenchela"></option>
+                      <option value="Souk Ahras"></option><option value="Tipaza"></option><option value="Mila"></option><option value="Aïn Defla"></option>
+                      <option value="Naâma"></option><option value="Aïn Témouchent"></option><option value="Ghardaïa"></option><option value="Relizane"></option>
+                      <option value="Timimoun"></option><option value="Bordj Badji Mokhtar"></option><option value="Ouled Djellal"></option><option value="Béni Abbès"></option>
+                      <option value="In Salah"></option><option value="In Guezzam"></option><option value="Touggourt"></option><option value="Djanet"></option>
+                      <option value="El Mghair"></option><option value="El Menia"></option><option value="Aflou"></option><option value="Barika"></option>
+                      <option value="El Kantara"></option><option value="Bir El Ater"></option><option value="El Aricha"></option><option value="Ksar Chellala"></option>
+                      <option value="Aïn Ouessara"></option><option value="Messaad"></option><option value="Ksar El Boukhari"></option><option value="Bou Saâda"></option>
+                      <option value="El Abiodh Sidi Cheikh"></option>
+                    </datalist>
+                    <p class="field-error" data-error-for="i-city" hidden></p>
+                  </div>
+                <!-- ---------- Customer only ---------- -->
+                     <fieldset class="role-fields" data-role="customer" hidden disabled>
+                  <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
+                      <option value="">Choose </option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                    <p class="field-error" data-error-for="gender" hidden></p>
+                  </div>
+                   </fieldset>
+                <!-- ---------- Interpreter only ---------- -->
+                <fieldset class="role-fields" data-role="interpreter" hidden disabled>
+                   <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
+                      <option value="">Choose </option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                    <p class="field-error" data-error-for="gender" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="i-service">Main service</label>
+                    <select id="i-service" name="service" autocomplete="off" required data-error-required="Choose your main service.">
+                      <option value="">Choose your service…</option>
+                      <option>Sign-language interpretation</option>
+                      <option>Deaf interpreter</option>
+                      <option>Tactile / DeafBlind interpreting</option>
+                    </select>
+                    <p class="field-error" data-error-for="i-service" hidden></p>
+                  </div>
+
+                  <div class="field">
+                    <label for="i-exp">Years of experience</label>
+                    <input type="number" id="i-exp" name="experience" autocomplete="off" placeholder="e.g. 3" min="0" max="60" step="1" required data-error-required="Enter your years of experience." data-error-type="Enter a whole number from 0 to 60.">
+                    <p class="field-error" data-error-for="i-exp" hidden></p>
+                  </div>
+          
+                  
+                  <div class="field">
+                    <label for="i-id">National ID card (image)</label>
+                    <p class="hint" id="i-id-hint">PNG or JPG, maximum 5 MB. Make sure the text is readable.</p>
+                    <input type="file" id="i-id" name="national_id" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required aria-describedby="i-id-hint" data-types="png,jpg,jpeg" data-max-mb="5" data-error-required="Upload an image of your national ID card." data-error-file="The ID card must be a PNG or JPG image.">
+                    <p class="field-error" data-error-for="i-id" hidden></p>
+                  </div>
+                </fieldset>
+
+                <!-- ---------- Provider only ---------- -->
+                <fieldset class="role-fields" data-role="provider" hidden disabled>
+                  <div class="field">
+                    <label for="p-org">Business or organization name <span class="optional">(optional)</span></label>
+                    <input type="text" id="p-org" name="org" autocomplete="organization" placeholder="e.g. Open Hands Association">
+                  </div>
+                 <div class="field">
+         <label for="p-service">Main Domain</label>
+           <select id="p-service" name="service" autocomplete="off" required data-error-required="Choose your main service.">
+             <option value="">Choose your service…</option>
+             <option>Healthcare</option>
+            <option>Legal &amp; justice</option>
+            <option>Education</option>
+            <option>Employment &amp; workplace</option>
+            <option>Government &amp; public services</option>
+            <option>Social services &amp; community</option>
+            <option>Business &amp; finance</option>
+            <option>Media, arts &amp; events</option>
+            <option>Other</option>
+  </select>
+  <p class="field-error" data-error-for="p-service" hidden></p>
+</div>
+               
+                  <div class="field">
+                    <label for="p-address">Location (street address)</label>
+                    <input type="text" id="p-address" name="address" autocomplete="street-address" placeholder="Number, street, neighbourhood" required data-error-required="Enter your address.">
+                    <p class="field-error" data-error-for="p-address" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="p-cert">Certificate</label>
+                    <p class="hint" id="p-cert-hint">PNG or PDF, maximum 5 MB.</p>
+                    <input type="file" id="p-cert" name="certificate" accept=".png,.pdf,image/png,application/pdf" required aria-describedby="p-cert-hint" data-types="png,pdf" data-max-mb="5" data-error-required="Upload your certificate." data-error-file="The certificate must be a PNG or PDF file.">
+                    <p class="field-error" data-error-for="p-cert" hidden></p>
+                  </div>
+                </fieldset>
+
+                <!-- ---------- Teacher only ---------- -->
+                <fieldset class="role-fields" data-role="teacher" hidden disabled>
+                   <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
+                      <option value="">Choose </option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                    <p class="field-error" data-error-for="gender" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="t-subject">What do you teach?</label>
+                    <select id="t-subject" name="subject" autocomplete="off" required data-error-required="Choose what you teach.">
+                      <option value="">Choose a subject…</option>
+                      <option>Sign language classes</option>
+                      <option>Interpreter training</option>
+                      <option>Private tutoring</option>
+                      <option>Workshops for organizations</option>
+                    </select>
+                    <p class="field-error" data-error-for="t-subject" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="t-mode">Teaching mode</label>
+                    <select id="t-mode" name="mode" autocomplete="off" required data-error-required="Choose a teaching mode.">
+                      <option value="">Choose a mode…</option>
+                      <option>In person</option>
+                      <option>Online</option>
+                      <option>Both</option>
+                    </select>
+                    <p class="field-error" data-error-for="t-mode" hidden></p>
+                  </div>
+                   
+              
+                  <div class="field">
+                    <label for="t-exp">Years of teaching experience</label>
+                    <input type="number" id="t-exp" name="experience" autocomplete="off" placeholder="e.g. 3" min="0" max="60" step="1" required data-error-required="Enter your years of experience." data-error-type="Enter a whole number from 0 to 60.">
+                    <p class="field-error" data-error-for="t-exp" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="t-cert">Certificate</label>
+                    <p class="hint" id="t-cert-hint">PNG or PDF, maximum 5 MB.</p>
+                    <input type="file" id="t-cert" name="certificate" accept=".png,.pdf,image/png,application/pdf" required aria-describedby="t-cert-hint" data-types="png,pdf" data-max-mb="5" data-error-required="Upload your certificate." data-error-file="The certificate must be a PNG or PDF file.">
+                    <p class="field-error" data-error-for="t-cert" hidden></p>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary btn-lg" type="submit">Create account</button>
+                <button class="btn btn-outline btn-lg" type="button" id="back-btn">Back</button>
+              </div>
+            </form>
+
+            <p class="register panel-foot">Already have an account? <a href="login.html">Sign in</a></p>
+          </section>
+
+        </div>
+
+        <p class="auth-foot">Access • Connection • Inclusion</p>
+      </div>
+    </main>
+
+    <!-- ===================== BRAND SIDE ===================== -->
+
+
+  </div>
+
+</body>
+</html>
