@@ -331,11 +331,7 @@ section.card h2 em {
     background: var(--peach-500);
 }
 
-.chips .chip:hover {
-    background: var(--peach-50);
-    border-color: var(--peach-300);
-    color: var(--peach-700);
-}
+
 
 /* ===== Qualifications list ===== */
 .list {

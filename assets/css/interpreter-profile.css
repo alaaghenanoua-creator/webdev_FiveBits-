@@ -342,11 +342,7 @@ section.card h2 em {
   background: var(--peach-500);
 }
 
-.chip:hover {
-  background: var(--peach-50);
-  border-color: var(--peach-300);
-  color: var(--peach-700);
-}
+
 
 .list {
   list-style: none;
@@ -526,7 +522,18 @@ footer {
   }
 }
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
-.back { justify-self: start; color: var(--brand-700); font-size: .875rem; font-weight: 700; text-decoration: none; }
-.back:hover { text-decoration: underline; }
+.back {
+  justify-self: start;
+  color: var(--brand-700);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
