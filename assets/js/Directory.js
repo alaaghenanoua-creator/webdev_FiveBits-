@@ -36,7 +36,7 @@ function getTeacherItems() {
       sub += ` · ${teacher.years_experience}+ years`;
     }
     items.push({
-      href: "Teacher.html?id=" + encodeURIComponent(teacher.user_id),
+      href: "teacher-profile.html?id=" + encodeURIComponent(teacher.user_id),
       photo: teacher.profile_picture,
       name: teacher.full_name,
       sub: sub,

@@ -46,6 +46,16 @@
     for (let i = 0; i < profiles.length; i++) {
       if (profiles[i] && profiles[i].profile_picture) return profiles[i].profile_picture;
     }
+    if (user.user_id && ISHARA.services && ISHARA.services.profile &&
+        typeof ISHARA.services.profile.getProfileFor === "function") {
+      const linked = ISHARA.services.profile.getProfileFor(user);
+      const linkedProfiles = linked && [linked.customer, linked.interpreter, linked.teacher, linked.provider];
+      if (linkedProfiles) {
+        for (let i = 0; i < linkedProfiles.length; i++) {
+          if (linkedProfiles[i] && linkedProfiles[i].profile_picture) return linkedProfiles[i].profile_picture;
+        }
+      }
+    }
     return null;
   }
 

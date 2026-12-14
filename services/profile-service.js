@@ -20,7 +20,9 @@
   }
 
   function getCustomer(userId) {
-    return db().customers.find(function (c) { return c.user_id === userId; }) || null;
+    const profile = db().customers.find(function (c) { return c.user_id === userId; }) || null;
+    if (!profile || profile.communication != null || profile.comm_pref == null) return profile;
+    return Object.assign({}, profile, { communication: profile.comm_pref });
   }
   function getInterpreter(userId) {
     return db().interpreters.find(function (c) { return c.user_id === userId; }) || null;
@@ -43,7 +45,22 @@
   function updateCustomerIn(dbRef, userId, patch) {
     const profile = dbRef.customers.find(function (c) { return c.user_id === userId; });
     if (!profile) return null;
-    const allowed = pick(patch, ["profile_picture", "location", "address", "bio"]);
+    const allowed = pick(patch, ["profile_picture", "location", "address", "bio",
+      "sign_language", "other_languages", "communication", "reading_writing",
+      "accessibility_needs", "interpreter_needs", "emergency_contact"]);
+    ["other_languages", "accessibility_needs", "interpreter_needs"].forEach(function (key) {
+      if (allowed[key] === undefined) return;
+      const values = Array.isArray(allowed[key]) ? allowed[key] : String(allowed[key] || "").split(",");
+      allowed[key] = values.map(function (value) { return String(value).trim(); }).filter(Boolean);
+    });
+    if (allowed.communication !== undefined) delete profile.comm_pref;
+    if (allowed.emergency_contact !== undefined && allowed.emergency_contact) {
+      allowed.emergency_contact = {
+        name: String(allowed.emergency_contact.name || "").trim(),
+        relation: String(allowed.emergency_contact.relation || "").trim(),
+        phone: String(allowed.emergency_contact.phone || "").trim()
+      };
+    }
     Object.assign(profile, allowed);
     updateIdentityIn(dbRef, userId, patch);
     return profile;

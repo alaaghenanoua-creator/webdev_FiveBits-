@@ -18,6 +18,12 @@
 
   function esc(v) { return U.escapeHtml(v); }
 
+  function customerProfileLink(request, name) {
+    const href = "../../customer-profile.html?id=" + encodeURIComponent(request.cust_id) +
+      "&type=service&request=" + encodeURIComponent(request.request_id);
+    return '<a class="customer-profile-link" href="' + esc(href) + '">' + esc(name) + '</a>';
+  }
+
   function metaItem(iconName, label, value) {
     return '<div class="meta-item">' + icon(iconName, 14) +
       '<span>' + esc(label) + ': <strong>' + esc(value == null ? "—" : value) + '</strong></span></div>';
@@ -45,7 +51,7 @@
       return '<article class="request-card">' +
         '<div class="request-card-head">' +
           ui.avatar(customer, 36) +
-          '<div class="grow"><div class="request-card-title">' + esc(customer ? customer.full_name : "Customer") + '</div>' +
+          '<div class="grow"><div class="request-card-title">' + customerProfileLink(request, customer ? customer.full_name : "Customer") + '</div>' +
             '<div class="request-card-sub">Customer ID ' + esc(request.cust_id) + ' · #' + esc(String(request.request_id).toUpperCase()) + '</div></div>' +
           ui.badge(request.status) +
         '</div>' +
@@ -408,71 +414,77 @@
   function orgProfile(ctx) {
     function render() {
       const provider = PROFILE.getProvider(ctx.user.user_id);
-      const user = ctx.user;
       const picture = provider.profile_picture;
+      const summaryLocation = provider.location && provider.location.city || "";
       return ui.pageHeader({
         eyebrow: "Organization dashboard",
         title: "Organization Profile",
-        description: "This information appears on your public service-provider profile after verification.",
-        actions: '<a class="btn btn-secondary" href="#availability">' + icon("calendar", 16) + ' Availability</a>'
+        description: "This information appears on your public service-provider profile after verification."
       }) +
-      '<div class="card mb-4">' +
-        '<div class="profile-head">' +
-          '<div id="org-avatar-preview">' + ui.avatar(provider, 80) + '</div>' +
-          '<div class="profile-head-main">' +
-            '<h2>' + esc(provider.organization_name) + '</h2>' +
-            '<div class="profile-head-sub">' + esc(provider.service_type) + ' · ' + esc(provider.location.city + ", " + provider.location.country) + '</div>' +
-            '<div class="profile-stats mt-2">' +
-              '<span class="profile-stat"><strong>' + (provider.services || []).length + '</strong>services</span>' +
-              '<span class="profile-stat"><strong>' + (provider.team_size || "—") + '</strong>team size</span>' +
-              '<span class="profile-stat"><strong>' + esc(provider.operator_name) + '</strong>operator</span>' +
+      '<div class="org-profile-layout">' +
+        '<div class="org-profile-workspace">' +
+          '<form id="org-profile-form" class="form org-profile-form" novalidate>' +
+            '<input type="hidden" name="profile_picture" value="' + esc(picture || "") + '">' +
+            '<section class="card">' +
+              '<div class="card-header"><div><h2 class="card-title">Organization information</h2><p class="card-sub">Update the details customers see on your profile.</p></div></div>' +
+              '<div class="form-grid">' +
+                ui.field({ label: "Organization name", name: "organization_name", type: "text", required: true, value: provider.organization_name }) +
+                ui.field({
+                  label: "Service type", name: "service_type", type: "select", required: true, value: provider.service_type,
+                  options: [
+                    { value: "Accessibility services", label: "Accessibility services" },
+                    { value: "Sign language training", label: "Sign language training" },
+                    { value: "Interpretation agency", label: "Interpretation agency" },
+                    { value: "Community organization", label: "Community organization" },
+                    { value: "Other", label: "Other" }
+                  ]
+                }) +
+                ui.field({ label: "Dashboard operator", name: "operator_name", type: "text", required: true, value: provider.operator_name, help: "The person managing this dashboard." }) +
+                ui.field({ label: "Website", name: "website", type: "url", value: provider.website || "", placeholder: "https://example.org" }) +
+                ui.field({ label: "City", name: "city", type: "text", required: true, value: provider.location.city }) +
+                ui.field({ label: "Address", name: "address", type: "text", full: true, value: provider.location.address || "" }) +
+                ui.field({ label: "Description", name: "description", type: "textarea", full: true, rows: 4, value: provider.description }) +
+                '<div class="field field-full"><span class="field-label">Profile picture</span>' +
+                  '<input type="file" id="org-picture-input" accept="image/*" class="input">' +
+                  '<p class="help-text">PNG, JPG or WebP. Images are resized to a square preview and stored only in this browser during the prototype.</p>' +
+                '</div>' +
+                '<div class="field field-full"><span class="field-label">Organization certificate</span>' +
+                  '<div class="form-note">Certificate reference on file: <strong>' + esc(provider.organization_certificate_reference) + '</strong>. Private documents are not exposed on public pages.</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save organization profile</button></div>' +
+            '</section>' +
+          '</form>' +
+        '</div>' +
+        '<aside class="org-profile-sidebar">' +
+          '<section class="card org-profile-summary">' +
+            '<div class="org-profile-kicker">Your organization</div>' +
+            '<div class="org-profile-summary-head">' +
+              '<div id="org-avatar-preview">' + ui.avatar(provider, 56) + '</div>' +
+              '<div class="org-profile-summary-name"><h2>' + esc(provider.organization_name) + '</h2>' +
+                '<p>' + esc(provider.service_type) + (summaryLocation ? ' · ' + esc(summaryLocation) : '') + '</p>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          ui.badge(provider.verification_status) +
-        '</div>' +
-        (provider.verification_status !== "approved"
-          ? '<div class="mt-4">' + ui.banner({
-              tone: "warning",
-              icon: "shield",
-              title: "Public profile not visible yet",
-              message: provider.verification_status === "pending"
-                ? "Your organization documents are waiting for admin verification. The public service-provider profile stays hidden until approval."
-                : "Your organization verification was rejected. Contact support to resolve the issue.",
-              dismissible: false
-            }) + '</div>' : "") +
-      '</div>' +
-      '<form id="org-profile-form" class="form" novalidate>' +
-        '<input type="hidden" name="profile_picture" value="' + esc(picture || "") + '">' +
-        '<div class="form-grid">' +
-          ui.field({ label: "Organization name", name: "organization_name", type: "text", required: true, value: provider.organization_name }) +
-          ui.field({
-            label: "Service type", name: "service_type", type: "select", required: true, value: provider.service_type,
-            options: [
-              { value: "Accessibility services", label: "Accessibility services" },
-              { value: "Sign language training", label: "Sign language training" },
-              { value: "Interpretation agency", label: "Interpretation agency" },
-              { value: "Community organization", label: "Community organization" },
-              { value: "Other", label: "Other" }
-            ]
-          }) +
-          ui.field({ label: "Dashboard operator", name: "operator_name", type: "text", required: true, value: provider.operator_name, help: "The person managing this dashboard." }) +
-          ui.field({ label: "Website", name: "website", type: "url", value: provider.website || "", placeholder: "https://example.org" }) +
-          ui.field({ label: "City", name: "city", type: "text", required: true, value: provider.location.city }) +
-          ui.field({ label: "Country", name: "country", type: "text", required: true, value: provider.location.country }) +
-          ui.field({ label: "Address", name: "address", type: "text", full: true, value: provider.location.address || "" }) +
-          ui.field({ label: "Description", name: "description", type: "textarea", full: true, rows: 4, value: provider.description }) +
-          '<div class="field field-full"><span class="field-label">Profile picture</span>' +
-            '<input type="file" id="org-picture-input" accept="image/*" class="input">' +
-            '<p class="help-text">PNG, JPG or WebP. Images are resized to a square preview and stored only in this browser during the prototype.</p>' +
-          '</div>' +
-          '<div class="field field-full"><span class="field-label">Organization certificate</span>' +
-            '<div class="form-note">Certificate reference on file: <strong>' + esc(provider.organization_certificate_reference) + '</strong>. Private documents are not exposed on public pages.</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="form-actions mt-4">' +
-          '<button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save organization profile</button>' +
-        '</div>' +
-      '</form>';
+            '<div class="org-profile-detail-list">' +
+              '<div class="org-profile-detail-row"><span>Services</span><strong>' + (provider.services || []).length + '</strong></div>' +
+              '<div class="org-profile-detail-row"><span>Team size</span><strong>' + esc(provider.team_size || "—") + '</strong></div>' +
+              '<div class="org-profile-detail-row"><span>Dashboard operator</span><strong>' + esc(provider.operator_name || "—") + '</strong></div>' +
+              (provider.website ? '<div class="org-profile-detail-row"><span>Website</span><strong>' + esc(provider.website) + '</strong></div>' : '') +
+            '</div>' +
+            '<div class="org-profile-verification">' + ui.badge(provider.verification_status) + '</div>' +
+            (provider.verification_status !== "approved"
+              ? '<div class="mt-4">' + ui.banner({
+                  tone: "warning",
+                  icon: "shield",
+                  title: "Public profile not visible yet",
+                  message: provider.verification_status === "pending"
+                    ? "Your organization documents are waiting for admin verification. The public service-provider profile stays hidden until approval."
+                    : "Your organization verification was rejected. Contact support to resolve the issue.",
+                  dismissible: false
+                }) + '</div>' : '') +
+          '</section>' +
+        '</aside>' +
+      '</div>';
     }
 
     function mount(root) {
@@ -489,7 +501,6 @@
           service_type: [ISHARA.validators.required("Choose a service type.")],
           operator_name: [ISHARA.validators.required("Add the operator name.")],
           city: [ISHARA.validators.required("Add the city.")],
-          country: [ISHARA.validators.required("Add the country.")],
           website: [ISHARA.validators.url()]
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
@@ -500,7 +511,7 @@
             operator_name: values.operator_name,
             description: values.description,
             website: values.website,
-            location: { city: values.city, country: values.country, address: values.address },
+            location: { city: values.city, country: provider.location.country, address: values.address },
             profile_picture: values.profile_picture || null
           });
           ui.toast({ type: "success", title: "Organization profile saved", message: "Your changes are stored." });

@@ -52,6 +52,7 @@
 
   function decisionReason(type, record) {
     if (!record) return null;
+    if (record.cancellation_reason) return record.cancellation_reason;
     if (type === "course") return record.decision_reason;
     return record.decision && record.decision.reason ? record.decision.reason : null;
   }
@@ -80,6 +81,7 @@
       rows.push({ label: "Created", value: U.fmtDateTime(record.created_at) });
       if (record.decision && record.decision.date) rows.push({ label: "Decision date", value: U.fmtDate(record.decision.date) });
       if (record.decision && record.decision.reason) rows.push({ label: "Decision reason", value: record.decision.reason });
+      if (record.cancellation_reason) rows.push({ label: "Cancellation reason", value: record.cancellation_reason });
       if (record.cancelled_at) rows.push({ label: "Cancelled on", value: U.fmtDateTime(record.cancelled_at) });
       if (record.completed_at) rows.push({ label: "Completed on", value: U.fmtDateTime(record.completed_at) });
     } else if (type === "service") {
@@ -94,6 +96,7 @@
       rows.push({ label: "Created", value: U.fmtDateTime(record.created_at) });
       if (record.decision && record.decision.date) rows.push({ label: "Decision date", value: U.fmtDate(record.decision.date) });
       if (record.decision && record.decision.reason) rows.push({ label: "Decision reason", value: record.decision.reason });
+      if (record.cancellation_reason) rows.push({ label: "Cancellation reason", value: record.cancellation_reason });
       if (record.cancelled_at) rows.push({ label: "Cancelled on", value: U.fmtDateTime(record.cancelled_at) });
       if (record.completed_at) rows.push({ label: "Completed on", value: U.fmtDateTime(record.completed_at) });
     } else if (type === "course") {
@@ -117,6 +120,8 @@
       if (record.additional_info) rows.push({ label: "Student note", value: record.additional_info });
       if (record.decision_date) rows.push({ label: "Decision date", value: U.fmtDate(record.decision_date) });
       if (record.decision_reason) rows.push({ label: "Decision reason", value: record.decision_reason });
+      if (record.cancellation_reason) rows.push({ label: "Cancellation reason", value: record.cancellation_reason });
+      if (record.cancelled_at) rows.push({ label: "Cancelled on", value: U.fmtDateTime(record.cancelled_at) });
     }
     return ui.detailList(rows);
   }
@@ -172,7 +177,7 @@
           ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
           if (hiddenInput) hiddenInput.value = dataUrl;
-          if (previewEl) previewEl.innerHTML = '<img class="avatar avatar-80" src="' + dataUrl + '" alt="Profile preview">';
+          if (previewEl) previewEl.innerHTML = '<img class="avatar avatar-56" src="' + dataUrl + '" alt="Profile preview">';
           ui.toast({ type: "success", title: "Image ready", message: "Save the form to keep the new profile picture." });
         };
         img.onerror = function () {

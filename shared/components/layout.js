@@ -125,7 +125,7 @@
     if (!headerEl) return;
     const inner = headerEl.querySelector("#header-user-inner");
     if (!inner) return;
-    inner.innerHTML = ui.avatar(user, 38) +
+    inner.innerHTML = ui.avatar(user, 32) +
       '<span class="header-user-name">' + esc(user.full_name || "Account") + '</span>';
     const link = headerEl.querySelector("#header-user");
     if (link) link.setAttribute("aria-label", "Open " + (user.full_name || "your") + " profile");

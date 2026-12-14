@@ -1,3 +1,4 @@
+
 /* ============================================================
    ISHARA — Service provider (organization) records
    One central operator account per organization.
@@ -12,15 +13,20 @@
       profile_picture: "assets/images/serv-001.jpg",
       organization_name: "Bridge Access Center",
       service_type: "Accessibility services",
-      location: { city: "Oran", country: "Algeria", address: "12 Boulevard de la Soummam" },
+      location: {
+        city: "Oran",
+        country: "Algeria",
+        address: "12 Boulevard de la Soummam"
+      },
       organization_certificate_reference: "DOC-ORG-2026-0088",
       operator_name: "Layla Trabelsi",
-      supported_methods: ["remote", "on-site"],//2
+      supported_methods: ["remote", "on-site"],
       description: "Accessibility consultancy providing live captioning, sign language interpretation and workplace audits for organisations across Algeria.",
-      website: "https://bridgeaccess.example",
+      website: "https://bridge-access.example",
       verification_status: "approved",
       team_size: 8,
-      services: [//3services in array of object 
+      categories: ["social services"],
+      services: [
         {
           service_id: "psvc-001",
           name: "Live remote captioning",
@@ -55,7 +61,11 @@
       profile_picture: "assets/images/serv-002.jpg",
       organization_name: "HandSpeak Studio",
       service_type: "Sign language training",
-      location: { city: "Oran", country: "Algeria", address: "Rue Larbi Ben M'hidi" },
+      location: {
+        city: "Oran",
+        country: "Algeria",
+        address: "Rue Larbi Ben M'hidi"
+      },
       organization_certificate_reference: "DOC-ORG-2026-0102",
       operator_name: "Nizar Ben Amor",
       supported_methods: ["on-site"],
@@ -63,6 +73,7 @@
       website: "https://handspeak.example",
       verification_status: "pending",
       team_size: 3,
+      categories: ["Education", "Workshops"],
       services: [
         {
           service_id: "psvc-004",

@@ -33,6 +33,7 @@
 
   function hydrate(user) {
     if (!user) return null;
+    const storedAccount = ISHARA.services.user.getById(user.user_id);
     const base = {
       user_id: user.user_id,
       full_name: user.full_name,
@@ -41,7 +42,8 @@
       created_at: user.created_at,
       account_status: user.account_status,
       roles: (user.roles || []).slice(),
-      gender: user.gender || null
+      gender: user.gender || null,
+      profile_picture: storedAccount && storedAccount.profile_picture || user.profile_picture || null
     };
     return Object.assign(base, ISHARA.services.profile.getProfileFor(base));
   }

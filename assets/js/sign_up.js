@@ -1,5 +1,5 @@
 /* sign_up.js — role step -> details step inside one card (no page change). */
-
+var SCRIPT_URL = document.currentScript.src;
 var STORAGE_KEY = 'newAccounts';
 
 function getStored() {
@@ -56,7 +56,9 @@ function addToList(role, obj) {
       g.hidden = !on;
       g.disabled = !on;
     });
-
+    var city = document.getElementById('i-city');
+city.disabled = role === 'teacher';
+city.closest('.field').hidden = role === 'teacher';
     clearErrors();
     panelRoles.hidden = true;
     panelDetails.hidden = false;
@@ -186,6 +188,11 @@ function addToList(role, obj) {
   }
 
   /* ---------- Save the new account ---------- */
+    function duplicateEmailError() {
+    var err = new Error('An account with this email already exists. Please sign in instead.');
+    err.fieldId = 'email';   // tells the submit handler where to show it
+    return err;
+  }
   function saveAccount(role) {
     var obj = buildObject(role);
     var stored = getStored();
@@ -209,13 +216,13 @@ function addToList(role, obj) {
     // Let that same member complete registration once by choosing a password.
     if (oldEntry) {
       if (hasCredential || oldEntry.role !== role) {
-        throw new Error("An account with this email already exists. Please sign in instead.");
+       throw duplicateEmailError();
       }
       obj.user_id = oldEntry.data.user_id;
       obj = oldEntry.data;
     } else {
       if (existsInSeed || hasCredential) {
-        throw new Error("An account with this email already exists. Please sign in instead.");
+        throw duplicateEmailError();
       }
       stored.push({ role: role, data: obj });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
@@ -259,13 +266,43 @@ function addToList(role, obj) {
 
     try {
       var created = saveAccount(roleInput.value);
-      console.log('New account:', created);
-      // The account is saved in this browser — take the new user to the sign-in page.
-      alert('Your account has been created. Sign in to reach your dashboard.');
-      window.location.href = 'login.html?created=1';
-    } catch (err) {
+     // Automatically sign in the newly registered user
+var dashboard = {
+    customer: 'customer',
+    interpreter: 'interpreter',
+    provider: 'service-provider',
+    teacher: 'teacher'
+}[roleInput.value];
+
+sessionStorage.setItem('ishara.session', JSON.stringify({
+    user_id: created.user_id,
+    dashboard: dashboard
+}));
+
+// Redirect directly to the corresponding dashboard
+var DASHBOARDS = {
+    customer: '../../dashboards/customer/customer.html',
+    interpreter: '../../dashboards/interpreter/interpreter.html',
+    provider: '../../dashboards/service-provider/service-provider.html',
+    teacher: '../../dashboards/teacher/teacher.html'
+};
+
+window.location.href = new URL(
+    DASHBOARDS[roleInput.value],
+    SCRIPT_URL
+).href;
+        } catch (err) {
+      if (err.fieldId) {
+        var field = document.getElementById(err.fieldId);
+        setError(field, err.message);
+        summary.textContent = 'Please fix 1 field below.';
+        summary.hidden = false;
+        field.focus();
+        field.scrollIntoView({ block: 'center' });
+        return;
+      }
       console.error(err);
-      alert('Not saved: ' + err.message);
+      alert('Not saved: ' + err.message);   // other failures, e.g. storage is full
     }
   });
 
