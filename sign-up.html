@@ -30,7 +30,7 @@
   <script src="data/notifications-data.js"></script>
   <script src="data/analytics-data.js"></script>
 <script src="assets/js/registration-store.js"></script>
-<script src="assets/js/sign_up.js" defer></script>
+<script src="assets/js/sign_up.js?v=10" defer></script>
 <script src="assets/js/public-auth.js" defer></script>
     <link rel="stylesheet" href="assets/css/public-auth.css">
 </head>
@@ -85,7 +85,7 @@
                     <a class="role-card" href="#provider" data-role="provider">
                       <span class="role-text">
                         <span class="role-title">I provide sign-language services</span>
-                        <span class="role-desc">Captioning, tactile support, translation and more.</span>
+                        <span class="role-desc">Create a profile &amp make your services accessible to more people</span>
                       </span>
                       <span class="role-arrow" aria-hidden="true">↗</span>
                     </a>
@@ -132,6 +132,7 @@
                   <label for="email">Email</label>
                   <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required data-error-required="Enter your email address." data-error-type="Enter a valid email address.">
                   <p class="field-error" data-error-for="email" hidden></p>
+                  
                 </div>
 
                 <div class="field">
@@ -156,7 +157,35 @@
                   <input type="password" id="confirm" autocomplete="new-password" placeholder="Repeat your password" required data-match="password" data-error-required="Enter your password again." data-error-match="The passwords don't match.">
                   <p class="field-error" data-error-for="confirm" hidden></p>
                 </div>
-                <div class="field">
+             
+                                    <div class="field">
+                    <label for="i-city">City</label>
+                    <input type="text" id="i-city" name="city" list="wilaya-list" placeholder="Choose your city…" autocomplete="address-level2" required data-error-required="Choose your city." data-error-type="Invalid wilaya. Choose one from the list." pattern="Adrar|Chlef|Laghouat|Oum El Bouaghi|Batna|Béjaïa|Biskra|Béchar|Blida|Bouira|Tamanrasset|Tébessa|Tlemcen|Tiaret|Tizi Ouzou|Algiers|Djelfa|Jijel|Sétif|Saïda|Skikda|Sidi Bel Abbès|Annaba|Guelma|Constantine|Médéa|Mostaganem|M'Sila|Mascara|Ouargla|Oran|El Bayadh|Illizi|Bordj Bou Arréridj|Boumerdès|El Tarf|Tindouf|Tissemsilt|El Oued|Khenchela|Souk Ahras|Tipaza|Mila|Aïn Defla|Naâma|Aïn Témouchent|Ghardaïa|Relizane|Timimoun|Bordj Badji Mokhtar|Ouled Djellal|Béni Abbès|In Salah|In Guezzam|Touggourt|Djanet|El Mghair|El Menia|Aflou|Barika|El Kantara|Bir El Ater|El Aricha|Ksar Chellala|Aïn Ouessara|Messaad|Ksar El Boukhari|Bou Saâda|El Abiodh Sidi Cheikh">
+                    <datalist id="wilaya-list">
+                      <option value="Adrar"></option><option value="Chlef"></option><option value="Laghouat"></option><option value="Oum El Bouaghi"></option>
+                      <option value="Batna"></option><option value="Béjaïa"></option><option value="Biskra"></option><option value="Béchar"></option>
+                      <option value="Blida"></option><option value="Bouira"></option><option value="Tamanrasset"></option><option value="Tébessa"></option>
+                      <option value="Tlemcen"></option><option value="Tiaret"></option><option value="Tizi Ouzou"></option><option value="Algiers"></option>
+                      <option value="Djelfa"></option><option value="Jijel"></option><option value="Sétif"></option><option value="Saïda"></option>
+                      <option value="Skikda"></option><option value="Sidi Bel Abbès"></option><option value="Annaba"></option><option value="Guelma"></option>
+                      <option value="Constantine"></option><option value="Médéa"></option><option value="Mostaganem"></option><option value="M'Sila"></option>
+                      <option value="Mascara"></option><option value="Ouargla"></option><option value="Oran"></option><option value="El Bayadh"></option>
+                      <option value="Illizi"></option><option value="Bordj Bou Arréridj"></option><option value="Boumerdès"></option><option value="El Tarf"></option>
+                      <option value="Tindouf"></option><option value="Tissemsilt"></option><option value="El Oued"></option><option value="Khenchela"></option>
+                      <option value="Souk Ahras"></option><option value="Tipaza"></option><option value="Mila"></option><option value="Aïn Defla"></option>
+                      <option value="Naâma"></option><option value="Aïn Témouchent"></option><option value="Ghardaïa"></option><option value="Relizane"></option>
+                      <option value="Timimoun"></option><option value="Bordj Badji Mokhtar"></option><option value="Ouled Djellal"></option><option value="Béni Abbès"></option>
+                      <option value="In Salah"></option><option value="In Guezzam"></option><option value="Touggourt"></option><option value="Djanet"></option>
+                      <option value="El Mghair"></option><option value="El Menia"></option><option value="Aflou"></option><option value="Barika"></option>
+                      <option value="El Kantara"></option><option value="Bir El Ater"></option><option value="El Aricha"></option><option value="Ksar Chellala"></option>
+                      <option value="Aïn Ouessara"></option><option value="Messaad"></option><option value="Ksar El Boukhari"></option><option value="Bou Saâda"></option>
+                      <option value="El Abiodh Sidi Cheikh"></option>
+                    </datalist>
+                    <p class="field-error" data-error-for="i-city" hidden></p>
+                  </div>
+                <!-- ---------- Customer only ---------- -->
+                     <fieldset class="role-fields" data-role="customer" hidden disabled>
+                  <div class="field">
                     <label for="gender">Gender</label>
                     <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
                       <option value="">Choose </option>
@@ -165,29 +194,18 @@
                     </select>
                     <p class="field-error" data-error-for="gender" hidden></p>
                   </div>
-
-                <!-- ---------- Customer only ---------- -->
-                <fieldset class="role-fields" data-role="customer" hidden disabled>
-                  <div class="field">
-                    <label for="c-comm">How do you prefer to communicate? <span class="optional">(optional)</span></label>
-                    <select id="c-comm" name="comm_pref" autocomplete="off">
-                      <option value="">No preference</option>
-                      <option>Sign language</option>
-                      <option>Written text</option>
-                      <option>Video call</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="c-city">City <span class="optional">(optional)</span></label>
-                    <select id="c-city" name="city" autocomplete="address-level2">
-                      <option value="">Choose your city…</option>
-                      <option>Algiers</option><option>Blida</option><option>Tipaza</option><option>Oran</option>
-                    </select>
-                  </div>
-                </fieldset>
-
+                   </fieldset>
                 <!-- ---------- Interpreter only ---------- -->
                 <fieldset class="role-fields" data-role="interpreter" hidden disabled>
+                   <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
+                      <option value="">Choose </option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                    <p class="field-error" data-error-for="gender" hidden></p>
+                  </div>
                   <div class="field">
                     <label for="i-service">Main service</label>
                     <select id="i-service" name="service" autocomplete="off" required data-error-required="Choose your main service.">
@@ -198,19 +216,13 @@
                     </select>
                     <p class="field-error" data-error-for="i-service" hidden></p>
                   </div>
-                  <div class="field">
-                    <label for="i-city">City</label>
-                    <select id="i-city" name="city" autocomplete="address-level2" required data-error-required="Choose your city.">
-                      <option value="">Choose your city…</option>
-                      <option>Algiers</option><option>Blida</option><option>Tipaza</option><option>Oran</option>
-                    </select>
-                    <p class="field-error" data-error-for="i-city" hidden></p>
-                  </div>
+
                   <div class="field">
                     <label for="i-exp">Years of experience</label>
                     <input type="number" id="i-exp" name="experience" autocomplete="off" placeholder="e.g. 3" min="0" max="60" step="1" required data-error-required="Enter your years of experience." data-error-type="Enter a whole number from 0 to 60.">
                     <p class="field-error" data-error-for="i-exp" hidden></p>
                   </div>
+          
                   
                   <div class="field">
                     <label for="i-id">National ID card (image)</label>
@@ -226,25 +238,23 @@
                     <label for="p-org">Business or organization name <span class="optional">(optional)</span></label>
                     <input type="text" id="p-org" name="org" autocomplete="organization" placeholder="e.g. Open Hands Association">
                   </div>
-                  <div class="field">
-                    <label for="p-service">Main service</label>
-                    <select id="p-service" name="service" autocomplete="off" required data-error-required="Choose your main service.">
-                      <option value="">Choose your service…</option>
-                      <option>Captioning &amp; note-taking</option>
-                      <option>Tactile / DeafBlind support</option>
-                      <option>Document translation</option>
-                      <option>Other</option>
-                    </select>
-                    <p class="field-error" data-error-for="p-service" hidden></p>
-                  </div>
-                  <div class="field">
-                    <label for="p-city">City</label>
-                    <select id="p-city" name="city" autocomplete="address-level2" required data-error-required="Choose your city.">
-                      <option value="">Choose your city…</option>
-                      <option>Algiers</option><option>Blida</option><option>Tipaza</option><option>Oran</option>
-                    </select>
-                    <p class="field-error" data-error-for="p-city" hidden></p>
-                  </div>
+                 <div class="field">
+         <label for="p-service">Main Domain</label>
+           <select id="p-service" name="service" autocomplete="off" required data-error-required="Choose your main service.">
+             <option value="">Choose your service…</option>
+             <option>Healthcare</option>
+            <option>Legal &amp; justice</option>
+            <option>Education</option>
+            <option>Employment &amp; workplace</option>
+            <option>Government &amp; public services</option>
+            <option>Social services &amp; community</option>
+            <option>Business &amp; finance</option>
+            <option>Media, arts &amp; events</option>
+            <option>Other</option>
+  </select>
+  <p class="field-error" data-error-for="p-service" hidden></p>
+</div>
+               
                   <div class="field">
                     <label for="p-address">Location (street address)</label>
                     <input type="text" id="p-address" name="address" autocomplete="street-address" placeholder="Number, street, neighbourhood" required data-error-required="Enter your address.">
@@ -260,36 +270,17 @@
 
                 <!-- ---------- Teacher only ---------- -->
                 <fieldset class="role-fields" data-role="teacher" hidden disabled>
-                  <div class="field">
-                    <label for="t-subject">What do you teach?</label>
-                    <select id="t-subject" name="subject" autocomplete="off" required data-error-required="Choose what you teach.">
-                      <option value="">Choose a subject…</option>
-                      <option>Sign language classes</option>
-                      <option>Interpreter training</option>
-                      <option>Private tutoring</option>
-                      <option>Workshops for organizations</option>
+                   <div class="field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" autocomplete="off" required data-error-required="Enter you gender">
+                      <option value="">Choose </option>
+                      <option>Male</option>
+                      <option>Female</option>
                     </select>
-                    <p class="field-error" data-error-for="t-subject" hidden></p>
+                    <p class="field-error" data-error-for="gender" hidden></p>
                   </div>
-                  <div class="field">
-                    <label for="t-mode">Teaching mode</label>
-                    <select id="t-mode" name="mode" autocomplete="off" required data-error-required="Choose a teaching mode.">
-                      <option value="">Choose a mode…</option>
-                      <option>In person</option>
-                      <option>Online</option>
-                      <option>Both</option>
-                    </select>
-                    <p class="field-error" data-error-for="t-mode" hidden></p>
-                  </div>
-                   
-                  <div class="field">
-                    <label for="t-city">City</label>
-                    <select id="t-city" name="city" autocomplete="address-level2" required data-error-required="Choose your city.">
-                      <option value="">Choose your city…</option>
-                      <option>Algiers</option><option>Blida</option><option>Tipaza</option><option>Oran</option>
-                    </select>
-                    <p class="field-error" data-error-for="t-city" hidden></p>
-                  </div>
+                 
+              
                   <div class="field">
                     <label for="t-exp">Years of teaching experience</label>
                     <input type="number" id="t-exp" name="experience" autocomplete="off" placeholder="e.g. 3" min="0" max="60" step="1" required data-error-required="Enter your years of experience." data-error-type="Enter a whole number from 0 to 60.">
