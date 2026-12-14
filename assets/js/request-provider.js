@@ -196,13 +196,12 @@ try {
 // Gather everything the user entered, in the format of the data file
 function collectFormData() {
     const purpose = form.querySelector('input[name="purpose"]:checked');
-
     return {
         request_id: 'sr-' + Date.now(),
         cust_id: CUSTOMER_ID,
         serv_id: provider.user_id,
         created_at: new Date().toISOString(),
-        requested_datetime: new Date(dateInput.value + 'T' + timeInput.value).toISOString(),
+        requested_datetime: new Date(ISHARA.slotStart || dateInput.value + 'T' + timeInput.value).toISOString(),
         service_method: remoteRadio.checked ? 'remote' : 'on-site',
         purpose: purpose.closest('label').textContent.trim(),
         additional_info: infoInput.value.trim(),
@@ -210,6 +209,7 @@ function collectFormData() {
         decision: null,
         cancelled_at: null,
         completed_at: null
+
     };
 }
 
@@ -239,10 +239,9 @@ form.addEventListener('submit', function (event) {
     }
 
     if (validateForm()) {
-        if (saveRequest(collectFormData())) {
-            alert('Your request has been saved.' +
-            (signedIn ? ' You can follow it from My Requests in your dashboard.' : ''));
-        } else {
+       if (saveRequest(collectFormData())) {
+    window.location.href = 'dashboards/customer/customer.html#requests';
+} else {
             alert('Your request could not be saved. Please try again.');
         }
     } else {
@@ -262,6 +261,11 @@ form.addEventListener('reset', function (event) {
     }
     // Wait until the browser has reset the values
     setTimeout(clearErrors);
+});
+// "Cancel" goes back to the previous page
+form.addEventListener('reset', function (event) {
+    event.preventDefault();
+    history.back();
 });
 
 // Remove an error as soon as the user fixes the field

@@ -8,10 +8,7 @@ const remoteRadio = document.getElementById('remote');
 const locationDetails = document.getElementById('location_details');
 const locationFields = locationDetails.querySelectorAll('input, select, textarea');
 const placeType = document.getElementById('place_type');
-const addressInput = document.getElementById('address');
-const cityInput = document.getElementById('city');
 const mapInput = document.getElementById('map_link');
-const phoneInput = document.getElementById('contact_phone');
 const notesInput = document.getElementById('access_notes');
 const notesCounter = document.getElementById('notes_counter');
 
@@ -174,6 +171,7 @@ function todayString() {
 }
 
 // Checks for the meeting place (only used for "In person")
+
 function validateLocation() {
     let valid = true;
 
@@ -181,25 +179,11 @@ function validateLocation() {
         showError(placeType, 'Please choose the type of place.');
         valid = false;
     }
-    if (!addressInput.value.trim()) {
-        showError(addressInput, 'Please enter the street address.');
-        valid = false;
-    }
-    if (!cityInput.value.trim()) {
-        showError(cityInput, 'Please enter the city.');
-        valid = false;
-    }
 
-    // Optional fields: check the format only if filled in
     const link = mapInput.value.trim();
-    if (link && (!/^https?:\/\//i.test(link) || !mapInput.checkValidity())) {
+    const startsOk = link.startsWith('http://') || link.startsWith('https://');
+    if (link && (!startsOk || !mapInput.checkValidity())) {
         showError(mapInput, 'Please enter a full link starting with https://');
-        valid = false;
-    }
-    const phone = phoneInput.value.trim();
-    const digits = phone.replace(/\D/g, '').length;
-    if (phone && (!/^\+?[\d\s().-]+$/.test(phone) || digits < 8 || digits > 15)) {
-        showError(phoneInput, 'Please enter a valid phone number.');
         valid = false;
     }
 
@@ -276,12 +260,11 @@ form.addEventListener('submit', function (event) {
 
     if (validateForm()) {
         // Everything is OK -> continue to the review step here
-        if (saveRequest(collectFormData())) {
-            alert('Your request has been saved.' +
-            (signedIn ? ' You can follow it from My Requests in your dashboard.' : ''));
-        } else {
-            alert('Your request could not be saved. Please try again.');
-        }
+       if (saveRequest(collectFormData())) {
+    window.location.href = 'dashboards/customer/customer.html#requests';
+} else {
+    alert('Your request could not be saved. Please try again.');
+}
     } else {
         // Scroll to the first error so the user sees it
         const firstError = document.querySelector('.error-message');
@@ -293,16 +276,8 @@ form.addEventListener('submit', function (event) {
 
 // "Cancel" empties the form after a confirmation
 form.addEventListener('reset', function (event) {
-    if (!confirm('Clear everything you entered?')) {
-        event.preventDefault();
-        return;
-    }
-    // Wait until the browser has reset the values
-    setTimeout(function () {
-        clearErrors();
-        toggleLocation();
-        updateCounter();
-    });
+    event.preventDefault();
+    history.back();
 });
 
 // Remove an error as soon as the user fixes the field
@@ -396,15 +371,13 @@ function collectFormData() {
         cust_id: CUSTOMER_ID,
         inter_id: interpreter.user_id,
         created_at: new Date().toISOString(),
-        appointment_datetime: new Date(dateInput.value + 'T' + timeInput.value).toISOString(),
+       appointment_datetime: new Date(ISHARA.slotStart || dateInput.value + 'T' + timeInput.value).toISOString(),
         expected_duration: durationInMinutes(durationInput.value),
         service_method: inPerson ? 'on-site' : 'remote',
-        location: inPerson
-            ? [placeName, addressInput.value.trim(), building, cityInput.value.trim()].filter(Boolean).join(', ')
-            : null,
-        location_details: inPerson
-            ? { place_type: placeType.value, map_link: mapInput.value.trim(), phone: phoneInput.value.trim() }
-            : null,
+        location: inPerson ? [placeName, building].filter(Boolean).join(', ') : null,
+location_details: inPerson
+    ? { place_type: placeType.value, map_link: mapInput.value.trim() }
+    : null,
         online_platform: null,
         purpose: purpose.closest('label').textContent.trim(),
         preferences: { gender_preference: 'no_preference' },
