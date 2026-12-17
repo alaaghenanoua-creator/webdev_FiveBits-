@@ -137,16 +137,8 @@
                             <input type="text" id="place_name" name="place_name" maxlength="100"
                                 autocomplete="organization" placeholder="e.g. City Hall" disabled>
                         </div>
-                        <div class="field field--wide">
-                            <label for="address">Street address</label>
-                            <input type="text" id="address" name="address" maxlength="150"
-                                autocomplete="address-line1" placeholder="e.g. 12 Main Street" disabled>
-                        </div>
-                        <div class="field">
-                            <label for="city">City</label>
-                            <input type="text" id="city" name="city" maxlength="80"
-                                autocomplete="address-level2" placeholder="Enter your city" disabled>
-                        </div>
+                        
+                        
                         <div class="field">
                             <label for="building">Building, floor, room <span class="optional">optional</span></label>
                             <input type="text" id="building" name="building" maxlength="100"
@@ -157,14 +149,9 @@
                             <input type="url" id="map_link" name="map_link" autocomplete="off"
                                 placeholder="https://maps.google.com/..." disabled>
                         </div>
-                        <div class="field">
-                            <label for="contact_phone">Phone for text messages <span
-                                    class="optional">optional</span></label>
-                            <input type="tel" id="contact_phone" name="contact_phone" autocomplete="tel"
-                                inputmode="tel" placeholder="Include your country code" disabled>
-                        </div>
+                       
                         <div class="field field--wide">
-                            <label for="access_notes">Meeting point and access instructions <span
+                            <label for="access_notes">Description<span
                                     class="optional">optional</span></label>
                             <textarea id="access_notes" name="access_notes" rows="3" maxlength="300"
                                 autocomplete="off"
@@ -184,28 +171,25 @@
                     <div class="purpose-grid" id="purpose_choices" role="radiogroup" aria-labelledby="purpose_title">
                         <label class="tile">
                             <input type="radio" name="purpose" value="medical">
-                            Medical appointment
+                            Appointment &amp visits
                         </label>
                         <label class="tile">
                             <input type="radio" name="purpose" value="legal_administrative">
-                            Legal or administrative
+                           Administrative procedures
                         </label>
                         <label class="tile">
                             <input type="radio" name="purpose" value="education">
-                           Education
+                           Education support
                         </label>
                         <label class="tile">
                             <input type="radio" name="purpose" value="employment_interview">
-                          Employment or interview
+                         Work &amp professional
                         </label>
                         <label class="tile">
                             <input type="radio" name="purpose" value="public_service">
-                           Public service
+                         Everyday life
                         </label>
-                        <label class="tile">
-                            <input type="radio" name="purpose" value="family_event">
-                          Family or personal event
-                        </label>
+                        
                         <label class="tile">
                             <input type="radio" name="purpose" value="other">
                            Other
@@ -215,7 +199,7 @@
 
                 <div class="actions">
                     <button type="reset" id="cancel_btn" class="btn">Cancel</button>
-                    <button type="submit" id="review_btn" class="btn">Review request <span
+                    <button type="submit" id="review_btn" class="btn">Submit <span
                             aria-hidden="true">→</span></button>
                 </div>
             </form>
@@ -283,6 +267,7 @@
     <script src="integration/current-user.js"></script>
     <script src="integration/data-contracts.js"></script>
     <script src="assets/js/request-interpreter.js"></script>
+    <script src="assets/js/availability-picker.js"></script>
 </body>
 
 </html>
