@@ -1,4 +1,4 @@
-const REQUEST_URL = "../dashboards/customer/customer.html";
+const REQUEST_URL = "request-interpreter.html";
 
 function showInterpreter() {
   const id = getId() || (ISHARA.publicData.getAllApprovedInterpreters()[0] || {}).user_id;
@@ -42,7 +42,7 @@ function showInterpreter() {
     addRow("#rates-body", "Rating", "No ratings yet", true);
   }
 
-  setLink("#request-link", REQUEST_URL);
+setLink("#request-link", REQUEST_URL + "?interpreter=" + encodeURIComponent(interpreter.user_id));
 }
 
 showInterpreter();
