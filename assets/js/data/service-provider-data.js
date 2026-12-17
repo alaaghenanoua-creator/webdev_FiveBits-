@@ -27,34 +27,34 @@
       team_size: 8,
       categories: ["social services"],
       services: [
-        {
-          service_id: "psvc-001",
-          name: "Live remote captioning",
-          description: "Real-time captions and sign language support for webinars and online meetings.",
-          methods: ["remote"],
-          duration_minutes: 60,
-          price: 6000,
-          currency: "DZD"
-        },
-        {
-          service_id: "psvc-002",
-          name: "On-site interpretation support",
-          description: "A qualified team for conferences, appointments and internal events.",
-          methods: ["on-site"],
-          duration_minutes: 120,
-          price: 11000,
-          currency: "DZD"
-        },
-        {
-          service_id: "psvc-003",
-          name: "Accessibility audit",
-          description: "A practical review of physical and digital accessibility with clear next steps.",
-          methods: ["on-site"],
-          duration_minutes: 180,
-          price: 24000,
-          currency: "DZD"
-        }
-      ]
+  {
+    service_id: "psvc-001",
+    name: "Sign Language Help",
+    description: "Helping deaf people communicate with others.",
+    methods: ["on-site"],
+    duration_minutes: 60,
+    price: 6000,
+    currency: "DZD"
+  },
+  {
+    service_id: "psvc-002",
+    name: "Document Reading Help",
+    description: "Making documents easier to read for people with visual difficulties.",
+    methods: ["remote"],
+    duration_minutes: 60,
+    price: 4000,
+    currency: "DZD"
+  },
+  {
+    service_id: "psvc-003",
+    name: "Accessibility Support",
+    description: "Helping people access public places and online services more easily.",
+    methods: ["remote", "on-site"],
+    duration_minutes: 60,
+    price: 5000,
+    currency: "DZD"
+  }
+]
     },
     {
       user_id: "serv-002",
