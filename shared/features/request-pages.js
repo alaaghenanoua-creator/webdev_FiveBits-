@@ -503,7 +503,6 @@ if (item) {
         const accept = event.target.closest("[data-accept-request]");
         if (accept) {
           const id = accept.getAttribute("data-accept-request");
-          console.log("ID sent to PHP:", id);
           const record = REQ.getInterpreterRequest(id);
           const customer = C.user(record.cust_id);
           const ok = await ui.confirm({

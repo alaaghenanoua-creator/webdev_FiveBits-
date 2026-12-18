@@ -29,7 +29,8 @@
     help: function (ctx) { return ISHARA.features.helpPage.page(ctx); }
   };
 
-  ISHARA.layout.init({
+  syncRequestDataToStore().then(function () {
+    ISHARA.layout.init({
     role: role,
     roleLabel: "Interpreter",
     title: "ISHARA Interpreter Dashboard",
@@ -75,6 +76,15 @@
         });
       }
       return notices;
+    }
+    });
+  }).catch(function (error) {
+    console.error("Could not load requests from the PHP API:", error);
+    const page = document.getElementById("page-root");
+    if (page) {
+      page.innerHTML = '<section class="card" style="padding:24px"><h2>Could not load requests</h2><p>' +
+        String(error.message || error) +
+        '</p><button type="button" class="btn btn-primary" onclick="window.location.reload()">Retry</button></section>';
     }
   });
 })();

@@ -124,3 +124,25 @@ async function deleteServiceRequest(id) {
         "DELETE"
     );
 }
+
+
+// Load the PHP request records into the existing UI store before a dashboard renders.
+// This keeps the current synchronous dashboard components working while PHP JSON
+// files remain the source of truth for interpreter and service requests.
+async function syncRequestDataToStore() {
+    const results = await Promise.all([
+        getInterpreterRequests(),
+        getServiceRequests()
+    ]);
+
+    if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
+        throw new Error("The request API returned an invalid response.");
+    }
+
+    ISHARA.store.update(function (db) {
+        db.interpreterRequests = results[0];
+        db.serviceRequests = results[1];
+    }, "php-requests-loaded");
+
+    return { interpreterRequests: results[0], serviceRequests: results[1] };
+}
