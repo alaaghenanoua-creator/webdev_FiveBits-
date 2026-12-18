@@ -6,7 +6,6 @@ const infoInput = document.getElementById('additional_info');
 const inPersonRadio = document.getElementById('in_person');
 const remoteRadio = document.getElementById('remote');
 const whereChoices = document.getElementById('where_choices');
-const purposeChoices = document.getElementById('purpose_choices');
 
 const menuToggle = document.getElementById('menuToggle');
 const mobileNav = document.getElementById('mobileNav');
@@ -169,12 +168,6 @@ function validateForm() {
         valid = false;
     }
 
-    // --- Purpose: one radio must be checked ---
-    if (!form.querySelector('input[name="purpose"]:checked')) {
-        showError(purposeChoices, 'Please choose a purpose.');
-        valid = false;
-    }
-
     return valid;
 }
 
@@ -195,7 +188,6 @@ try {
 
 // Gather everything the user entered, in the format of the data file
 function collectFormData() {
-    const purpose = form.querySelector('input[name="purpose"]:checked');
     return {
         request_id: 'sr-' + Date.now(),
         cust_id: CUSTOMER_ID,
@@ -203,33 +195,28 @@ function collectFormData() {
         created_at: new Date().toISOString(),
         requested_datetime: new Date(ISHARA.slotStart || dateInput.value + 'T' + timeInput.value).toISOString(),
         service_method: remoteRadio.checked ? 'remote' : 'on-site',
-        purpose: purpose.closest('label').textContent.trim(),
         additional_info: infoInput.value.trim(),
         status: 'pending',
         decision: null,
         cancelled_at: null,
         completed_at: null
-
     };
 }
 
 // Add the request to the list saved in this browser.
 // saved-requests.js reads this list. Returns false if saving failed.
-function saveRequest(request) {
-    const key = 'ishara_new_service_requests';
+async function saveRequest(request) {
     try {
-        const requests = JSON.parse(localStorage.getItem(key) || '[]');
-        requests.push(request);
-        localStorage.setItem(key, JSON.stringify(requests));
-        ISHARA.seed?.serviceRequests?.push(request);
+        await createServiceRequest(request);
         return true;
-    } catch (e) {
+    } catch (error) {
+        console.error('Error saving request:', error);
         return false;
     }
 }
 
 // Run the check when "Review request" is pressed (or Enter in a field)
-form.addEventListener('submit', function (event) {
+form.addEventListener('submit',async function (event) {
     event.preventDefault();
     if (!signedIn || !CUSTOMER_ID) { window.location.href = 'login.html?returnTo=' + encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search); return; }
 
@@ -239,12 +226,14 @@ form.addEventListener('submit', function (event) {
     }
 
     if (validateForm()) {
-       if (saveRequest(collectFormData())) {
-    window.location.href = 'dashboards/customer/customer.html#requests';
-} else {
-            alert('Your request could not be saved. Please try again.');
-        }
+    const request = collectFormData();
+
+    if (await saveRequest(request)) {
+        window.location.href = 'dashboards/customer/customer.html#requests';
     } else {
+        alert('Your request could not be saved. Please try again.');
+    }
+} else {
         // Scroll to the first error so the user sees it
         const firstError = document.querySelector('.error-message');
         if (firstError) {
@@ -275,9 +264,9 @@ form.addEventListener('reset', function (event) {
     });
 });
 
-form.querySelectorAll('input[name="where"], input[name="purpose"]').forEach(function (radio) {
+form.querySelectorAll('input[name="where"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
-        clearError(radio.name === 'where' ? whereChoices : purposeChoices);
+        clearError(whereChoices);
     });
 });
 

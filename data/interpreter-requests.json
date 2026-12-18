@@ -1,0 +1,71 @@
+[
+    {
+        "request_id": "ir-6b25601d9d7e4",
+        "cust_id": "cust-001",
+        "inter_id": "inter-002",
+        "created_at": "2026-12-18T17:32:29+01:00",
+        "appointment_datetime": "2026-12-25T11:00:00.000Z",
+        "expected_duration": 30,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2561423ec3f",
+        "cust_id": "cust-001",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-18T17:37:22+01:00",
+        "appointment_datetime": "2026-12-28T09:00:00.000Z",
+        "expected_duration": 240,
+        "service_method": "on-site",
+        "location": "sidiabdellah, blovk b",
+        "location_details": {
+            "place_type": "health",
+            "map_link": ""
+        },
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2561424027b",
+        "cust_id": "cust-001",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-18T17:37:22+01:00",
+        "appointment_datetime": "2026-12-28T09:00:00.000Z",
+        "expected_duration": 240,
+        "service_method": "on-site",
+        "location": "sidiabdellah, blovk b",
+        "location_details": {
+            "place_type": "health",
+            "map_link": ""
+        },
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    }
+]
