@@ -59,10 +59,19 @@
     return null;
   }
 
+  function resolvePictureUrl(value) {
+    if (typeof value !== "string" || !value) return value;
+    if (/^(?:data:|https?:|blob:|\/)/i.test(value)) return value;
+    if (window.location.pathname.indexOf("/dashboards/") !== -1 && value.indexOf("assets/") === 0) {
+      return "../../" + value;
+    }
+    return value;
+  }
+
   function avatar(user, size, className) {
     const s = Number(size) || 40;
     const cls = "avatar avatar-" + s + " " + (className || "");
-    const picture = pickPicture(user);
+    const picture = resolvePictureUrl(pickPicture(user));
     if (picture) {
       return '<img class="' + cls + '" src="' + esc(picture) + '" alt="' +
         esc(user.full_name || user.organization_name || "Profile") + '">';
