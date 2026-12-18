@@ -390,16 +390,59 @@ location_details: inPerson
 }
 
 // Add the request to the list saved in this browser.
-// saved-requests.js reads this list. Returns false if saving failed.
-function saveRequest(request) {
-    const key = 'ishara_new_interpreter_requests';
+// Save the request using the PHP API
+async function saveRequest(request) {
     try {
-        const requests = JSON.parse(localStorage.getItem(key) || '[]');
-        requests.push(request);
-        localStorage.setItem(key, JSON.stringify(requests));
-        ISHARA.seed?.interpreterRequests?.push(request);
+        await createInterpreterRequest(request);
         return true;
-    } catch (e) {
+    } catch (error) {
+        console.error('Error saving interpreter request:', error);
         return false;
     }
 }
+
+// Submit the interpreter request
+form.addEventListener('submit', async function (event) {
+
+    event.preventDefault();
+
+    if (!signedIn || !CUSTOMER_ID) {
+        window.location.href = 'login.html?returnTo=' +
+            encodeURIComponent(
+                window.location.pathname.split('/').pop() +
+                window.location.search
+            );
+        return;
+    }
+
+    if (!interpreter) {
+        alert('No interpreter is selected. Please choose an interpreter first.');
+        return;
+    }
+
+    if (validateForm()) {
+
+        const request = collectFormData();
+
+        if (await saveRequest(request)) {
+
+            window.location.href = 'dashboards/customer/customer.html#requests';
+
+        } else {
+
+            alert('Your request could not be saved. Please try again.');
+
+        }
+
+    } else {
+
+        const firstError = document.querySelector('.error-message');
+
+        if (firstError) {
+            firstError.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+    }
+});

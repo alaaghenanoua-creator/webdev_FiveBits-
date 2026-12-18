@@ -341,13 +341,6 @@ section.card h2 em {
   border-radius: 50%;
   background: var(--peach-500);
 }
-
-.chip:hover {
-  background: var(--peach-50);
-  border-color: var(--peach-300);
-  color: var(--peach-700);
-}
-
 .list {
   list-style: none;
   margin: 0;
