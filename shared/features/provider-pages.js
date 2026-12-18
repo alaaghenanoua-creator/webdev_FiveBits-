@@ -162,7 +162,27 @@
           });
           if (!ok) return;
           try {
-            REQ.respondServiceRequest(id, "accepted", null, ctx.user.user_id);
+AV.validateProviderSlot(
+    ctx.user.user_id,
+    request.requested_datetime
+);
+
+await updateServiceRequest(id, {
+    status: "accepted",
+    decision: {
+        decision: "accepted",
+        date: new Date().toISOString(),
+        reason: null,
+        by: ctx.user.user_id
+    }
+});
+
+REQ.respondServiceRequest(
+    id,
+    "accepted",
+    null,
+    ctx.user.user_id
+);
             ui.toast({ type: "success", title: "Service request accepted", message: "The customer can see the confirmation." });
             ctx.refresh();
           } catch (error) {
@@ -192,7 +212,22 @@
           });
           if (!result.confirmed) return;
           try {
-            REQ.respondServiceRequest(id, "rejected", result.reason, ctx.user.user_id);
+          await updateServiceRequest(id, {
+    status: "rejected",
+    decision: {
+        decision: "rejected",
+        date: new Date().toISOString(),
+        reason: result.reason,
+        by: ctx.user.user_id
+    }
+});
+
+REQ.respondServiceRequest(
+    id,
+    "rejected",
+    result.reason,
+    ctx.user.user_id
+);
             ui.toast({ type: "success", title: "Request rejected", message: "The customer was notified with your reason." });
             ctx.refresh();
           } catch (error) {
@@ -214,7 +249,12 @@
           });
           if (!ok) return;
           try {
-            REQ.markServiceRequestCompleted(id, ctx.user.user_id);
+          await updateServiceRequest(id, {
+    status: "completed",
+    completed_at: new Date().toISOString()
+});
+
+REQ.markServiceRequestCompleted(id, ctx.user.user_id);
             ui.toast({ type: "success", title: "Service completed", message: "The customer was notified." });
             ctx.refresh();
           } catch (error) {

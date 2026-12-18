@@ -503,6 +503,7 @@ if (item) {
         const accept = event.target.closest("[data-accept-request]");
         if (accept) {
           const id = accept.getAttribute("data-accept-request");
+          console.log("ID sent to PHP:", id);
           const record = REQ.getInterpreterRequest(id);
           const customer = C.user(record.cust_id);
           const ok = await ui.confirm({
@@ -520,8 +521,23 @@ if (item) {
             tone: "success"
           });
           if (!ok) return;
-          try {
-            REQ.respondInterpreterRequest(id, "accepted", null, ctx.user.user_id);
+         try {
+    await updateInterpreterRequest(id, {
+        status: "accepted",
+        decision: {
+            decision: "accepted",
+            date: new Date().toISOString(),
+            reason: null,
+            by: ctx.user.user_id
+        }
+    });
+
+    REQ.respondInterpreterRequest(
+        id,
+        "accepted",
+        null,
+        ctx.user.user_id
+    );
             state.status = "accepted";
             ui.toast({ type: "success", title: "Request accepted", message: "The request is now in Accepted and My Appointments." });
             ctx.refresh();
@@ -545,7 +561,22 @@ if (item) {
           });
           if (!result.confirmed) return;
           try {
-            REQ.respondInterpreterRequest(id, "rejected", result.reason, ctx.user.user_id);
+           await updateInterpreterRequest(id, {
+    status: "rejected",
+    decision: {
+        decision: "rejected",
+        date: new Date().toISOString(),
+        reason: result.reason,
+        by: ctx.user.user_id
+    }
+});
+
+REQ.respondInterpreterRequest(
+    id,
+    "rejected",
+    result.reason,
+    ctx.user.user_id
+);
             state.status = "rejected";
             ui.toast({ type: "success", title: "Request rejected", message: "The request is now in Rejected. The customer was notified." });
             ctx.refresh();
@@ -692,7 +723,12 @@ if (item) {
           });
           if (!ok) return;
           try {
-            REQ.markInterpreterRequestCompleted(id, ctx.user.user_id);
+            await updateInterpreterRequest(id, {
+    status: "completed",
+    completed_at: new Date().toISOString()
+});
+
+REQ.markInterpreterRequestCompleted(id, ctx.user.user_id);
             ui.toast({ type: "success", title: "Appointment completed", message: "The customer was notified." });
             ctx.refresh();
           } catch (error) {
