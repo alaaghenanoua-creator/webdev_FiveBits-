@@ -589,6 +589,49 @@
     items.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
     return items;
   }
+ 
+async function getAllForCustomerFromAPI(customerId) {
+    // Retrieve both request types from PHP
+    const results = await Promise.all([
+        window.getInterpreterRequests(),
+        window.getServiceRequests()
+    ]);
+
+    const interpreterRecords = results[0];
+    const serviceRecords = results[1];
+
+    // Keep only this customer's requests
+    const items = [];
+
+    interpreterRecords
+        .filter(function (r) {
+            return String(r.cust_id) === String(customerId);
+        })
+        .forEach(function (r) {
+            items.push(unifiedInterpreter(r));
+        });
+
+    serviceRecords
+        .filter(function (r) {
+            return String(r.cust_id) === String(customerId);
+        })
+        .forEach(function (r) {
+            items.push(unifiedService(r));
+        });
+
+    // Preserve existing course requests
+    getCourseRequests({ custId: customerId })
+        .forEach(function (r) {
+            items.push(unifiedCourse(r));
+        });
+
+    // Sort newest requests first
+    items.sort(function (a, b) {
+        return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+    return items;
+}
 
   function getUpcomingForCustomer(customerId) {
     const now = Date.now();
@@ -703,6 +746,7 @@
     canCancelUnified: canCancelUnified,
     expireOverduePendingRequests: expireOverduePendingRequests,
     getAllForCustomer: getAllForCustomer,
+    getAllForCustomerFromAPI: getAllForCustomerFromAPI,
     getUpcomingForCustomer: getUpcomingForCustomer,
     getRecentForCustomer: getRecentForCustomer,
     getCustomerStats: getCustomerStats,

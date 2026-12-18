@@ -95,61 +95,112 @@
     }).join("") + '</div>';
   }
 
-  async function cancelFlow(ctx, type, id) {
-    let record;
-    if (type === "interpreter") record = REQ.getInterpreterRequest(id);
-    else if (type === "service") record = REQ.getServiceRequest(id);
-    else record = REQ.getCourseRequest(id);
-    if (!record) return;
-    const eligibility = REQ.canCancelUnified(type, record);
+async function cancelFlow(ctx, type, id, item) {
+
+    if (!item || !item.record) return;
+
+    const record = item.record;
+
+    const eligibility = REQ.canCancelUnified(
+        type,
+        record
+    );
+
     if (!eligibility.allowed) {
-      ui.toast({ type: "warning", title: "Cancellation unavailable", message: eligibility.reason });
-      return;
+
+        ui.toast({
+            type: "warning",
+            title: "Cancellation unavailable",
+            message: eligibility.reason
+        });
+
+        return;
     }
+
     const ok = await ui.confirm({
-      title: "Cancel this request?",
-      message: '<p>This request will be marked as <strong>cancelled</strong> and the other party will be notified. The record is kept in your history.</p>',
-      confirmLabel: "Cancel request",
-      cancelLabel: "Keep request",
-      tone: "danger",
-      kicker: "Customer request"
+        title: "Cancel this request?",
+        message: "<p>This request will be marked as <strong>cancelled</strong>.</p>",
+        confirmLabel: "Cancel request",
+        cancelLabel: "Keep request",
+        tone: "danger",
+        kicker: "Customer request"
     });
+
     if (!ok) return;
+
     try {
-      if (type === "interpreter") REQ.cancelInterpreterRequest(id, ctx.user.user_id);
-      else if (type === "service") REQ.cancelServiceRequest(id, ctx.user.user_id);
-      else REQ.cancelCourseRequest(id, ctx.user.user_id);
-      ui.toast({ type: "success", title: "Request cancelled", message: "The request was updated and the other party was notified." });
-      ctx.refresh();
+
+        const updateData = {
+            status: "cancelled",
+            cancelled_at: new Date().toISOString(),
+            decision: null
+        };
+
+        let updated;
+
+        if (type === "interpreter") {
+
+            updated = await window.updateInterpreterRequest(
+                id,
+                updateData
+            );
+
+        } else if (type === "service") {
+
+            updated = await window.updateServiceRequest(
+                id,
+                updateData
+            );
+
+        } else if (type === "course") {
+
+            updated = REQ.cancelCourseRequest(
+                id,
+                ctx.user.user_id
+            );
+        }
+
+        if (!updated) {
+            throw new Error("The request could not be updated.");
+        }
+
+        item.record = updated;
+        item.status = updated.status;
+
+        ui.toast({
+            type: "success",
+            title: "Request cancelled",
+            message: "Your request has been successfully updated."
+        });
+
+        ctx.refresh();
+
     } catch (error) {
-      ui.toast({ type: "error", title: "Could not cancel request", message: error.message });
+
+        console.error("Cancellation error:", error);
+
+        ui.toast({
+            type: "error",
+            title: "Could not cancel request",
+            message: error.message
+        });
     }
-  }
+}
 
   function customerRequests(ctx) {
-    const state = { type: "all", status: "all", q: "" };
-    let expiryTimer = null;
-
+    const state = {
+        type: "all",
+        status: "all",
+        q: "",
+        items: [],
+        loading: true,
+        loadingStarted: false,
+        loadError: null
+    };
     function all() {
-      REQ.expireOverduePendingRequests(ctx.user.user_id);
-      return REQ.getAllForCustomer(ctx.user.user_id);
-    }
-    function scheduleExpiry() {
-      if (expiryTimer) window.clearTimeout(expiryTimer);
-      const now = Date.now();
-      const upcoming = REQ.getAllForCustomer(ctx.user.user_id)
-        .filter(function (item) {
-          return item.status === "pending" && item.datetime && new Date(item.datetime).getTime() > now;
-        })
-        .sort(function (a, b) { return new Date(a.datetime) - new Date(b.datetime); });
-      if (!upcoming.length) { expiryTimer = null; return; }
-      expiryTimer = window.setTimeout(function () {
-        expiryTimer = null;
-        REQ.expireOverduePendingRequests(ctx.user.user_id);
-        if (ctx.route === "requests") ctx.refresh();
-        scheduleExpiry();
-      }, Math.min(2147480000, Math.max(1, new Date(upcoming[0].datetime).getTime() - now + 50)));
-    }
+    return state.items;
+}
+    
 
     function filtered() {
       return all().filter(function (item) {
@@ -160,6 +211,19 @@
     }
 
     function listHtml() {
+      if (state.loading) {
+    return '<div class="empty-state">' +
+        '<p>Loading your requests...</p>' +
+    '</div>';
+}
+
+if (state.loadError) {
+    return ui.emptyState({
+        icon: "alert",
+        title: "Could not load requests",
+        message: "Please check your connection and reload the page."
+    });
+}
       const items = filtered();
       if (!all().length) {
         return ui.emptyState({
@@ -178,7 +242,35 @@
       }
       return '<div class="request-grid customer-request-grid">' + items.map(function (item) { return requestCard(item, ctx); }).join("") + '</div>';
     }
+    async function loadRequests() {
 
+    if (state.loadingStarted) return;
+
+    state.loadingStarted = true;
+    state.loading = true;
+    state.loadError = null;
+
+    try {
+
+        state.items = await REQ.getAllForCustomerFromAPI(
+            ctx.user.user_id
+        );
+
+        state.loading = false;
+
+    } catch (error) {
+
+        console.error(
+            "Could not load customer requests:",
+            error
+        );
+
+        state.loadError = error.message;
+        state.loading = false;
+    }
+
+    ctx.refresh();
+}
     function render() {
       const items = all();
       const count = function (type) {
@@ -223,7 +315,7 @@
     }
 
     function mount(root) {
-      scheduleExpiry();
+       loadRequests();
       root.querySelectorAll("[data-request-type-filter]").forEach(function (tab) {
         tab.addEventListener("click", function () {
           state.type = tab.getAttribute("data-request-type-filter");
@@ -256,14 +348,33 @@
         if (detail) {
           const type = detail.getAttribute("data-request-detail");
           const id = detail.getAttribute("data-request-id");
-          const record = type === "interpreter" ? REQ.getInterpreterRequest(id) : type === "service" ? REQ.getServiceRequest(id) : REQ.getCourseRequest(id);
-          C.openRequestDetail(type, record);
+const item = all().find(function (request) {
+    return request.type === type &&
+           request.id === id;
+});
+
+if (item) {
+    C.openRequestDetail(type, item.record);
+}
           return;
         }
         const cancel = event.target.closest("[data-cancel-request]");
         if (cancel) {
-          cancelFlow(ctx, cancel.getAttribute("data-cancel-request"), cancel.getAttribute("data-request-id"));
-        }
+
+    const type = cancel.getAttribute("data-cancel-request");
+    const id = cancel.getAttribute("data-request-id");
+
+    const item = all().find(function (request) {
+        return request.type === type &&
+               request.id === id;
+    });
+
+    if (item) {
+        cancelFlow(ctx, type, id, item);
+    }
+
+    return;
+}
       });
     }
 

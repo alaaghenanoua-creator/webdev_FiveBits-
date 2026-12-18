@@ -1,6 +1,7 @@
 
 // Base URL of the PHP APIs
-const API_BASE = "api";
+// Base URL of the PHP APIs
+const API_BASE = new URL("../../api/", document.currentScript.src).href;
 
 // General function to communicate with PHP
 async function apiRequest(url, method = "GET", data = null) {

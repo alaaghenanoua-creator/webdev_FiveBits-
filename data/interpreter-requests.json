@@ -67,5 +67,47 @@
         "decision": null,
         "cancelled_at": null,
         "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2573a063bc5",
+        "cust_id": "cust-001",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-18T18:55:44+01:00",
+        "appointment_datetime": "2026-12-21T15:00:00.000Z",
+        "expected_duration": 60,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b25b4bad7711",
+        "cust_id": "cust-001",
+        "inter_id": "inter-002",
+        "created_at": "2026-12-18T23:33:30+01:00",
+        "appointment_datetime": "2026-12-25T11:00:00.000Z",
+        "expected_duration": 240,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
     }
 ]
