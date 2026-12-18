@@ -246,7 +246,7 @@
             value: course ? course.course_type : "free",
             options: [
               { value: "free", label: "Free", description: "No payment required from students" },
-              { value: "paid", label: "Paid", description: "Set a price in TND" }
+              { value: "paid", label: "Paid", description: "Set a price in DZD" }
             ]
           }) + '</div>' +
         '<div class="field field-full" id="price-field" ' + (course && course.course_type === "paid" ? "" : "hidden") + '>' +
@@ -309,7 +309,7 @@
               duration: Number(values.duration),
               course_type: values.course_type,
               price: values.course_type === "paid" ? Number(values.price) : null,
-              currency: "TND",
+              currency: "DZD",
               qualification_document_reference: values.qualification_document_reference
             };
             if (editing) {

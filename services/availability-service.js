@@ -42,7 +42,7 @@
       service_methods: ownerType === "provider" ? ["remote", "on-site"] : ["remote", "on-site"],
       slot_duration: 60,
       capacity_per_slot: ownerType === "provider" ? 4 : 1,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     };
   }
 
@@ -98,7 +98,7 @@
       }
       record.slot_duration = Number(patch.slot_duration);
       record.capacity_per_slot = Number(patch.capacity_per_slot);
-      record.timezone = patch.timezone || record.timezone || "Africa/Tunis";
+      record.timezone = patch.timezone || record.timezone || "Africa/Algiers";
       return record;
     }, "availability-updated");
   }

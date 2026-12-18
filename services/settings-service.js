@@ -61,7 +61,7 @@
     },
     service_provider: {
       preferences: {
-        timezone: "Africa/Tunis",
+        timezone: "Africa/Algiers",
         default_slot_duration: 60,
         capacity_per_slot: 4,
         booking_notice_hours: 24,

@@ -230,7 +230,7 @@
             ui.detailList([
               { label: "Email", value: "support@ishara.example" },
               { label: "Response time", value: "Within one business day" },
-              { label: "Hours", value: "Monday–Friday, 09:00–17:00 (Africa/Tunis)" },
+              { label: "Hours", value: "Monday–Friday, 09:00–17:00 (Africa/Algiers)" },
               { label: "Documentation", html: '<a href="../../integration/integration-guide.md" target="_blank" rel="noopener">Integration guide for developers</a>' }
             ]) +
           '</div>' +

@@ -314,7 +314,7 @@
                       { value: "on-site", label: "On-site" }
                     ]
                   }) + '</div>' +
-                ui.field({ label: "Hourly rate (TND)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: profile.hourly_rate }) +
+                ui.field({ label: "Hourly rate (DZD)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: profile.hourly_rate }) +
                 ui.field({ label: "Years of experience", name: "years_experience", type: "number", min: 0, max: 60, value: profile.years_experience }) +
                 ui.field({ label: "Professional bio", name: "bio", type: "textarea", full: true, rows: 4, value: profile.bio }) +
                 '<div class="field field-full"><span class="field-label">Profile picture</span>' +
@@ -543,7 +543,7 @@
               ui.field({ label: "Sign languages (comma separated)", name: "languages", type: "text", full: true, required: true, value: interpreterProfile.languages.join(", ") }) +
               '<div class="field field-full"><span class="field-label">Service methods<span class="req" aria-hidden="true">*</span></span>' +
                 ui.checkboxGroup({ name: "service_methods", values: interpreterProfile.service_methods, options: [{ value: "remote", label: "Remote (online)" }, { value: "on-site", label: "On-site" }] }) + '</div>' +
-              ui.field({ label: "Hourly rate (TND)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: interpreterProfile.hourly_rate }) +
+              ui.field({ label: "Hourly rate (DZD)", name: "hourly_rate", type: "number", min: 0, step: 1, required: true, value: interpreterProfile.hourly_rate }) +
               ui.field({ label: "Years of experience", name: "years_experience", type: "number", min: 0, max: 60, value: interpreterProfile.years_experience }) +
               ui.field({ label: "Interpretation bio", name: "bio", type: "textarea", full: true, rows: 3, value: interpreterProfile.bio }) +
             '</div>' +

@@ -277,7 +277,7 @@
               methods: methods,
               duration_minutes: Number(values.duration_minutes),
               price: values.price === "" ? null : Number(values.price),
-              currency: "TND"
+              currency: "DZD"
             });
             ui.toast({ type: "success", title: editing ? "Service updated" : "Service added", message: "Your public service catalogue is up to date." });
             close();

@@ -132,11 +132,11 @@
     try {
       return new Intl.NumberFormat("en-GB", {
         style: "currency",
-        currency: currency || "TND",
+        currency: currency || "DZD",
         maximumFractionDigits: 0
       }).format(n);
     } catch (e) {
-      return (currency || "TND") + " " + n;
+      return (currency || "DZD") + " " + n;
     }
   }
 
