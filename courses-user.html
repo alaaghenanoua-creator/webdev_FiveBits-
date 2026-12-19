@@ -5,66 +5,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ishara-Courses</title>
-    <link rel="stylesheet" href="assets/css/directories.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/theme.css">
-
+    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/public-auth.css">
+    <link rel="stylesheet" href="assets/css/directories.css">
+    <script src="assets/js/public-auth.js" defer></script>
+    <script src="assets/js/directory-nav.js" defer></script>
 </head>
 
 <body data-user="true">
     <header class="site-header" id="siteHeader">
     <div class="container nav-wrap">
       <a href="index.html#home" class="brand">
-        <img src="images/logo.png" alt="Ishara logo" class="site-logo" width="58" height="58">
+        <img src="assets/brand/logo.png" alt="Ishara logo" class="site-logo" width="48" height="48">
         <span>ISHARA</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-        <a class="nav-link active" href="interpreters-user.html" aria-current="page">Interpreters</a>
+        <a class="nav-link" href="index.html#home">Home</a>
+        <a class="nav-link" href="index.html#how-it-works">How it works</a>
+        <a class="nav-link" href="interpreters-user.html">Interpreters</a>
         <a class="nav-link" href="providers-user.html">Providers</a>
-        <a class="nav-link" href="courses-user.html">Courses</a>
+        <a class="nav-link active" href="courses-user.html" aria-current="page">Courses</a>
         <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
       </nav>
       <div class="nav-actions">
-    <a href="dashboard.html" class="profile-link">
-        <img src="images/profile.png" alt="Profile picture">
-    </a>
-    </div>
-      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+        <a href="dashboard.html" class="profile-link"><img src="images/profile.png" alt="My dashboard"></a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
     </div>
     <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-      <a href="interpreters.html">Interpreters</a>
-      <a href="providers.html">Providers</a>
-      <a href="courses.html">Courses</a>
+      <a href="index.html#home">Home</a>
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="interpreters-user.html">Interpreters</a>
+      <a href="providers-user.html">Providers</a>
+      <a class="active" href="courses-user.html" aria-current="page">Courses</a>
       <div class="mobile-nav-actions">
-        <a class="btn btn-outline" href="../loginpage/login.html">Log in</a>
-        <a class="btn btn-primary" href="../loginpage/login.html">Sign up <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="dashboard.html">My dashboard</a>
       </div>
     </nav>
   </header>
     
-    <section class="intro">
-
-        <span class="tag">Our courses</span>
-
-        <h1>Learn Sign Language.</h1>
-
-        <p>Explore sign language courses for all levels and develop the skills to communicate and connect with the deaf community.</p>
-        
+    <main>
+    <section class="hero dir-hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Our courses</span>
+          <h1>Learn Sign Language.</h1>
+          <p class="hero-lead">Explore sign language courses for all levels and develop the skills to communicate and connect with the deaf community.</p>
+          <a class="btn btn-primary btn-lg" href="#directory">Find a course <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="dir-photo"><img src="https://images.unsplash.com/photo-1771765767087-ce71e4a7916a?fm=jpg&q=75&w=1200&auto=format&fit=crop" alt="A teacher showing a child numbers with her fingers" width="1200" height="900"></figure>
+      </div>
     </section>
-    <section class="search-section">
+    <section class="search-section" id="directory">
         <h2>find a course</h2>
 
         <div class="filters">
     <div>
-    <select id="type-filter">
+    <select id="type-filter" aria-label="Type">
         <option value="">type</option>
         <option value="paid">Paid</option>
         <option value="free">Free</option>
     </select>
      </div>
      <div>
-    <select id="level-filter">
+    <select id="level-filter" aria-label="Level">
         <option value="">level</option>
         <option value="beginner">Beginner</option>
         <option value="intermediate">Intermediate</option>
@@ -72,14 +82,14 @@
     </select>
     </div>
      <div>
-    <select id="mode-filter">
+    <select id="mode-filter" aria-label="Mode">
         <option value="">mode</option>
         <option value="online">Online</option>
         <option value="person">In person</option>
     </select>
     </div>
     <div>
-    <select name="city" id="city-filter" required>
+    <select name="city" id="city-filter" aria-label="City" required>
         <option value="" disabled selected>city</option>
     </select>
     </div>
@@ -97,6 +107,43 @@
             
         </div>
     </section>
+
+    </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand-col">
+        <a class="brand footer-brand" href="index.html#home">
+          <img src="assets/brand/logo.png" alt="Ishara logo" class="footer-logo" width="54" height="54">
+          <span>Ishara</span>
+        </a>
+        <p>Making communication and access more inclusive, one connection at a time — in Algeria and beyond.</p>
+        <span class="footer-note">ACCESS • CONNECTION • INCLUSION</span>
+      </div>
+      <div class="footer-links">
+        <h3>Explore</h3>
+          <a href="index.html#how-it-works">How it works</a>
+        <a href="index.html#interpreters">Interpreters</a>
+        <a href="index.html#courses">Courses</a>
+      </div>
+      <div class="footer-links">
+        <h3>Join Ishara</h3>
+        <a href="index.html#providers">Providers</a>
+        <a href="sign-up.html">Create an account</a>
+        <a href="index.html#faq">FAQs</a>
+      </div>
+      <div class="footer-links">
+        <h3>Get in touch</h3>
+        <a href="mailto:hello@ishara.example">Contact us</a>
+        <a href="index.html#join">Help &amp; support</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> Ishara. All rights reserved.</span>
+      <div><a href="index.html#privacy">Privacy policy</a><a href="index.html#terms">Terms of service</a></div>
+      <a class="back-top" href="index.html#home">Back to top ↑</a>
+    </div>
+  </footer>
 
     <script src="assets/js/data/_seed-utils.js"></script>
     <script src="assets/js/data/courses-data.js"></script>
