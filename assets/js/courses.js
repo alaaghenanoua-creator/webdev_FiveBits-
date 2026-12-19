@@ -11,10 +11,6 @@ const cityFilter = document.querySelector("#city-filter");
 
 const courses = ISHARA.seed.courses;
 
-
-//to check the version of the page 
-const isLoggedIn = document.body.dataset.user === "true";
-
 // Display courses
 function displayCourses(courses) {
 
@@ -54,12 +50,13 @@ card.innerHTML = `
     </div>
 
     <div class="card-buttons">
-        <button class="main-btn apply-btn" data-id="${course.course_id}">
-            Apply for course
-        </button>
+       <a href="course.html?id=${encodeURIComponent(course.course_id)}"
+   class="main-btn">
+    Apply for course
+</a>
     </div>
 `;
-        
+
 
         container.appendChild(card);
     });
@@ -101,3 +98,4 @@ cityFilter.addEventListener("change", filterCourses);
 
 // Initial display
 displayCourses(courses);
+

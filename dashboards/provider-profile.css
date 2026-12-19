@@ -1,0 +1,88 @@
+/* ============================================================
+   ISHARA — Service provider dashboard refinements
+   ============================================================ */
+
+.stat-card.tone-brand .stat-value { color: var(--brand-700); }
+.stat-card.tone-teal .stat-value { color: var(--st-completed-fg); }
+.stat-card.tone-peach .stat-value { color: var(--peach-700); }
+
+/* Organization pages use denser meta rows */
+.request-card-meta { row-gap: 10px; }
+
+/* Organization profile: editable details on the left, identity summary on the right. */
+.org-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  align-items: start;
+  gap: 18px;
+}
+.org-profile-workspace,
+.org-profile-sidebar { min-width: 0; }
+.org-profile-sidebar { position: sticky; top: calc(var(--header-h) + 16px); }
+.org-profile-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.org-profile-summary { padding: 20px; }
+.org-profile-kicker {
+  margin-bottom: 16px;
+  color: var(--peach-700);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.org-profile-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+#org-avatar-preview {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  flex: 0 0 56px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#org-avatar-preview > .avatar { width: 100%; height: 100%; }
+#org-avatar-preview > img.avatar { display: block; object-fit: cover; }
+.org-profile-summary-name { min-width: 0; }
+.org-profile-summary-name h2 { overflow-wrap: anywhere; font-size: 1.2rem; }
+.org-profile-summary-name p { margin-top: 4px; color: var(--ink-soft); font-size: .88rem; overflow-wrap: anywhere; }
+.org-profile-detail-list { display: flex; flex-direction: column; }
+.org-profile-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.org-profile-detail-row span { flex: 0 0 auto; color: var(--ink-soft); }
+.org-profile-detail-row strong { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.org-profile-verification { padding-top: 14px; }
+@media (max-width: 900px) {
+  .org-profile-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 14px; }
+  .org-profile-summary { padding: 16px; }
+}
+@media (max-width: 700px) {
+  .org-profile-layout { grid-template-columns: 1fr; }
+  .org-profile-sidebar { position: static; grid-row: 1; }
+  .org-profile-workspace { grid-row: 2; }
+  .org-profile-form .form-grid { grid-template-columns: 1fr; }
+  .org-profile-summary { padding: 16px; }
+}
+
+/* Provider settings: account information beside stacked email and password management. */
+.provider-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .95fr);
+  align-items: start;
+  gap: 18px;
+}
+.provider-settings-account,
+.provider-settings-access { min-width: 0; }
+.provider-settings-access { gap: 16px; }
+@media (max-width: 850px) {
+  .provider-settings-layout { grid-template-columns: 1fr; }
+}

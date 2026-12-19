@@ -7,9 +7,35 @@ const count = document.querySelector("#interpreter-count");
 const users = ISHARA.seed.users;
 const interpreterProfiles = ISHARA.seed.interpreters;
 
+const availabilityRecords = ISHARA.seed.availability || [];
+
+// Turns a weekly availability record (data/availability-data.js) into the
+// short green line on the card, e.g. "Available Mon–Fri · 09:00–17:00".
+function availabilityLine(record) {
+    if (!record) return "Availability on request";
+
+    const names = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+    const enabled = record.weekly.filter(day => day.enabled);
+
+    if (enabled.length === 0) return "Availability on request";
+
+    const days = enabled.map(day => names[day.day]);
+    const span = (enabled.length === 5 && days.join(",") === "Mon,Tue,Wed,Thu,Fri")
+        ? "Mon–Fri"
+        : days.join(", ");
+
+    return "Available " + span + " · " + enabled[0].start + "–" + enabled[0].end;
+}
+
 
 //to check the version of the page 
-const isLoggedIn = document.body.dataset.user === "true";
+function hasSignedInSession() {
+    try {
+        const active = JSON.parse(sessionStorage.getItem("ishara.session") || localStorage.getItem("ishara.session") || "null");
+        return !!(active && active.user_id && active.dashboard);
+    } catch (error) { return false; }
+}
+const isLoggedIn = hasSignedInSession();
 
 const interpreters = users
     .filter(user => user.roles.includes("interpreter"))
@@ -25,14 +51,20 @@ const interpreters = users
             name: user.full_name,
             city: profile.location.city,
             mode: profile.service_methods.join(", "),
+
+            methods: profile.service_methods,
             gender: user.gender,
+            speciality: "Sign language interpreting",
+            availability: availabilityLine(
+                availabilityRecords.find(item => item.owner_id === user.user_id)
+            ),
             initials: user.full_name
                 .split(" ")
                 .map(part => part[0])
                 .join("")
         };
     })
-    .filter(interpreter => interpreter !== null);
+    .filter(interpreter => interpreter !== null && interpreter.verification_status === "approved");
 
 function displayInterpreters(interpreters) {
     container.innerHTML = "";
@@ -68,9 +100,10 @@ function displayInterpreters(interpreters) {
             </div>
 
             <div class="card-buttons">
+
     <button class="outline-btn">View profile</button>
 
-    <a href="${isLoggedIn ? 'request.html' : '../loginpage/login.html'}"
+    <a href="${isLoggedIn ? 'request-interpreter.html?interpreter=' + interpreter.user_id: 'login.html'}"
        class="main-btn">
         Send request
     </a>
@@ -78,8 +111,11 @@ function displayInterpreters(interpreters) {
         `;
 
         container.appendChild(card);
-
+        //view profile
+    card.querySelector(".outline-btn").addEventListener("click", function () {
+    window.location.href = "interpreter-profile.html?id=" + interpreter.user_id;
     });
+     });
 
     count.textContent = interpreters.length + " interpreters found";
 
@@ -97,18 +133,25 @@ function filterInterpreters() {
     const gender = document.querySelector("#gender-filter").value;
     const mode = document.querySelector("#mode-filter").value;
 
+
+    // The selects offer F/M and person/online; the records store
+    // female/male and on-site/remote — translated here, options untouched.
+    const genderValue = gender === "F" ? "female" : gender === "M" ? "male" : gender;
+    const modeValue = mode === "person" ? "on-site" : mode === "online" ? "remote" : mode;
+
     const results = interpreters.filter(interpreter => {
 
         return (
             (city === "" || interpreter.city === city) &&
-            (gender === "" || interpreter.gender === gender) &&
-            (mode === "" || interpreter.mode === mode)
+            (gender === "" || interpreter.gender === genderValue) &&
+            (mode === "" || interpreter.methods.includes(modeValue))
         );
 
     });
 
     displayInterpreters(results);
 }
+
 
 //search by name 
 function searchInterpreters() {
@@ -124,4 +167,6 @@ const interpreterSearch = document.querySelector("#interpreter-search");
 
 if (interpreterSearch) {
     interpreterSearch.addEventListener("input", searchInterpreters);
+
 }
+

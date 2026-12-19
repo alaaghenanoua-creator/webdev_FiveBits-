@@ -35,7 +35,7 @@
       service_methods: ["remote", "on-site"],
       slot_duration: 60,
       capacity_per_slot: 1,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     },
     {
       availability_id: "av-002",
@@ -45,7 +45,7 @@
       service_methods: ["remote", "on-site"],
       slot_duration: 60,
       capacity_per_slot: 1,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     },
     {
       availability_id: "av-003",
@@ -55,7 +55,7 @@
       service_methods: ["remote"],
       slot_duration: 60,
       capacity_per_slot: 1,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     },
     {
       availability_id: "av-004",
@@ -65,7 +65,7 @@
       service_methods: ["remote", "on-site"],
       slot_duration: 60,
       capacity_per_slot: 4,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     },
     {
       availability_id: "av-005",
@@ -75,7 +75,7 @@
       service_methods: ["on-site"],
       slot_duration: 90,
       capacity_per_slot: 2,
-      timezone: "Africa/Tunis"
+      timezone: "Africa/Algiers"
     }
   ];
 })();

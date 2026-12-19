@@ -262,11 +262,7 @@
       decision: "approved",
       reason: null,
       created_at: S.ago(27, 10, 5),
-<<<<<<< HEAD
-      title: "Course approved — Introduction to Tunisian Sign Language"
-=======
       title: "Course approved — Introduction to Algerian Sign Language"
->>>>>>> 4e5d1d172af3c2417dbabefc04d728998341a10f
     },
     {
       history_id: "vh-006",

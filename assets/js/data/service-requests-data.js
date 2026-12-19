@@ -29,7 +29,7 @@
       created_at: S.ago(6, 9, 20),
       requested_datetime: S.atBiz(4, 14, 0),
       service_method: "on-site",
-      additional_info: "Accessibility audit of our Tunis office with a short staff briefing.",
+      additional_info: "Accessibility audit of our Oran office with a short staff briefing.",
       status: "accepted",
       decision: { decision: "accepted", date: S.ago(5, 11, 10), reason: null, by: "serv-001" },
       cancelled_at: null,

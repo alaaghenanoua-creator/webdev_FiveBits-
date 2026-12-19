@@ -10,13 +10,13 @@
   ISHARA.seed.interpreters = [
     {
       user_id: "inter-001",
-      profile_picture: null,
+      profile_picture: "assets/images/inter-001.jpg",
       id_document_reference: "DOC-ID-2026-1042",
-      location: { city: "Tunis", country: "Tunisia" },
-      languages: ["Tunisian Sign Language", "International Sign"],
+      location: { city: "Oran", country: "Algeria" },
+      languages: ["Algerian Sign Language", "International Sign"],
       service_methods: ["remote", "on-site"],
-      hourly_rate: 45,
-      currency: "TND",
+      hourly_rate: 2200,
+      currency: "DZD",
       years_experience: 6,
       total_sessions: 248,
       rating: 4.9,
@@ -33,7 +33,7 @@
         {
           certificate_id: "cert-002",
           title: "Healthcare Interpreting Specialisation",
-          issuer: "Tunis Institute of Interpreting",
+          issuer: "Oran Institute of Interpreting",
           year: 2023,
           document_reference: "DOC-CERT-2026-2211"
         }
@@ -41,13 +41,13 @@
     },
     {
       user_id: "inter-002",
-      profile_picture: null,
+      profile_picture: "assets/images/inter-002.jpg",
       id_document_reference: "DOC-ID-2026-1088",
-      location: { city: "Ariana", country: "Tunisia" },
-      languages: ["Tunisian Sign Language", "French Sign Language"],
+      location: { city: "Oran", country: "Algeria" },
+      languages: ["Algerian Sign Language", "French Sign Language"],
       service_methods: ["remote", "on-site"],
-      hourly_rate: 40,
-      currency: "TND",
+      hourly_rate: 2000,
+      currency: "DZD",
       years_experience: 8,
       total_sessions: 312,
       rating: 4.8,
@@ -65,13 +65,13 @@
     },
     {
       user_id: "inter-003",
-      profile_picture: null,
+      profile_picture: "assets/images/inter-003.jpg",
       id_document_reference: "DOC-ID-2026-1155",
-      location: { city: "Sousse", country: "Tunisia" },
-      languages: ["Tunisian Sign Language"],
+      location: { city: "Oran", country: "Algeria" },
+      languages: ["Algerian Sign Language"],
       service_methods: ["remote"],
-      hourly_rate: 35,
-      currency: "TND",
+      hourly_rate: 1800,
+      currency: "DZD",
       years_experience: 2,
       total_sessions: 41,
       rating: null,
@@ -81,7 +81,7 @@
         {
           certificate_id: "cert-004",
           title: "Community Interpreter Foundations",
-          issuer: "Sousse Sign Language Centre",
+          issuer: "Oran Sign Language Centre",
           year: 2025,
           document_reference: "DOC-CERT-2026-2299"
         }

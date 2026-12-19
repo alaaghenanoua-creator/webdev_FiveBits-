@@ -1,0 +1,11 @@
+/* ============================================================
+   ISHARA — Interpreter-Teacher dashboard refinements
+   ============================================================ */
+
+.stat-card.tone-brand .stat-value { color: var(--brand-700); }
+.stat-card.tone-peach .stat-value { color: var(--peach-700); }
+.stat-card.tone-green .stat-value { color: var(--st-accepted-fg); }
+.stat-card.tone-amber .stat-value { color: var(--st-pending-fg); }
+
+/* Combined role pages benefit from clear card separation */
+.two-col > .card { border-color: var(--line-soft); }
