@@ -104,6 +104,7 @@ function displayProviders(providers = allProviders) {
                 <p><strong>Category:</strong> ${provider.category}</p>
                 <p><strong>Services:</strong> ${provider.services.join(", ")}</p>
                 <p><strong>Location:</strong> ${provider.city}</p>
+                <p><strong>Methods:</strong> ${provider.methods.join(", ")}</p>
                 <p class="available">${provider.availability}</p>
             </div>
 
