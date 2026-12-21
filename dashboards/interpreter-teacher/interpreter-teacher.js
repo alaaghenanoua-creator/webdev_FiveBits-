@@ -34,7 +34,10 @@
     help: function (ctx) { return ISHARA.features.helpPage.page(ctx); }
   };
 
-  ISHARA.layout.init({
+  // Match the regular Interpreter dashboard: load request records from the PHP
+  // APIs before initializing pages that use the shared request actions.
+  syncRequestDataToStore().then(function () {
+    ISHARA.layout.init({
     role: role,
     roleLabel: "Interpreter-Teacher",
     title: "ISHARA Interpreter-Teacher Dashboard",
@@ -72,6 +75,15 @@
         });
       }
       return notices;
+    }
+    });
+  }).catch(function (error) {
+    console.error("Could not load requests from the PHP API:", error);
+    const page = document.getElementById("page-root");
+    if (page) {
+      page.innerHTML = '<section class="card" style="padding:24px"><h2>Could not load requests</h2><p>' +
+        String(error.message || error) +
+        '</p><button type="button" class="btn btn-primary" onclick="window.location.reload()">Retry</button></section>';
     }
   });
 })();
