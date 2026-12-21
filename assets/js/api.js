@@ -1,5 +1,3 @@
-
-// Base URL of the PHP APIs
 // Base URL of the PHP APIs
 const API_BASE = new URL("../../api/", document.currentScript.src).href;
 
@@ -132,6 +130,177 @@ async function deleteServiceRequest(id) {
         "DELETE"
     );
 }
+
+// ======================================
+// COURSES
+// ======================================
+
+// GET: retrieve all courses
+// Optional filters: creator_user_id and verification_status
+async function getCourses(filters = {}) {
+    const params = new URLSearchParams(filters);
+
+    return await apiRequest(
+        API_BASE + "courses.php" +
+        (params.toString() ? "?" + params.toString() : "")
+    );
+}
+
+// GET: retrieve one course by its ID
+async function getCourse(id) {
+    return await apiRequest(
+        API_BASE + "courses.php?id=" + encodeURIComponent(id)
+    );
+}
+
+// POST: create a new course
+async function createCourse(data) {
+    return await apiRequest(
+        API_BASE + "courses.php",
+        "POST",
+        data
+    );
+}
+
+// PUT: update an existing course
+async function updateCourse(id, data) {
+    return await apiRequest(
+        API_BASE + "courses.php?id=" + encodeURIComponent(id),
+        "PUT",
+        data
+    );
+}
+
+// DELETE: delete a course
+async function deleteCourse(id) {
+    return await apiRequest(
+        API_BASE + "courses.php?id=" + encodeURIComponent(id),
+        "DELETE"
+    );
+}
+
+
+// ======================================
+// AVAILABILITY
+// ======================================
+
+// GET: retrieve all availability records
+// Optional filter: owner_id
+async function getAvailability(filters = {}) {
+    const params = new URLSearchParams(filters);
+
+    return await apiRequest(
+        API_BASE + "availability.php" +
+        (params.toString() ? "?" + params.toString() : "")
+    );
+}
+
+// GET: retrieve one availability record by its ID
+async function getAvailabilityById(id) {
+    return await apiRequest(
+        API_BASE + "availability.php?id=" + encodeURIComponent(id)
+    );
+}
+
+// GET: retrieve availability records for one owner
+async function getAvailabilityForOwner(ownerId) {
+    return await getAvailability({ owner_id: ownerId });
+}
+
+// POST: create an availability record
+async function createAvailability(data) {
+    return await apiRequest(
+        API_BASE + "availability.php",
+        "POST",
+        data
+    );
+}
+
+// PUT: update an availability record
+async function updateAvailability(id, data) {
+    return await apiRequest(
+        API_BASE + "availability.php?id=" + encodeURIComponent(id),
+        "PUT",
+        data
+    );
+}
+
+// DELETE: delete an availability record
+async function deleteAvailability(id) {
+    return await apiRequest(
+        API_BASE + "availability.php?id=" + encodeURIComponent(id),
+        "DELETE"
+    );
+}
+
+
+// ======================================
+// COURSE REQUESTS
+// ======================================
+
+// GET: retrieve all course requests
+// Optional filters: course_id, cust_id, creator_user_id
+async function getCourseRequests(filters = {}) {
+    const params = new URLSearchParams(filters);
+
+    return await apiRequest(
+        API_BASE + "course-requests.php" +
+        (params.toString() ? "?" + params.toString() : "")
+    );
+}
+
+// GET: retrieve one course request by its ID
+async function getCourseRequest(id) {
+    return await apiRequest(
+        API_BASE + "course-requests.php?id=" + encodeURIComponent(id)
+    );
+}
+
+// GET: retrieve requests for one course
+async function getCourseRequestsByCourse(courseId) {
+    return await getCourseRequests({ course_id: courseId });
+}
+
+// GET: retrieve requests made by one customer
+async function getCourseRequestsByCustomer(customerId) {
+    return await getCourseRequests({ cust_id: customerId });
+}
+
+// GET: retrieve requests for courses created by one user
+async function getCourseRequestsByCreator(creatorId) {
+    return await getCourseRequests({ creator_user_id: creatorId });
+}
+
+// POST: create a course request
+async function createCourseRequest(data) {
+    return await apiRequest(
+        API_BASE + "course-requests.php",
+        "POST",
+        data
+    );
+}
+
+// PUT: update a course request
+async function updateCourseRequest(id, data) {
+    return await apiRequest(
+        API_BASE + "course-requests.php?id=" + encodeURIComponent(id),
+        "PUT",
+        data
+    );
+}
+
+// DELETE: delete a course request
+async function deleteCourseRequest(id) {
+    return await apiRequest(
+        API_BASE + "course-requests.php?id=" + encodeURIComponent(id),
+        "DELETE"
+    );
+}
+
+
+// ======================================
+// SYNC EXISTING REQUEST DATA WITH THE UI
+// ======================================
 
 
 // Load the PHP request records into the existing UI store before a dashboard renders.
