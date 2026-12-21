@@ -1,0 +1,157 @@
+[
+    {
+        "user_id": "cust-001",
+        "full_name": "Amina Yusuf",
+        "email": "amina.yusuf@example.com",
+        "phone": "+213 550 10 20 30",
+        "created_at": "2026-08-23T10:15:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "customer"
+        ],
+        "gender": "female",
+        "verification_status": "not_required",
+        "password_hash": "$2y$10$nsfxnahYPTf92QrVnaYOH.KNxVnDrDLVX.O3U17NHuiR4PS1tsRG."
+    },
+    {
+        "user_id": "cust-002",
+        "full_name": "Marc Lefèvre",
+        "email": "marc.lefevre@example.com",
+        "phone": "+33 6 12 555 019",
+        "created_at": "2026-09-22T14:40:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "customer"
+        ],
+        "gender": "male",
+        "verification_status": "not_required",
+        "password_hash": "$2y$10$lPRKPFyOp7X.FXYJKJTqZuRv\/i4M5jj27pND3lNlvDxKC1LDP1\/LS"
+    },
+    {
+        "user_id": "cust-003",
+        "full_name": "Emna Trabelsi",
+        "email": "emna.trabelsi@example.com",
+        "phone": "+213 551 17 25 33",
+        "created_at": "2026-10-18T09:05:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "customer"
+        ],
+        "gender": "female",
+        "verification_status": "not_required",
+        "password_hash": "$2y$10$MTtDeGNQKoxihE1WwX.Trup2d3DOPVqiRUx\/Kt8YC\/vN42\/TkTQMi"
+    },
+    {
+        "user_id": "inter-001",
+        "full_name": "Daniel Mwangi",
+        "email": "daniel.mwangi@example.com",
+        "phone": "+254 7 555 011",
+        "created_at": "2026-05-25T11:30:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "interpreter"
+        ],
+        "gender": "male",
+        "verification_status": "approved",
+        "password_hash": "$2y$10$PAqIMuLFruUHaNR76Ses6uPnFR5yEN2BpK0fAutbKbigSkiO1NLY2"
+    },
+    {
+        "user_id": "inter-002",
+        "full_name": "Karim Nasser",
+        "email": "karim.nasser@example.com",
+        "phone": "+213 552 24 30 36",
+        "created_at": "2026-03-31T15:10:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "interpreter",
+            "teacher"
+        ],
+        "gender": "male",
+        "verification_status": "approved",
+        "password_hash": "$2y$10$vM7et0\/9ecfWt7viTUSeRuQfuQOF1Yt.Rb67sHaJbe3KY4k0AHEAa"
+    },
+    {
+        "user_id": "inter-003",
+        "full_name": "Salma Bouazizi",
+        "email": "salma.bouazizi@example.com",
+        "phone": "+213 553 31 35 39",
+        "created_at": "2026-11-30T10:20:00.000Z",
+        "account_status": "pending_verification",
+        "roles": [
+            "interpreter"
+        ],
+        "gender": "female",
+        "verification_status": "pending",
+        "password_hash": "$2y$10$hutfMC7mzuozTyuVm7AKFeK4kEoNDnELWUW\/RhGE8RTVW0pJRewYO"
+    },
+    {
+        "user_id": "teach-001",
+        "full_name": "Sara Haddad",
+        "email": "sara.haddad@example.com",
+        "phone": "+213 554 38 40 42",
+        "created_at": "2026-07-19T09:45:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "teacher"
+        ],
+        "gender": "female",
+        "verification_status": "approved",
+        "password_hash": "$2y$10$t2idPuRMWBr2n1tWNqhKPOhQYN9z8doqi\/QhGNKEW8urtk1msDmVi"
+    },
+    {
+        "user_id": "teach-003",
+        "full_name": "Omar Kacem",
+        "email": "omar.kacem@example.com",
+        "phone": "+213 555 45 45 45",
+        "created_at": "2026-12-08T16:05:00.000Z",
+        "account_status": "pending_verification",
+        "roles": [
+            "teacher"
+        ],
+        "gender": "male",
+        "verification_status": "pending",
+        "password_hash": "$2y$10$YCx3QLCo.od4NNM5QZOVW.ig2ZCDOXrmz9tyTeA3SmmVRRHUfA1hC"
+    },
+    {
+        "user_id": "serv-001",
+        "full_name": "Layla Trabelsi",
+        "email": "layla.trabelsi@bridgeaccess.example",
+        "phone": "+213 556 52 50 48",
+        "created_at": "2026-05-10T08:30:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "service_provider"
+        ],
+        "gender": "female",
+        "verification_status": "approved",
+        "password_hash": "$2y$10$04cGUdTU4g6sxRjb17H8O.YcAxfTVFN2Dueyv3ECXzAsw1WNXDUt6"
+    },
+    {
+        "user_id": "serv-002",
+        "full_name": "Nizar Ben Amor",
+        "email": "nizar.benamor@handspeak.example",
+        "phone": "+213 557 59 55 51",
+        "created_at": "2026-12-05T13:25:00.000Z",
+        "account_status": "pending_verification",
+        "roles": [
+            "service_provider"
+        ],
+        "gender": "male",
+        "verification_status": "pending",
+        "password_hash": "$2y$10$lUDMdh.HtvS8Zsk6mUurF.ENatxDiAXDBsRgTkmHPGQlWRR0rKgTO"
+    },
+    {
+        "user_id": "admin-001",
+        "full_name": "Nadia Ferchichi",
+        "email": "nadia.ferchichi@ishara.example",
+        "phone": "+213 558 66 60 54",
+        "created_at": "2026-02-14T09:00:00.000Z",
+        "account_status": "active",
+        "roles": [
+            "admin"
+        ],
+        "gender": "female",
+        "verification_status": "not_required",
+        "password_hash": "$2y$10$u2RrEKymeTsEHmhzP3pl8.D1whe0RHwWH\/6eEPLl3ZQpFDWOWnOH6"
+    }
+]

@@ -13,24 +13,9 @@
 
   <link rel="stylesheet" href="assets/css/sign_up.css">
  
-<script>window.ISHARA = window.ISHARA || {};</script>
-<script src="assets/js/data/_seed-utils.js"></script>
-<script src="assets/js/data/users-data.js"></script>
-<script src="assets/js/data/customer-data.js"></script>
-<script src="assets/js/data/interpreter-data.js"></script>
-<script src="assets/js/data/service-provider-data.js"></script>
-<script src="assets/js/data/teacher-data.js"></script>
-  <script src="assets/js/data/courses-data.js"></script>
-  <script src="assets/js/data/interpreter-requests-data.js"></script>
-  <script src="assets/js/data/service-requests-data.js"></script>
-  <script src="assets/js/data/course-requests-data.js"></script>
-  <script src="assets/js/data/availability-data.js"></script>
-  <script src="assets/js/data/verification-data.js"></script>
-  <script src="assets/js/data/role-upgrade-data.js"></script>
-  <script src="assets/js/data/notifications-data.js"></script>
-  <script src="assets/js/data/analytics-data.js"></script>
-<script src="assets/js/registration-store.js"></script>
-<script src="assets/js/sign_up.js?v=10" defer></script>
+<script src="assets/js/api.js" defer></script>
+<script src="assets/js/auth-bridge.js" defer></script>
+<script src="assets/js/sign_up.js?v=11" defer></script>
 <script src="assets/js/public-auth.js" defer></script>
     <link rel="stylesheet" href="assets/css/public-auth.css">
 </head>
@@ -113,8 +98,8 @@
               <h1 id="step2-title" tabindex="-1">Your details</h1>
             </div>
 
-            <!-- enctype is required, otherwise the files are not uploaded -->
-            <form id="details-form" class="panel-form" action="register.php" method="post" enctype="multipart/form-data" novalidate>
+            <!-- Submitted by sign_up.js to api/users.php?action=register -->
+            <form id="details-form" class="panel-form" method="post" novalidate>
               <div class="panel-body">
                 <input type="hidden" name="role" id="role-input" value="">
                 <div class="error-summary" tabindex="-1" role="alert" hidden></div>

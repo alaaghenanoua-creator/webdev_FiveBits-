@@ -1,0 +1,163 @@
+[
+    {
+        "verification_id": "v-acc-001",
+        "user_id": "inter-001",
+        "submission_type": "interpreter",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity document",
+                "reference": "DOC-ID-2026-1042"
+            },
+            {
+                "type": "certificate",
+                "name": "National interpreter certificate",
+                "reference": "DOC-CERT-2026-2210"
+            }
+        ],
+        "submission_date": "2026-06-04",
+        "status": "approved",
+        "admin_decision": "approved",
+        "decision_date": "2026-06-06",
+        "rejection_reason": null,
+        "reviewed_by": "admin-001"
+    },
+    {
+        "verification_id": "v-acc-002",
+        "user_id": "inter-002",
+        "submission_type": "interpreter",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity document",
+                "reference": "DOC-ID-2026-1088"
+            },
+            {
+                "type": "certificate",
+                "name": "Advanced interpreter certificate",
+                "reference": "DOC-CERT-2026-2230"
+            }
+        ],
+        "submission_date": "2026-04-05",
+        "status": "approved",
+        "admin_decision": "approved",
+        "decision_date": "2026-04-07",
+        "rejection_reason": null,
+        "reviewed_by": "admin-001"
+    },
+    {
+        "verification_id": "v-acc-003",
+        "user_id": "teach-001",
+        "submission_type": "teacher",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity document",
+                "reference": "DOC-ID-2026-1031"
+            },
+            {
+                "type": "qualification",
+                "name": "Teaching qualification",
+                "reference": "DOC-TEACH-2026-0311"
+            }
+        ],
+        "submission_date": "2026-07-24",
+        "status": "approved",
+        "admin_decision": "approved",
+        "decision_date": "2026-07-26",
+        "rejection_reason": null,
+        "reviewed_by": "admin-001"
+    },
+    {
+        "verification_id": "v-acc-004",
+        "user_id": "serv-001",
+        "submission_type": "service_provider",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "Operator identity document",
+                "reference": "DOC-ID-2026-1102"
+            },
+            {
+                "type": "organization",
+                "name": "Organization registration certificate",
+                "reference": "DOC-ORG-2026-0088"
+            }
+        ],
+        "submission_date": "2026-05-15",
+        "status": "approved",
+        "admin_decision": "approved",
+        "decision_date": "2026-05-17",
+        "rejection_reason": null,
+        "reviewed_by": "admin-001"
+    },
+    {
+        "verification_id": "v-acc-005",
+        "user_id": "inter-003",
+        "submission_type": "interpreter",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity document",
+                "reference": "DOC-ID-2026-1155"
+            },
+            {
+                "type": "certificate",
+                "name": "Community interpreter certificate",
+                "reference": "DOC-CERT-2026-2299"
+            }
+        ],
+        "submission_date": "2026-12-17",
+        "status": "pending",
+        "admin_decision": "pending",
+        "decision_date": null,
+        "rejection_reason": null,
+        "reviewed_by": null
+    },
+    {
+        "verification_id": "v-acc-006",
+        "user_id": "teach-003",
+        "submission_type": "teacher",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity document",
+                "reference": "DOC-ID-2026-1160"
+            },
+            {
+                "type": "qualification",
+                "name": "Teaching qualification",
+                "reference": "DOC-TEACH-2026-0366"
+            }
+        ],
+        "submission_date": "2026-12-19",
+        "status": "pending",
+        "admin_decision": "pending",
+        "decision_date": null,
+        "rejection_reason": null,
+        "reviewed_by": null
+    },
+    {
+        "verification_id": "v-acc-007",
+        "user_id": "serv-002",
+        "submission_type": "service_provider",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "Operator identity document",
+                "reference": "DOC-ID-2026-1171"
+            },
+            {
+                "type": "organization",
+                "name": "Organization registration certificate",
+                "reference": "DOC-ORG-2026-0102"
+            }
+        ],
+        "submission_date": "2026-12-20",
+        "status": "pending",
+        "admin_decision": "pending",
+        "decision_date": null,
+        "rejection_reason": null,
+        "reviewed_by": null
+    }
+]

@@ -1,0 +1,59 @@
+[
+    {
+        "request_id": "ru-001",
+        "user_id": "inter-002",
+        "requested_role": "teacher",
+        "qualification_documents": [
+            {
+                "type": "qualification",
+                "name": "Teaching qualification",
+                "reference": "DOC-TEACH-2026-0342"
+            }
+        ],
+        "specialty": "Interpreter training and medical interpreting",
+        "submission_date": "2026-09-17",
+        "status": "approved",
+        "admin_decision": "approved",
+        "decision_date": "2026-09-22",
+        "rejection_reason": null,
+        "reviewed_by": "admin-001"
+    },
+    {
+        "request_id": "ru-002",
+        "user_id": "inter-003",
+        "requested_role": "teacher",
+        "qualification_documents": [
+            {
+                "type": "qualification",
+                "name": "Teaching qualification",
+                "reference": "DOC-TEACH-2026-0370"
+            }
+        ],
+        "specialty": "Community sign language workshops",
+        "submission_date": "2026-12-18",
+        "status": "pending",
+        "admin_decision": "pending",
+        "decision_date": null,
+        "rejection_reason": null,
+        "reviewed_by": null
+    },
+    {
+        "request_id": "ru-003",
+        "user_id": "inter-001",
+        "requested_role": "teacher",
+        "qualification_documents": [
+            {
+                "type": "qualification",
+                "name": "Teaching qualification",
+                "reference": "DOC-TEACH-2026-0299"
+            }
+        ],
+        "specialty": "Workplace sign language",
+        "submission_date": "2026-10-22",
+        "status": "rejected",
+        "admin_decision": "rejected",
+        "decision_date": "2026-10-24",
+        "rejection_reason": "The qualification document does not include a supervised teaching practicum. Please provide evidence of classroom practice and resubmit.",
+        "reviewed_by": "admin-001"
+    }
+]
