@@ -134,13 +134,13 @@
      <div>
     <select id="mode-filter" aria-label="Mode">
         <option value="">mode</option>
-        <option value="online">Online</option>
-        <option value="person">In person</option>
+        <option value="Online">Online</option>
+        <option value="In person">In person</option>
     </select>
     </div>
     <div>
     <select name="city" id="city-filter" aria-label="City" required>
-        <option value="" disabled selected>city</option>
+        <option value="" selected>city</option>
     </select>
     </div>
 
@@ -197,6 +197,10 @@
 
     <script src="assets/js/data/_seed-utils.js"></script>
     <script src="assets/js/data/courses-data.js"></script>
+
+<!-- Load the API functions before courses.js -->
+    <script src="assets/js/api.js"></script>
+
     <script src="assets/js/directory-filters.js"></script>
     <script src="assets/js/courses.js"></script>
 </body>

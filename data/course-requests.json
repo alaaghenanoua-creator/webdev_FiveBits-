@@ -1,0 +1,68 @@
+[
+  {
+    "request_id": "cr-001",
+    "course_id": "c-001",
+    "cust_id": "cust-001",
+    "creator_user_id": "teach-001",
+    "created_at": "2026-12-19T11:00:00",
+    "status": "pending",
+    "decision_reason": null,
+    "decision_date": null,
+    "decided_by": null
+  },
+  {
+    "request_id": "cr-002",
+    "course_id": "c-002",
+    "cust_id": "cust-002",
+    "creator_user_id": "teach-001",
+    "created_at": "2026-12-13T10:15:00",
+    "status": "accepted",
+    "decision_reason": null,
+    "decision_date": "2026-12-14T14:30:00",
+    "decided_by": "teach-001"
+  },
+  {
+    "request_id": "cr-003",
+    "course_id": "c-001",
+    "cust_id": "cust-003",
+    "creator_user_id": "teach-001",
+    "created_at": "2026-12-16T16:40:00",
+    "status": "rejected",
+    "decision_reason": "This cohort is full. Please join the waiting list for the next intake.",
+    "decision_date": "2026-12-17T09:20:00",
+    "decided_by": "teach-001"
+  },
+  {
+    "request_id": "cr-004",
+    "course_id": "c-005",
+    "cust_id": "cust-001",
+    "creator_user_id": "inter-002",
+    "created_at": "2026-12-09T09:10:00",
+    "status": "accepted",
+    "decision_reason": null,
+    "decision_date": "2026-12-10T13:00:00",
+    "decided_by": "inter-002"
+  },
+  {
+    "request_id": "cr-005",
+    "course_id": "c-007",
+    "cust_id": "cust-002",
+    "creator_user_id": "inter-002",
+    "created_at": "2026-12-20T15:25:00",
+    "status": "pending",
+    "decision_reason": null,
+    "decision_date": null,
+    "decided_by": null
+  },
+  {
+    "request_id": "cr-006",
+    "course_id": "c-002",
+    "cust_id": "cust-001",
+    "creator_user_id": "teach-001",
+    "created_at": "2026-12-12T10:00:00",
+    "status": "cancelled",
+    "decision_reason": null,
+    "decision_date": null,
+    "decided_by": null
+  }
+]
