@@ -9,64 +9,75 @@ const levelFilter = document.querySelector("#level-filter");
 const modeFilter = document.querySelector("#mode-filter");
 const cityFilter = document.querySelector("#city-filter");
 
-const courses = ISHARA.seed.courses;
+// Courses will now be loaded from the PHP API.
+let courses = [];
+
+// Get the course mode, supporting both possible property names.
+function getCourseMode(course) {
+    return course.delivery || "";
+}
+
+// Get the course city, supporting both possible property names.
+function getCourseCity(course) {
+    return course.city || (course.venue && course.venue.city) || "";
+}
 
 // Display courses
-function displayCourses(courses) {
+function displayCourses(coursesToDisplay) {
 
     container.innerHTML = "";
 
-    courses.forEach(function(course) {
+    coursesToDisplay.forEach(function(course) {
 
         const card = document.createElement("div");
         card.classList.add("profile-card", "course-card");
 
-        card.dataset.type = course.course_type;
-        card.dataset.level = course.level;
-        card.dataset.mode = course.mode;
-        card.dataset.city = course.city;
+        card.dataset.type = course.course_type || "";
+        card.dataset.level = course.level || "";
+        card.dataset.mode = getCourseMode(course);
+        card.dataset.city = getCourseCity(course);
 
-card.innerHTML = `
-    <div class="card-head">
-        <div>
-            <h3>${course.title}</h3>
-            <span class="course-type">${course.course_type}</span>
-        </div>
+        card.innerHTML = `
+            <div class="card-head">
+                <div>
+                    <h3>${course.title}</h3>
+                    <span class="course-type">${course.course_type}</span>
+                </div>
 
-        ${course.verification_status === "approved"
-            ? '<span class="approved-badge">Approved</span>'
-            : ''}
-    </div>
+                ${course.verification_status === "approved"
+                    ? '<span class="approved-badge">Approved</span>'
+                    : ''}
+            </div>
 
-    <div class="card-info">
-        <p>${course.description}</p>
-        <p><strong>Instructor:</strong> ${course.creator_user_id}</p>
-        <p><strong>Duration:</strong> ${course.duration} minutes</p>
-        <p><strong>Price:</strong>
-            ${course.course_type === "free"
-                ? "Free"
-                : course.price + " " + course.currency}
-        </p>
-    </div>
+            <div class="card-info">
+                <p>${course.description}</p>
+                <p><strong>Instructor:</strong> ${course.creator_user_id}</p>
+                <p><strong>Duration:</strong> ${course.duration} minutes</p>
+                <p><strong>Price:</strong>
+                    ${course.course_type === "free"
+                        ? "Free"
+                        : course.price + " " + course.currency}
+                </p>
+            </div>
 
-    <div class="card-buttons">
-       <a href="course.html?id=${encodeURIComponent(course.course_id)}"
-   class="main-btn">
-    Apply for course
-</a>
-    </div>
-`;
-
+            <div class="card-buttons">
+                <a href="course.html?id=${encodeURIComponent(course.course_id)}"
+                   class="main-btn">
+                    view course
+                </a>
+            </div>
+        `;
 
         container.appendChild(card);
     });
 
-    count.textContent = courses.length + " courses found";
+    count.textContent = coursesToDisplay.length + " courses found";
 
-    if (courses.length === 0) {
+    if (coursesToDisplay.length === 0) {
         container.innerHTML = "<p>No courses found.</p>";
     }
 }
+
 
 // Filter courses
 function filterCourses() {
@@ -80,9 +91,9 @@ function filterCourses() {
 
         return (
             (type === "" || course.course_type === type) &&
-            (level === "" || course.level === level) &&
-            (mode === "" || course.mode === mode) &&
-            (city === "" || course.city === city)
+            (level === "" || !course.level || course.level === "All levels" || course.level === level) &&
+            (mode === "" || getCourseMode(course) === mode) &&
+            (city === "" || getCourseCity(course) === city)
         );
 
     });
@@ -90,12 +101,40 @@ function filterCourses() {
     displayCourses(filteredCourses);
 }
 
+
 // Listen to filter changes
 typeFilter.addEventListener("change", filterCourses);
 levelFilter.addEventListener("change", filterCourses);
 modeFilter.addEventListener("change", filterCourses);
 cityFilter.addEventListener("change", filterCourses);
 
-// Initial display
-displayCourses(courses);
+
+// Load courses from the PHP API
+async function loadCourses() {
+
+    container.innerHTML = "<p>Loading courses...</p>";
+
+    try {
+
+        courses = await getCourses();
+
+        if (!Array.isArray(courses)) {
+            throw new Error("The courses API returned invalid data.");
+        }
+
+        displayCourses(courses);
+
+    } catch (error) {
+
+        console.error("Could not load courses:", error);
+
+        container.innerHTML = "<p>Could not load courses. Please try again later.</p>";
+        count.textContent = "Courses unavailable";
+
+    }
+}
+
+
+// Initial loading
+loadCourses();
 
