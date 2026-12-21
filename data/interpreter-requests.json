@@ -1,53 +1,24 @@
 [
     {
-        "request_id": "ir-6b25601d9d7e4",
-        "cust_id": "cust-001",
-        "inter_id": "inter-002",
-        "created_at": "2026-12-18T17:32:29+01:00",
-        "appointment_datetime": "2026-12-25T11:00:00.000Z",
-        "expected_duration": 30,
+        "inter_id": "inter-001",
+        "appointment_datetime": "2026-12-23T10:00:00.000Z",
+        "expected_duration": 60,
         "service_method": "remote",
         "location": null,
         "location_details": null,
         "online_platform": null,
-        "purpose": "Administrative procedures",
+        "purpose": "Work & professional",
         "preferences": {
             "gender_preference": "no_preference"
         },
         "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-21T13:35:18.197Z",
-            "reason": null,
-            "by": "inter-002"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2561423ec3f",
+        "request_id": "ir-f59836d7d8b5",
         "cust_id": "cust-001",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-18T17:37:22+01:00",
-        "appointment_datetime": "2026-12-28T09:00:00.000Z",
-        "expected_duration": 240,
-        "service_method": "on-site",
-        "location": "sidiabdellah, blovk b",
-        "location_details": {
-            "place_type": "health",
-            "map_link": ""
-        },
-        "online_platform": null,
-        "purpose": "Administrative procedures",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
+        "created_at": "2026-12-21T19:06:34+01:00",
         "status": "accepted",
         "decision": {
             "decision": "accepted",
-            "date": "2026-12-18T23:44:39.417Z",
+            "date": "2026-12-21T19:08:30+01:00",
             "reason": null,
             "by": "inter-001"
         },
@@ -55,35 +26,8 @@
         "completed_at": null
     },
     {
-        "request_id": "ir-6b2561424027b",
-        "cust_id": "cust-001",
         "inter_id": "inter-001",
-        "created_at": "2026-12-18T17:37:22+01:00",
-        "appointment_datetime": "2026-12-28T09:00:00.000Z",
-        "expected_duration": 240,
-        "service_method": "on-site",
-        "location": "sidiabdellah, blovk b",
-        "location_details": {
-            "place_type": "health",
-            "map_link": ""
-        },
-        "online_platform": null,
-        "purpose": "Administrative procedures",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "pending",
-        "decision": null,
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2573a063bc5",
-        "cust_id": "cust-001",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-18T18:55:44+01:00",
-        "appointment_datetime": "2026-12-21T15:00:00.000Z",
+        "appointment_datetime": "2026-12-25T12:00:00.000Z",
         "expected_duration": 60,
         "service_method": "remote",
         "location": null,
@@ -94,270 +38,12 @@
             "gender_preference": "no_preference"
         },
         "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-18T23:48:29.066Z",
-            "reason": null,
-            "by": "inter-001"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b25b4bad7711",
+        "request_id": "ir-f260e6213d36",
         "cust_id": "cust-001",
-        "inter_id": "inter-002",
-        "created_at": "2026-12-18T23:33:30+01:00",
-        "appointment_datetime": "2026-12-25T11:00:00.000Z",
-        "expected_duration": 240,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Administrative procedures",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
+        "created_at": "2026-12-21T19:12:33+01:00",
         "status": "cancelled",
         "decision": null,
-        "cancelled_at": "2026-12-20T23:34:44.537Z",
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2865b8e9e84",
-        "cust_id": "cust-001",
-        "inter_id": "inter-002",
-        "created_at": "2026-12-21T00:33:12+01:00",
-        "appointment_datetime": "2026-12-25T13:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Administrative procedures",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "rejected",
-        "decision": {
-            "decision": "rejected",
-            "date": "2026-12-21T13:38:19.430Z",
-            "reason": "i am not free",
-            "by": "inter-002"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2866b66c733",
-        "cust_id": "cust-001",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T00:37:26+01:00",
-        "appointment_datetime": "2026-12-21T15:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Work & professional",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-20T23:38:18.366Z",
-            "reason": null,
-            "by": "inter-001"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2866b66d119",
-        "cust_id": "cust-001",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T00:37:26+01:00",
-        "appointment_datetime": "2026-12-21T15:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Work & professional",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "pending",
-        "decision": null,
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b292b6c6c76e",
-        "cust_id": "cust-001",
-        "inter_id": "inter-002",
-        "created_at": "2026-12-21T14:36:44+01:00",
-        "appointment_datetime": "2026-12-21T16:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Appointment & visits",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-21T13:37:33.769Z",
-            "reason": null,
-            "by": "inter-002"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2947a045b35",
-        "cust_id": "cust-1797867382231",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T16:37:04+01:00",
-        "appointment_datetime": "2026-12-24T13:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Other",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "cancelled",
-        "decision": null,
-        "cancelled_at": "2026-12-21T15:37:43.337Z",
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2947a046a37",
-        "cust_id": "cust-1797867382231",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T16:37:04+01:00",
-        "appointment_datetime": "2026-12-24T13:00:00.000Z",
-        "expected_duration": 60,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Other",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "accepted",
-        "decision": null,
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b2947bd03fc3",
-        "cust_id": "cust-1797867382231",
-        "inter_id": "inter-002",
-        "created_at": "2026-12-21T16:37:33+01:00",
-        "appointment_datetime": "2026-12-25T13:00:00.000Z",
-        "expected_duration": 30,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Administrative procedures",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "pending",
-        "decision": null,
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b29480e31a65",
-        "cust_id": "cust-1797867382231",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T16:38:54+01:00",
-        "appointment_datetime": "2026-12-24T11:00:00.000Z",
-        "expected_duration": 300,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Work & professional",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "pending",
-        "decision": null,
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b29480e32065",
-        "cust_id": "cust-1797867382231",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T16:38:54+01:00",
-        "appointment_datetime": "2026-12-24T11:00:00.000Z",
-        "expected_duration": 300,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Work & professional",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-21T18:01:30+01:00",
-            "reason": null,
-            "by": "inter-001"
-        },
-        "cancelled_at": null,
-        "completed_at": null
-    },
-    {
-        "request_id": "ir-6b294e450b955",
-        "cust_id": "cust-003",
-        "inter_id": "inter-001",
-        "created_at": "2026-12-21T17:05:25+01:00",
-        "appointment_datetime": "2027-01-07T09:00:00.000Z",
-        "expected_duration": 120,
-        "service_method": "remote",
-        "location": null,
-        "location_details": null,
-        "online_platform": null,
-        "purpose": "Other",
-        "preferences": {
-            "gender_preference": "no_preference"
-        },
-        "additional_info": "",
-        "status": "accepted",
-        "decision": {
-            "decision": "accepted",
-            "date": "2026-12-21T16:10:13.387Z",
-            "reason": null,
-            "by": "inter-001"
-        },
-        "cancelled_at": null,
+        "cancelled_at": "2026-12-21T19:12:53+01:00",
         "completed_at": null
     }
 ]
