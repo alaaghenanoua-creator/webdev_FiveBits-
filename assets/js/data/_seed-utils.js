@@ -8,7 +8,6 @@
   window.ISHARA = window.ISHARA || {};//chehd:added this cuz i cannot find the object ishara
   ISHARA.seed = ISHARA.seed || {};
 
-
   function pad(n) { return String(n).padStart(2, "0"); }
 
   function baseDate(offsetDays, hour, minute) {
