@@ -1,5 +1,6 @@
 /* ISHARA — sign-in page behaviour (vanilla JS, no dependencies)
-   Uses DemoAuth (js/demo-auth.js) to simulate the sign-in API. */
+   Signs in through api/users.php (see loginUser in api.js).
+   DemoAuth is only used for the demo panel and dashboard paths. */
 (function () {
   'use strict';
 
@@ -16,6 +17,9 @@
   var toggle = document.getElementById('toggle-pw');
   var demoBox = document.getElementById('demo-accounts');
   var idleLabel = submitBtn.innerHTML;
+
+  // Remove the plain-text passwords saved by the old browser-only version
+  try { localStorage.removeItem('ishara.registeredCredentials'); } catch (e) {}
 
   /* ---------- Session helpers ---------- */
   function readSession(store) {
@@ -101,21 +105,18 @@
     if (emailBad) { email.focus(); return; }
     if (passBad) { password.focus(); return; }
 
-    if (!window.DemoAuth) {
-      showFailure('Demo sign-in is unavailable (demo-auth.js did not load).');
-      return;
-    }
-
     submitBtn.disabled = true;
     submitBtn.textContent = 'Signing in…';
 
-    DemoAuth.signIn(email.value, password.value).then(function (result) {
-      if (!result.ok) { showFailure('Check your email and password, then try again.'); return; }
-      if (!saveSession(result, remember.checked)) {
+    loginUser(email.value.trim(), password.value, remember.checked).then(function (user) {
+      cacheSignedInUser(user);
+      if (!saveSession(user, remember.checked)) {
         showFailure('Your browser blocked storage, so we could not keep you signed in.');
         return;
       }
-      goToDashboard(result.dashboard); // keep the button disabled while redirecting
+      goToDashboard(user.dashboard); // keep the button disabled while redirecting
+    }).catch(function (error) {
+      showFailure(error.message);
     });
   });
 
