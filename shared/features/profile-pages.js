@@ -100,7 +100,7 @@
         '<button type="submit" form="role-upgrade-form" class="btn btn-primary">Submit request</button>',
       onMount: function (root, close) {
         const form = root.querySelector("#role-upgrade-form");
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
           event.preventDefault();
           const values = ui.serialize(form);
           const result = ISHARA.validate(values, {
@@ -109,10 +109,11 @@
           });
           if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
           try {
-            VER.submitRoleUpgrade(ctx.user.user_id, {
+            await requestRoleUpgrade({
               qualification_document_reference: values.qualification_document_reference,
               specialty: values.specialty
             });
+            await syncVerificationData();  // show the saved request
             ui.toast({ type: "success", title: "Request submitted", message: "The admin team will review your teaching qualification." });
             close();
             ctx.refresh();
