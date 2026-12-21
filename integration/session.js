@@ -71,6 +71,10 @@
       integ.registerAuthHooks({
         logout: function () {
           clearSession();
+          // End the PHP session too (keepalive lets it finish during the redirect)
+          fetch("../../api/users.php?action=logout", {
+            method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true
+          }).catch(function () {});
           window.location.replace(LOGIN_URL);
           return { status: "signed-out" };
         }

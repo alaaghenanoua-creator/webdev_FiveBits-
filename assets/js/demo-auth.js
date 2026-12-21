@@ -1,69 +1,117 @@
+
 /* ============================================================
-   ISHARA — DEMO AUTHENTICATION (front-end simulation only)
-   ------------------------------------------------------------
-   This file stands in for the real sign-in API.
-     - It is the ONLY place passwords exist.
-     - It is loaded by the login page only (never by dashboards).
-     - Passwords are plain text because this is a throwaway demo.
+   ISHARA — demo account helper
+
+   Lists the sample accounts shown on the login page and gives
+   the path of each dashboard. Sign-in itself is done by
+   api/users.php. Remove the demo panel before real use.
    ============================================================ */
+
 (function () {
   "use strict";
-  // user_id values match ishara/data/users-data.js.
-  // `dashboard` is the folder name inside ishara/dashboards/.
-  var ACCOUNTS = [
-    { user_id: "cust-001", full_name: "Amina Yusuf",  email: "amina.yusuf@example.com",          password: "Customer@123",    dashboard: "customer",            label: "Customer" },
-    { user_id: "inter-001", full_name: "Daniel Mwangi", email: "daniel.mwangi@example.com",        password: "Interpreter@123", dashboard: "interpreter",         label: "Interpreter" },
-    { user_id: "teach-001", full_name: "Sara Haddad", email: "sara.haddad@example.com",          password: "Teacher@123",     dashboard: "teacher",             label: "Teacher" },
-    { user_id: "inter-002", full_name: "Karim Nasser", email: "karim.nasser@example.com",         password: "InterTeach@123",  dashboard: "interpreter-teacher", label: "Interpreter-Teacher" },
-    { user_id: "serv-001", full_name: "Layla Trabelsi",  email: "layla.trabelsi@bridgeaccess.example", password: "Provider@123", dashboard: "service-provider",    label: "Service Provider" },
-    { user_id: "admin-001", full_name: "Nadia Ferchichi", email: "nadia.ferchichi@ishara.example",   password: "Admin@123",       dashboard: "admin",               label: "Admin" },
 
-    // Extra sample accounts (some are still pending verification)
-    { user_id: "cust-002", full_name: "Marc Lefevre",  email: "marc.lefevre@example.com",         password: "Customer@123",    dashboard: "customer",            label: "Customer 2" },
-    { user_id: "cust-003", full_name: "Emna Trabelsi",  email: "emna.trabelsi@example.com",        password: "Customer@123",    dashboard: "customer",            label: "Customer 3" },
-    { user_id: "inter-003", full_name: "Salma Bouazizi", email: "salma.bouazizi@example.com",       password: "Interpreter@123", dashboard: "interpreter",         label: "Interpreter (pending)" },
-    { user_id: "teach-003", full_name: "Omar Kacem", email: "omar.kacem@example.com",           password: "Teacher@123",     dashboard: "teacher",             label: "Teacher (pending)" },
-    { user_id: "serv-002", full_name: "Nizar Ben Amor",  email: "nizar.benamor@handspeak.example",  password: "Provider@123",    dashboard: "service-provider",    label: "Provider (pending)" }
+  // ----------------------------------------------------------
+  // 1. PREDEFINED DEMO ACCOUNTS
+  // ----------------------------------------------------------
+  // This array acts like a fake database of example users.
+  //
+  // Each object represents one account.
+  //
+  // user_id     = unique identifier of the user
+  // full_name  = user's name
+  // email      = login email
+  // password   = demo password
+  // dashboard  = dashboard folder/type used after login
+  // label      = readable name used in the demo accounts panel
+
+  var ACCOUNTS = [
+    { user_id: "cust-001", full_name: "Amina Yusuf", email: "amina.yusuf@example.com", password: "Customer@123", dashboard: "customer", label: "Customer" },
+    { user_id: "inter-001", full_name: "Daniel Mwangi", email: "daniel.mwangi@example.com", password: "Interpreter@123", dashboard: "interpreter", label: "Interpreter" },
+    { user_id: "teach-001", full_name: "Sara Haddad", email: "sara.haddad@example.com", password: "Teacher@123", dashboard: "teacher", label: "Teacher" },
+    { user_id: "inter-002", full_name: "Karim Nasser", email: "karim.nasser@example.com", password: "InterTeach@123", dashboard: "interpreter-teacher", label: "Interpreter-Teacher" },
+    { user_id: "serv-001", full_name: "Layla Trabelsi", email: "layla.trabelsi@bridgeaccess.example", password: "Provider@123", dashboard: "service-provider", label: "Service Provider" },
+    { user_id: "admin-001", full_name: "Nadia Ferchichi", email: "nadia.ferchichi@ishara.example", password: "Admin@123", dashboard: "admin", label: "Admin" },
+
+    // Additional sample accounts.
+    // Some of these accounts are used to simulate pending verification.
+    { user_id: "cust-002", full_name: "Marc Lefevre", email: "marc.lefevre@example.com", password: "Customer@123", dashboard: "customer", label: "Customer 2" },
+    { user_id: "cust-003", full_name: "Emna Trabelsi", email: "emna.trabelsi@example.com", password: "Customer@123", dashboard: "customer", label: "Customer 3" },
+    { user_id: "inter-003", full_name: "Salma Bouazizi", email: "salma.bouazizi@example.com", password: "Interpreter@123", dashboard: "interpreter", label: "Interpreter (pending)" },
+    { user_id: "teach-003", full_name: "Omar Kacem", email: "omar.kacem@example.com", password: "Teacher@123", dashboard: "teacher", label: "Teacher (pending)" },
+    { user_id: "serv-002", full_name: "Nizar Ben Amor", email: "nizar.benamor@handspeak.example", password: "Provider@123", dashboard: "service-provider", label: "Provider (pending)" }
   ];
 
-  var DASHBOARDS = ["customer", "interpreter", "teacher", "interpreter-teacher", "service-provider", "admin"];
 
-  // Path from the site root (login.html) to a dashboard
+  // ----------------------------------------------------------
+  // 2. ALLOWED DASHBOARDS
+  // ----------------------------------------------------------
+  // This array contains the names of dashboards that exist.
+  //
+  // We use it later to make sure we don't generate a URL
+  // for an unknown or invalid dashboard name.
+
+  var DASHBOARDS = [
+    "customer",
+    "interpreter",
+    "teacher",
+    "interpreter-teacher",
+    "service-provider",
+    "admin"
+  ];
+
+
+  // ----------------------------------------------------------
+  // 3. GENERATE A DASHBOARD URL
+  // ----------------------------------------------------------
+  // Receives a dashboard name, for example "customer".
+  //
+  // Returns the path to that dashboard's HTML file.
+  // If the name isn't in our allowed list, returns null.
+
   function dashboardUrl(dashboard) {
+
+    // indexOf() searches the array for the given value.
+    // If it doesn't find it, it returns -1.
+    //
+    // So if dashboard isn't allowed, stop and return null.
     if (DASHBOARDS.indexOf(dashboard) === -1) return null;
+
+    // Build the path using string concatenation (+).
+    //
+    // Example:
+    // dashboard = "customer"
+    //
+    // Result:
+    // dashboards/customer/customer.html
     return "dashboards/" + dashboard + "/" + dashboard + ".html";
   }
 
-  // Simulates POST /api/login. Resolves after a short delay like a network call.
-  // Never returns the password.
-  function signIn(email, password) {
-    return new Promise(function (resolve) {
-      setTimeout(function () {
-        var wanted = String(email || "").trim().toLowerCase();
-        var dynamic = [];
-        try { dynamic = JSON.parse(localStorage.getItem("ishara.registeredCredentials") || "[]"); } catch (e) {}
-        var allAccounts = ACCOUNTS.concat(Array.isArray(dynamic) ? dynamic : []);
-        var match = allAccounts.filter(function (a) {
-          return String(a.email || "").toLowerCase() === wanted && a.password === password;
-        })[0];
-        if (!match) { resolve({ ok: false, reason: "invalid_credentials" }); return; }
-        resolve({ ok: true, user_id: match.user_id, dashboard: match.dashboard, full_name: match.full_name || "" });
-      }, 600);
-    });
-  }
 
-  // For the "demo accounts" helper panel on the login page
+  // ----------------------------------------------------------
+  // 4. GET DEMO ACCOUNTS FOR THE LOGIN PAGE
+  // ----------------------------------------------------------
+  // Only fills the demo panel. The real password check happens
+  // on the server, in api/users.php.
+
   function listDemoAccounts() {
-    var dynamic = [];
-    try { dynamic = JSON.parse(localStorage.getItem("ishara.registeredCredentials") || "[]"); } catch (e) {}
-    return ACCOUNTS.concat(Array.isArray(dynamic) ? dynamic : []).map(function (a) {
+    return ACCOUNTS.map(function (a) {
       return { email: a.email, password: a.password, label: a.label };
     });
   }
 
+
+  // ----------------------------------------------------------
+  // 5. MAKE THE FUNCTIONS AVAILABLE TO OTHER JS FILES
+  // ----------------------------------------------------------
+
   window.DemoAuth = {
-    signIn: signIn,
+
+    // Function that constructs the dashboard URL.
     dashboardUrl: dashboardUrl,
+
+    // Function that returns accounts for the demo panel.
     listDemoAccounts: listDemoAccounts
+
   };
-})();
+
+})(); // End of IIFE

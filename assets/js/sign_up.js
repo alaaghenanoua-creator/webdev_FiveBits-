@@ -1,28 +1,10 @@
 /* sign_up.js — role step -> details step inside one card (no page change). */
 var SCRIPT_URL = document.currentScript.src;
-var STORAGE_KEY = 'newAccounts';
-
-function getStored() {
-  try {
-    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-
-function addToList(role, obj) {
-  if (ISHARA.registration && ISHARA.registration.sync) ISHARA.registration.sync();
-}
-
 (function () {
   'use strict';
 
   var form = document.getElementById('details-form');
   if (!form) return;
-
-  var ID_PREFIX = { customer: 'cust', interpreter: 'inter', provider: 'prov', teacher: 'teach' };
 
   var TITLES = {
     customer:    'Your details',
@@ -96,7 +78,11 @@ city.closest('.field').hidden = role === 'teacher';
   });
 
   /* ---------- Validation ---------- */
-  function errorEl(field) { return form.querySelector('[data-error-for="' + field.id + '"]'); }
+  // Look inside the field's own block: three role sections reuse id="gender"
+  function errorEl(field) {
+    var box = field.closest('.field');
+    return box && box.querySelector('[data-error-for="' + field.id + '"]');
+  }
 
   // Checks the type and size of a chosen file
   function fileMessage(field) {
@@ -145,102 +131,17 @@ city.closest('.field').hidden = role === 'teacher';
       function (f) { return !f.matches(':disabled'); });
   }
 
-  /* ---------- Collect the entered info as a new object ---------- */
-  var NUMBERS = ['hourly_rate', 'years_experience'];
-  var LISTS = ['languages', 'service_methods', 'services'];
-
+  /* ---------- Collect the entered info for the API ---------- */
   function buildObject(role) {
-    var obj = { user_id: ID_PREFIX[role] + '-' + Date.now(), created_at: new Date().toISOString() };
-
-    activeFields().concat(Array.from(form.querySelectorAll('textarea:enabled'))).forEach(function (f) {
-      var key = (f.name || f.id).replace('[]', '');
-      // passwords are never written to the data file
-      if (!key || f.type === 'password' || f.id === 'password' || f.dataset.match) return;
-      if (['submit', 'button', 'reset'].indexOf(f.type) !== -1) return;
-      if (f.type === 'radio' && !f.checked) return;
-
-      if (f.type === 'file') {
-        obj[key] = f.files[0] ? f.files[0].name : null;
-      } else if (f.type === 'checkbox') {
-        var several = form.querySelectorAll('[name="' + f.name + '"]').length > 1;
-        if (!several && LISTS.indexOf(key) === -1) { obj[key] = f.checked; return; }
-        obj[key] = obj[key] || [];
-        if (f.checked) obj[key].push(f.value);
-      } else if (f.multiple) {
-        obj[key] = Array.from(f.selectedOptions, function (o) { return o.value; });
-      } else if (LISTS.indexOf(key) !== -1) {
-        obj[key] = f.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
-      } else if (NUMBERS.indexOf(key) !== -1) {
-        obj[key] = f.value.trim() ? Number(f.value) : null;
-      } else {
-        obj[key] = f.value.trim();
-      }
+    var data = { role: role };
+    activeFields().forEach(function (f) {
+      var key = f.name || f.id;
+      if (!key || f.dataset.match) return;               // skips "confirm password"
+      if (f.type === 'file') data[key] = f.files[0] ? f.files[0].name : '';  // file name only
+      else if (f.type === 'password' || f.id === 'password') data[key] = f.value;
+      else data[key] = f.value.trim();
     });
-
-    if ('city' in obj || 'country' in obj) {
-      obj.location = { city: obj.city || '', country: obj.country || '' };
-      if (obj.address) obj.location.address = obj.address;
-      delete obj.city;
-      delete obj.country;
-    }
-    if (role !== 'customer') obj.verification_status = 'pending';
-    return obj;
-  }
-
-  /* ---------- Save the new account ---------- */
-    function duplicateEmailError() {
-    var err = new Error('An account with this email already exists. Please sign in instead.');
-    err.fieldId = 'email';   // tells the submit handler where to show it
-    return err;
-  }
-  function saveAccount(role) {
-    var obj = buildObject(role);
-    var stored = getStored();
-    var credentials = [];
-    try { credentials = JSON.parse(localStorage.getItem('ishara.registeredCredentials') || '[]'); } catch (e) {}
-    if (!Array.isArray(credentials)) credentials = [];
-
-    var emailKey = String(obj.email || "").toLowerCase();
-    var oldIndex = stored.findIndex(function (entry) {
-      return entry && entry.data && String(entry.data.email || "").toLowerCase() === emailKey;
-    });
-    var oldEntry = oldIndex >= 0 ? stored[oldIndex] : null;
-    var hasCredential = credentials.some(function (account) {
-      return String(account.email || "").toLowerCase() === emailKey;
-    });
-    var existsInSeed = (ISHARA.seed && ISHARA.seed.users || []).some(function (user) {
-      return String(user.email || "").toLowerCase() === emailKey && (!oldEntry || user.user_id !== oldEntry.data.user_id);
-    });
-
-    // Older versions saved the profile but did not save a demo credential.
-    // Let that same member complete registration once by choosing a password.
-    if (oldEntry) {
-      if (hasCredential || oldEntry.role !== role) {
-       throw duplicateEmailError();
-      }
-      obj.user_id = oldEntry.data.user_id;
-      obj = oldEntry.data;
-    } else {
-      if (existsInSeed || hasCredential) {
-        throw duplicateEmailError();
-      }
-      stored.push({ role: role, data: obj });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-    }
-
-    // Demo-only credentials are kept separately from public profile data.
-    // A real application must send these to a secure backend instead.
-    credentials.push({
-      user_id: obj.user_id,
-      full_name: obj.name || obj.full_name || obj.organization_name || "Ishara member",
-      email: obj.email,
-      password: form.querySelector('#password').value,
-      dashboard: ({ customer: 'customer', interpreter: 'interpreter', provider: 'service-provider', teacher: 'teacher' })[role],
-      label: ({ customer: 'Customer', interpreter: 'Interpreter', provider: 'Service Provider', teacher: 'Teacher' })[role]
-    });
-    localStorage.setItem('ishara.registeredCredentials', JSON.stringify(credentials));
-    addToList(role, obj);
-    return obj;
+    return data;
   }
 
   /* ---------- Submit ---------- */
@@ -264,46 +165,36 @@ city.closest('.field').hidden = role === 'teacher';
 
     summary.hidden = true;
 
-    try {
-      var created = saveAccount(roleInput.value);
-     // Automatically sign in the newly registered user
-var dashboard = {
-    customer: 'customer',
-    interpreter: 'interpreter',
-    provider: 'service-provider',
-    teacher: 'teacher'
-}[roleInput.value];
+    var button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
 
-sessionStorage.setItem('ishara.session', JSON.stringify({
-    user_id: created.user_id,
-    dashboard: dashboard
-}));
-
-// Redirect directly to the corresponding dashboard
-var DASHBOARDS = {
-    customer: '../../dashboards/customer/customer.html',
-    interpreter: '../../dashboards/interpreter/interpreter.html',
-    provider: '../../dashboards/service-provider/service-provider.html',
-    teacher: '../../dashboards/teacher/teacher.html'
-};
-
-window.location.href = new URL(
-    DASHBOARDS[roleInput.value],
-    SCRIPT_URL
-).href;
-        } catch (err) {
-      if (err.fieldId) {
-        var field = document.getElementById(err.fieldId);
-        setError(field, err.message);
+    registerUser(buildObject(roleInput.value)).then(function (user) {
+      cacheSignedInUser(user);
+      sessionStorage.setItem('ishara.session', JSON.stringify({
+        user_id: user.user_id,
+        dashboard: user.dashboard,
+        full_name: user.full_name
+      }));
+      window.location.href = new URL(
+        '../../dashboards/' + user.dashboard + '/' + user.dashboard + '.html',
+        SCRIPT_URL
+      ).href;
+    }).catch(function (error) {
+      button.disabled = false;
+      // Show the server's message under the field it belongs to
+      var field = error.field && activeFields().filter(function (f) {
+        return (f.name || f.id) === error.field;
+      })[0];
+      if (field) {
+        setError(field, error.message);
         summary.textContent = 'Please fix 1 field below.';
-        summary.hidden = false;
         field.focus();
         field.scrollIntoView({ block: 'center' });
-        return;
+      } else {
+        summary.textContent = error.message;
       }
-      console.error(err);
-      alert('Not saved: ' + err.message);   // other failures, e.g. storage is full
-    }
+      summary.hidden = false;
+    });
   });
 
   // Clear a field's error as soon as the user fixes it

@@ -25,11 +25,19 @@ async function apiRequest(url, method = "GET", data = null) {
         return null;
     }
 
-    const result = await response.json();
+    let result;
+    try {
+        result = await response.json();
+    } catch (e) {
+        throw new Error("The server did not answer correctly. Open the site through XAMPP (http://localhost/...).");
+    }
 
     // Handle HTTP errors
     if (!response.ok) {
-        throw new Error(result.error || "Something went wrong");
+        const error = new Error(result.error || "Something went wrong");
+        error.status = response.status;
+        error.field = result.field || null;
+        throw error;
     }
 
     return result;
@@ -145,4 +153,62 @@ async function syncRequestDataToStore() {
     }, "php-requests-loaded");
 
     return { interpreterRequests: results[0], serviceRequests: results[1] };
+}
+
+
+// ======================================
+// USERS: authentication and registration
+// ======================================
+
+const USERS_API = API_BASE + "users.php";
+
+function registerUser(data) {
+    return apiRequest(USERS_API + "?action=register", "POST", data);
+}
+
+function loginUser(email, password, remember) {
+    return apiRequest(USERS_API + "?action=login", "POST", { email, password, remember });
+}
+
+function logoutUser() {
+    return apiRequest(USERS_API + "?action=logout", "POST");
+}
+
+function getCurrentAccount() {
+    return apiRequest(USERS_API + "?action=me");
+}
+
+// Admin only
+function getUsers() {
+    return apiRequest(USERS_API);
+}
+
+function getUser(id) {
+    return apiRequest(USERS_API + "?id=" + encodeURIComponent(id));
+}
+
+// Role upgrades (interpreter -> teacher)
+function getRoleUpgradeRequests() {
+    return apiRequest(USERS_API + "?action=role-upgrades");
+}
+
+function requestRoleUpgrade(data) {
+    return apiRequest(USERS_API + "?action=role-upgrades", "POST", data);
+}
+
+function reviewRoleUpgradeRequest(id, decision, reason) {
+    return apiRequest(USERS_API + "?action=role-upgrades&id=" + encodeURIComponent(id), "PUT", { decision, reason });
+}
+
+// Account verification
+function getVerificationRequests() {
+    return apiRequest(USERS_API + "?action=verifications");
+}
+
+function requestVerification(data) {
+    return apiRequest(USERS_API + "?action=verifications", "POST", data);
+}
+
+function reviewVerificationRequest(id, decision, reason) {
+    return apiRequest(USERS_API + "?action=verifications&id=" + encodeURIComponent(id), "PUT", { decision, reason });
 }

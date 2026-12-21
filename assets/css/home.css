@@ -254,7 +254,7 @@ h1 em, h2 em {
     left: 0;
     right: 0;
     flex-direction: column;
-    gap: 2px;
+    gap: 10px;
     padding: 10px 24px 20px;
     border-bottom: 1px solid var(--line);
     box-shadow: 0 18px 30px rgba(43, 36, 32, .1);
@@ -268,38 +268,51 @@ h1 em, h2 em {
     max-height: 460px;
     padding-block: 10px 20px;
 }
-.mobile-nav a {
+/* Menu links: equal-size boxes with centered text */
+.mobile-nav > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 16px;
+    text-align: center;
     color: var(--ink);
     font-size: 15px;
     font-weight: 800;
     text-decoration: none;
-    padding: 12px 6px;
-    border-bottom: 1px solid var(--line-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    transition: color var(--speed), background var(--speed), border-color var(--speed);
 }
-.mobile-nav > a::after {
-    content: "→";
-    color: var(--line);
-    font-size: 13px;
-    transition: color var(--speed), transform var(--speed);
-}
-.mobile-nav a:hover::after {
-    color: var(--peach-600);
-    transform: translateX(3px);
-}
-.mobile-nav a.active {
+.mobile-nav > a:hover {
     color: var(--peach-700);
+    border-color: var(--peach-300);
 }
+.mobile-nav > a.active {
+    color: var(--peach-700);
+    background: var(--peach-50);
+    border-color: var(--peach-300);
+}
+/* Log in / Sign up: same size as the links, text centered */
 .mobile-nav-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding-top: 16px;
+    padding-top: 10px;
 }
 .mobile-nav-actions .btn {
-    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    text-align: center;
+    border-radius: 12px;
 }
+.mobile-nav-actions .btn-primary { color: #fff; }
+.mobile-nav-actions .btn-outline { color: var(--brand-700); }
 
 /* ============ 3. HERO — HANDMADE PHOTO COLLAGE ============ */
 .hero {
