@@ -10,7 +10,9 @@ async function apiRequest(url, method = "GET", data = null) {
         method: method,
         headers: {
             "Content-Type": "application/json"
-        }
+        },
+        // PHP session cookies are the source of truth for API authorization.
+        credentials: "same-origin"
     };
 
     // Send a body only when data is provided
@@ -138,21 +140,35 @@ async function deleteServiceRequest(id) {
 // This keeps the current synchronous dashboard components working while PHP JSON
 // files remain the source of truth for interpreter and service requests.
 async function syncRequestDataToStore() {
-    const results = await Promise.all([
-        getInterpreterRequests(),
-        getServiceRequests()
+    // Fetch only the request types the signed-in account is allowed to view.
+    // Customers and admins can view both types; professionals fetch only
+    // requests belonging to their own professional role.
+    const account = await getCurrentAccount();
+    const roles = Array.isArray(account.roles) ? account.roles : [];
+    const isAdmin = roles.includes("admin");
+    const isCustomer = roles.includes("customer");
+    const isInterpreter = roles.includes("interpreter");
+    const isServiceProvider = roles.includes("service_provider");
+
+    const [interpreterRequests, serviceRequests] = await Promise.all([
+        (isAdmin || isCustomer || isInterpreter)
+            ? getInterpreterRequests()
+            : Promise.resolve([]),
+        (isAdmin || isCustomer || isServiceProvider)
+            ? getServiceRequests()
+            : Promise.resolve([])
     ]);
 
-    if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
+    if (!Array.isArray(interpreterRequests) || !Array.isArray(serviceRequests)) {
         throw new Error("The request API returned an invalid response.");
     }
 
     ISHARA.store.update(function (db) {
-        db.interpreterRequests = results[0];
-        db.serviceRequests = results[1];
+        db.interpreterRequests = interpreterRequests;
+        db.serviceRequests = serviceRequests;
     }, "php-requests-loaded");
 
-    return { interpreterRequests: results[0], serviceRequests: results[1] };
+    return { interpreterRequests, serviceRequests };
 }
 
 

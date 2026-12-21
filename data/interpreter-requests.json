@@ -223,5 +223,141 @@
         },
         "cancelled_at": null,
         "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2947a045b35",
+        "cust_id": "cust-1797867382231",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-21T16:37:04+01:00",
+        "appointment_datetime": "2026-12-24T13:00:00.000Z",
+        "expected_duration": 60,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Other",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "cancelled",
+        "decision": null,
+        "cancelled_at": "2026-12-21T15:37:43.337Z",
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2947a046a37",
+        "cust_id": "cust-1797867382231",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-21T16:37:04+01:00",
+        "appointment_datetime": "2026-12-24T13:00:00.000Z",
+        "expected_duration": 60,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Other",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "accepted",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b2947bd03fc3",
+        "cust_id": "cust-1797867382231",
+        "inter_id": "inter-002",
+        "created_at": "2026-12-21T16:37:33+01:00",
+        "appointment_datetime": "2026-12-25T13:00:00.000Z",
+        "expected_duration": 30,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Administrative procedures",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b29480e31a65",
+        "cust_id": "cust-1797867382231",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-21T16:38:54+01:00",
+        "appointment_datetime": "2026-12-24T11:00:00.000Z",
+        "expected_duration": 300,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Work & professional",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "pending",
+        "decision": null,
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b29480e32065",
+        "cust_id": "cust-1797867382231",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-21T16:38:54+01:00",
+        "appointment_datetime": "2026-12-24T11:00:00.000Z",
+        "expected_duration": 300,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Work & professional",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "accepted",
+        "decision": {
+            "decision": "accepted",
+            "date": "2026-12-21T18:01:30+01:00",
+            "reason": null,
+            "by": "inter-001"
+        },
+        "cancelled_at": null,
+        "completed_at": null
+    },
+    {
+        "request_id": "ir-6b294e450b955",
+        "cust_id": "cust-003",
+        "inter_id": "inter-001",
+        "created_at": "2026-12-21T17:05:25+01:00",
+        "appointment_datetime": "2027-01-07T09:00:00.000Z",
+        "expected_duration": 120,
+        "service_method": "remote",
+        "location": null,
+        "location_details": null,
+        "online_platform": null,
+        "purpose": "Other",
+        "preferences": {
+            "gender_preference": "no_preference"
+        },
+        "additional_info": "",
+        "status": "accepted",
+        "decision": {
+            "decision": "accepted",
+            "date": "2026-12-21T16:10:13.387Z",
+            "reason": null,
+            "by": "inter-001"
+        },
+        "cancelled_at": null,
+        "completed_at": null
     }
 ]

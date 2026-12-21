@@ -25,8 +25,8 @@ const interpreterId = new URLSearchParams(window.location.search).get('interpret
 
 function findInterpreter(id) {
     if (!id) return null;
-    // The directory pages list everyone in the seed data, so the form must
-    // accept any of them — the approved-only public view is only a fallback.
+    // Seed data may contain unverified professionals; the form displays the
+    // profile but submission is blocked unless the account is approved.
     const list = (ISHARA.seed && ISHARA.seed.interpreters) || [];
     const direct = list.find(function (i) { return i.user_id === id; });
     if (direct) {
@@ -248,31 +248,7 @@ function validateForm() {
     return valid;
 }
 
-// Run the check when "Review request" is pressed (or Enter in a field)
-form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    if (!signedIn || !CUSTOMER_ID) { window.location.href = 'login.html?returnTo=' + encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search); return; }
 
-    if (!interpreter) {
-        alert('No interpreter is selected. Please choose an interpreter first.');
-        return;
-    }
-
-    if (validateForm()) {
-        // Everything is OK -> continue to the review step here
-       if (saveRequest(collectFormData())) {
-    window.location.href = 'dashboards/customer/customer.html#requests';
-} else {
-    alert('Your request could not be saved. Please try again.');
-}
-    } else {
-        // Scroll to the first error so the user sees it
-        const firstError = document.querySelector('.error-message');
-        if (firstError) {
-            firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    }
-});
 
 // "Cancel" empties the form after a confirmation
 form.addEventListener('reset', function (event) {
@@ -419,21 +395,27 @@ form.addEventListener('submit', async function (event) {
         alert('No interpreter is selected. Please choose an interpreter first.');
         return;
     }
+    if (!isVerified(interpreter)) {
+        alert('This interpreter is not currently approved to receive requests. Please choose another interpreter.');
+        return;
+    }
 
     if (validateForm()) {
-
+        const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
+        if (form.dataset.submitting === 'true') return;
+        form.dataset.submitting = 'true';
+        if (submitButton) submitButton.disabled = true;
         const request = collectFormData();
-
-        if (await saveRequest(request)) {
-
-            window.location.href = 'dashboards/customer/customer.html#requests';
-
-        } else {
-
+        try {
+            if (await saveRequest(request)) {
+                window.location.href = 'dashboards/customer/customer.html#requests';
+                return;
+            }
             alert('Your request could not be saved. Please try again.');
-
+        } finally {
+            form.dataset.submitting = 'false';
+            if (submitButton) submitButton.disabled = false;
         }
-
     } else {
 
         const firstError = document.querySelector('.error-message');

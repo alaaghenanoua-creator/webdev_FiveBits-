@@ -1,210 +1,114 @@
-
 <?php
-
 header("Content-Type: application/json; charset=UTF-8");
+header("Cache-Control: no-store");
+require_once __DIR__ . "/request-auth.php";
 
-// Location of the JSON storage file
 $file = __DIR__ . "/../data/service-requests.json";
-
-// Send a JSON response and stop execution
-function answer($status, $data = null) {
-    http_response_code($status);
-
-    if ($data !== null) {
-        echo json_encode($data);
-    }
-
-    exit;
-}
-
-// Read requests from the JSON file
-function loadRequests($file) {
-
-    if (!file_exists($file)) {
-        if (file_put_contents($file, "[]") === false) {
-            throw new Exception("Could not create JSON file");
-        }
-    }
-
-    $data = json_decode(file_get_contents($file), true);
-
-    if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
-        throw new Exception("Invalid JSON storage file");
-    }
-
-    return $data;
-}
-
-// Save requests into the JSON file
-function saveRequests($file, $requests) {
-
-    $json = json_encode($requests, JSON_PRETTY_PRINT);
-
-    if ($json === false) {
-        throw new Exception("Could not encode JSON data");
-    }
-
-    $result = file_put_contents($file, $json, LOCK_EX);
-
-    if ($result === false) {
-        throw new Exception("Could not save requests");
-    }
-}
-
-// Validate submitted request information
-function validateRequest($request) {
-
-    $required = [
-        "cust_id",
-        "serv_id",
-        "requested_datetime",
-        "service_method",
-        
-
-    ];
-
-    foreach ($required as $field) {
-
-        if (!isset($request[$field]) ||
-            trim((string)$request[$field]) === "") {
-
-            throw new InvalidArgumentException("$field is required");
-        }
-    }
-
-    // Check the service method
-    if (!in_array($request["service_method"], ["remote", "on-site"])) {
-        throw new InvalidArgumentException("Invalid service method");
-    }
-
-    // Check the requested date and time
-    if (strtotime($request["requested_datetime"]) === false) {
-        throw new InvalidArgumentException("Invalid requested date and time");
-    }
-}
-
-// Read the HTTP method
 $method = $_SERVER["REQUEST_METHOD"];
-
-// ID is provided through ?id=...
 $id = $_GET["id"] ?? null;
 
 try {
+    $user = requestApiCurrentUser();
+    // Shared lock for reads; exclusive lock for create/update/delete prevents lost updates.
+    $storageLock = requestApiLock($file, $method !== "GET");
+    $requests = requestApiLoadJson($file);
 
-    // Load existing requests
-    $requests = loadRequests($file);
-
-    // GET: retrieve all requests or one request
     if ($method === "GET") {
-
-        if ($id === null) {
-            answer(200, $requests);
+        if (
+            !requestApiHasRole($user, "admin") &&
+            !requestApiHasRole($user, "customer") &&
+            !requestApiHasRole($user, "service_provider")
+        ) {
+            requestApiAnswer(403, ["error" => "You cannot view service requests."]);
         }
 
-        foreach ($requests as $request) {
+        $visible = array_values(array_map(function ($request) use ($user) {
+            return requestApiProtectVisibleRecord($request, $user, "serv_id");
+        }, array_filter($requests, function ($request) use ($user) {
+            return requestApiVisibleTo($request, $user, "serv_id");
+        })));
 
-            if (($request["request_id"] ?? null) === $id) {
-                answer(200, $request);
-            }
+        if ($id === null) requestApiAnswer(200, $visible);
+
+        foreach ($visible as $request) {
+            if (($request["request_id"] ?? null) === $id) requestApiAnswer(200, $request);
         }
-
-        answer(404, ["error" => "Request not found"]);
+        requestApiAnswer(404, ["error" => "Request not found."]);
     }
 
-    // Check supported methods
-    if (!in_array($method, ["POST", "PUT", "DELETE"])) {
-
+    if (!in_array($method, ["POST", "PUT", "DELETE"], true)) {
         header("Allow: GET, POST, PUT, DELETE");
-
-        answer(405, ["error" => "Method not allowed"]);
+        requestApiAnswer(405, ["error" => "Method not allowed."]);
     }
 
-    // Read JSON data (POST and PUT only)
-    $input = [];
-
-    if ($method === "POST" || $method === "PUT") {
-
-        $input = json_decode(file_get_contents("php://input"), true);
-
-        if (!is_array($input) ||
-            json_last_error() !== JSON_ERROR_NONE) {
-
-            throw new InvalidArgumentException("Invalid JSON input");
-        }
-    }
-
-    // POST: create a new service request
     if ($method === "POST") {
+        requestApiRequireCustomer($user);
+        $input = requestApiInput();
 
-        validateRequest($input);
+        if (!isset($input["serv_id"]) || trim((string)$input["serv_id"]) === "") {
+            requestApiAnswer(400, ["error" => "serv_id is required."]);
+        }
+        requestApiValidateCommon($input);
+        // The server chooses duration from the current provider seed instead
+        // of trusting a duration supplied by the browser.
+        requestApiRequireApprovedProfessional($input["serv_id"], "service_provider");
+        requestApiValidateProfessionalMethod($input["serv_id"], $input["service_method"]);
+        $duration = requestApiProfessionalSlotDuration($input["serv_id"]);
+        $start = requestApiValidateAppointment($input["requested_datetime"], $duration);
+        requestApiAssertBookingCapacity($requests, "serv_id", $input["serv_id"], $user["user_id"], $start, $duration);
+        $input["expected_duration"] = $duration;
+        if (isset($input["additional_info"]) && (!is_string($input["additional_info"]) || strlen($input["additional_info"]) > 2000)) {
+            requestApiAnswer(400, ["error" => "Additional information must be text no longer than 2000 characters."]);
+        }
 
-        $input["request_id"] = "sr-" . uniqid();
-        $input["created_at"] = date("c");
-        $input["status"] = "pending";
-        $input["decision"] = null;
-        $input["cancelled_at"] = null;
-        $input["completed_at"] = null;
+        unset($input["request_id"], $input["cust_id"], $input["created_at"], $input["status"],
+            $input["decision"], $input["cancelled_at"], $input["completed_at"]);
+        $record = $input;
+        $record["request_id"] = "sr-" . bin2hex(random_bytes(6));
+        $record["cust_id"] = $user["user_id"];
+        $record["created_at"] = date("c");
+        $record["status"] = "pending";
+        $record["decision"] = null;
+        $record["cancelled_at"] = null;
+        $record["completed_at"] = null;
 
-        // Add the new request
-        $requests[] = $input;
-
-        saveRequests($file, $requests);
-
-        answer(201, $input);
+        $requests[] = $record;
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(201, $record);
     }
 
-    // Find the request index for PUT and DELETE
     $index = -1;
-
     if ($id !== null) {
-
         foreach ($requests as $i => $request) {
-
             if (($request["request_id"] ?? null) === $id) {
                 $index = $i;
                 break;
             }
         }
     }
+    if ($index === -1) requestApiAnswer(404, ["error" => "Request not found."]);
 
-    if ($index === -1) {
-        answer(404, ["error" => "Request not found"]);
-    }
-
-    // PUT: update an existing request
     if ($method === "PUT") {
-
-        $updated = array_merge($requests[$index], $input);
-
-        validateRequest($updated);
-
-        // Keep the original ID
-        $updated["request_id"] = $requests[$index]["request_id"];
-
-        $requests[$index] = $updated;
-
-        saveRequests($file, $requests);
-
-        answer(200, $updated);
+        if (!requestApiVisibleTo($requests[$index], $user, "serv_id")) {
+            requestApiAnswer(404, ["error" => "Request not found."]);
+        }
+        $requests[$index] = requestApiUpdateRecord($requests, $index, $user, "serv_id");
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(200, $requests[$index]);
     }
 
-    // DELETE: remove a request
     if ($method === "DELETE") {
-
+        $record = $requests[$index];
+        if (!requestApiHasRole($user, "admin") &&
+            !(requestApiHasRole($user, "customer") && ($record["cust_id"] ?? null) === $user["user_id"])) {
+            requestApiAnswer(403, ["error" => "You cannot delete this request."]);
+        }
         array_splice($requests, $index, 1);
-
-        saveRequests($file, $requests);
-
-        answer(204);
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(204);
     }
-
-} catch (InvalidArgumentException $e) {
-
-    answer(400, ["error" => $e->getMessage()]);
-
-} catch (Exception $e) {
-
-    answer(500, ["error" => $e->getMessage()]);
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    requestApiAnswer(500, ["error" => "The request could not be completed."]);
 }
-
 ?>

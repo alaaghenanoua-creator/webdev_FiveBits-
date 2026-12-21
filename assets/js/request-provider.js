@@ -17,8 +17,8 @@ const providerId = new URLSearchParams(window.location.search).get('provider');
 
 function findProvider(id) {
     if (!id) return null;
-    // The directory pages list everyone in the seed data, so the form must
-    // accept any of them — the approved-only public view is only a fallback.
+    // Seed data may contain unverified professionals; submission is restricted
+    // to professionals approved by the server.
     const list = (ISHARA.seed && ISHARA.seed.providers) || [];
     const direct = list.find(function (p) { return p.user_id === id; });
     if (direct) return direct;
@@ -195,6 +195,7 @@ function collectFormData() {
         created_at: new Date().toISOString(),
         requested_datetime: new Date(ISHARA.slotStart || dateInput.value + 'T' + timeInput.value).toISOString(),
         service_method: remoteRadio.checked ? 'remote' : 'on-site',
+        expected_duration: Number(ISHARA.slotDurationMinutes) || 60,
         additional_info: infoInput.value.trim(),
         status: 'pending',
         decision: null,
@@ -224,16 +225,28 @@ form.addEventListener('submit',async function (event) {
         alert('No provider is selected. Please choose a provider first.');
         return;
     }
+    if (!isVerified(provider)) {
+        alert('This service provider is not currently approved to receive requests. Please choose another provider.');
+        return;
+    }
 
     if (validateForm()) {
-    const request = collectFormData();
-
-    if (await saveRequest(request)) {
-        window.location.href = 'dashboards/customer/customer.html#requests';
+        const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
+        if (form.dataset.submitting === 'true') return;
+        form.dataset.submitting = 'true';
+        if (submitButton) submitButton.disabled = true;
+        const request = collectFormData();
+        try {
+            if (await saveRequest(request)) {
+                window.location.href = 'dashboards/customer/customer.html#requests';
+                return;
+            }
+            alert('Your request could not be saved. Please try again.');
+        } finally {
+            form.dataset.submitting = 'false';
+            if (submitButton) submitButton.disabled = false;
+        }
     } else {
-        alert('Your request could not be saved. Please try again.');
-    }
-} else {
         // Scroll to the first error so the user sees it
         const firstError = document.querySelector('.error-message');
         if (firstError) {
@@ -251,12 +264,6 @@ form.addEventListener('reset', function (event) {
     // Wait until the browser has reset the values
     setTimeout(clearErrors);
 });
-// "Cancel" goes back to the previous page
-form.addEventListener('reset', function (event) {
-    event.preventDefault();
-    history.back();
-});
-
 // Remove an error as soon as the user fixes the field
 [dateInput, timeInput].forEach(function (input) {
     input.addEventListener('input', function () {

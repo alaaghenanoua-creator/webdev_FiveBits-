@@ -1,209 +1,131 @@
-
 <?php
-
 header("Content-Type: application/json; charset=UTF-8");
+header("Cache-Control: no-store");
+require_once __DIR__ . "/request-auth.php";
 
-// Location of the JSON storage file
 $file = __DIR__ . "/../data/interpreter-requests.json";
-
-// Send a JSON response and stop execution
-function answer($status, $data = null) {
-    http_response_code($status);
-
-    if ($data !== null) {
-        echo json_encode($data);
-    }
-
-    exit;
-}
-
-// Read requests from the JSON file
-function loadRequests($file) {
-
-    if (!file_exists($file)) {
-        if (file_put_contents($file, "[]") === false) {
-            throw new Exception("Could not create JSON file");
-        }
-    }
-
-    $data = json_decode(file_get_contents($file), true);
-
-    if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
-        throw new Exception("Invalid JSON storage file");
-    }
-
-    return $data;
-}
-
-// Save requests into the JSON file
-function saveRequests($file, $requests) {
-
-    $json = json_encode($requests, JSON_PRETTY_PRINT);
-
-    if ($json === false) {
-        throw new Exception("Could not encode JSON data");
-    }
-
-    $result = file_put_contents($file, $json, LOCK_EX);
-
-    if ($result === false) {
-        throw new Exception("Could not save requests");
-    }
-}
-
-// Check the required information
-function validateRequest($request) {
-
-    $required = [
-        "cust_id",
-        "inter_id",
-        "appointment_datetime",
-        "expected_duration",
-        "service_method",
-        "purpose"
-    ];
-
-    foreach ($required as $field) {
-
-        if (!isset($request[$field]) ||
-            trim((string)$request[$field]) === "") {
-
-            throw new InvalidArgumentException("$field is required");
-        }
-    }
-
-    if (!in_array($request["service_method"], ["remote", "on-site"])) {
-        throw new InvalidArgumentException("Invalid service method");
-    }
-
-    if (!is_numeric($request["expected_duration"]) ||
-        $request["expected_duration"] <= 0) {
-
-        throw new InvalidArgumentException("Invalid expected duration");
-    }
-}
-
-// Read the HTTP method
 $method = $_SERVER["REQUEST_METHOD"];
-
-// ID is provided through ?id=...
 $id = $_GET["id"] ?? null;
 
 try {
+    $user = requestApiCurrentUser();
+    // Shared lock for reads; exclusive lock for create/update/delete prevents lost updates.
+    $storageLock = requestApiLock($file, $method !== "GET");
+    $requests = requestApiLoadJson($file);
 
-    // Load existing requests
-    $requests = loadRequests($file);
-
-    // GET: retrieve all requests or one request
     if ($method === "GET") {
-
-        if ($id === null) {
-            answer(200, $requests);
+        if (
+            !requestApiHasRole($user, "admin") &&
+            !requestApiHasRole($user, "customer") &&
+            !requestApiHasRole($user, "interpreter")
+        ) {
+            requestApiAnswer(403, ["error" => "You cannot view interpreter requests."]);
         }
 
-        foreach ($requests as $request) {
+        $visible = array_values(array_map(function ($request) use ($user) {
+            return requestApiProtectVisibleRecord($request, $user, "inter_id");
+        }, array_filter($requests, function ($request) use ($user) {
+            return requestApiVisibleTo($request, $user, "inter_id");
+        })));
 
-            if (($request["request_id"] ?? null) === $id) {
-                answer(200, $request);
+        if ($id === null) requestApiAnswer(200, $visible);
+
+        foreach ($visible as $request) {
+            if (($request["request_id"] ?? null) === $id) requestApiAnswer(200, $request);
+        }
+        requestApiAnswer(404, ["error" => "Request not found."]);
+    }
+
+    if (!in_array($method, ["POST", "PUT", "DELETE"], true)) {
+        header("Allow: GET, POST, PUT, DELETE");
+        requestApiAnswer(405, ["error" => "Method not allowed."]);
+    }
+
+    if ($method === "POST") {
+        requestApiRequireCustomer($user);
+        $input = requestApiInput();
+
+        foreach (["inter_id", "appointment_datetime", "expected_duration", "service_method", "purpose"] as $field) {
+            if (!isset($input[$field]) || trim((string)$input[$field]) === "") {
+                requestApiAnswer(400, ["error" => "$field is required."]);
             }
         }
+        requestApiRequireApprovedProfessional($input["inter_id"], "interpreter");
 
-        answer(404, ["error" => "Request not found"]);
-    }
-
-    // Check supported methods
-    if (!in_array($method, ["POST", "PUT", "DELETE"])) {
-
-        header("Allow: GET, POST, PUT, DELETE");
-
-        answer(405, ["error" => "Method not allowed"]);
-    }
-
-    // Read JSON data (POST and PUT only)
-    $input = [];
-
-    if ($method === "POST" || $method === "PUT") {
-
-        $input = json_decode(file_get_contents("php://input"), true);
-
-        if (!is_array($input) ||
-            json_last_error() !== JSON_ERROR_NONE) {
-
-            throw new InvalidArgumentException("Invalid JSON input");
+        if (!in_array($input["service_method"], ["remote", "on-site"], true)) {
+            requestApiAnswer(400, ["error" => "Invalid service method."]);
         }
+        requestApiValidateProfessionalMethod($input["inter_id"], $input["service_method"]);
+        if (!is_numeric($input["expected_duration"]) || (int)$input["expected_duration"] < 1 || (int)$input["expected_duration"] > 1440) {
+            requestApiAnswer(400, ["error" => "Expected duration must be between 1 and 1440 minutes."]);
+        }
+        $start = requestApiValidateAppointment($input["appointment_datetime"], $input["expected_duration"]);
+        if (!is_string($input["purpose"]) || trim($input["purpose"]) === "") {
+            requestApiAnswer(400, ["error" => "purpose must be non-empty text."]);
+        }
+        if ($input["service_method"] === "on-site") {
+            if (empty($input["location"]) || !is_string($input["location"]) || strlen($input["location"]) > 500 ||
+                !is_array($input["location_details"] ?? null) ||
+                !is_string($input["location_details"]["place_type"] ?? null) ||
+                trim($input["location_details"]["place_type"]) === "") {
+                requestApiAnswer(400, ["error" => "On-site requests require a valid location and place type."]);
+            }
+            $mapLink = $input["location_details"]["map_link"] ?? "";
+            if ($mapLink !== "" && (!is_string($mapLink) || !filter_var($mapLink, FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($mapLink, PHP_URL_SCHEME)), ["http", "https"], true))) {
+                requestApiAnswer(400, ["error" => "The map link must be a valid HTTP or HTTPS URL."]);
+            }
+        }
+        requestApiAssertBookingCapacity($requests, "inter_id", $input["inter_id"], $user["user_id"], $start, (int)$input["expected_duration"]);
+
+        // Never trust identity, status, timestamps, or decision fields sent by the browser.
+        unset($input["request_id"], $input["cust_id"], $input["created_at"], $input["status"],
+            $input["decision"], $input["cancelled_at"], $input["completed_at"]);
+        $record = $input;
+        $record["request_id"] = "ir-" . bin2hex(random_bytes(6));
+        $record["cust_id"] = $user["user_id"];
+        $record["created_at"] = date("c");
+        $record["status"] = "pending";
+        $record["decision"] = null;
+        $record["cancelled_at"] = null;
+        $record["completed_at"] = null;
+
+        $requests[] = $record;
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(201, $record);
     }
 
-    // POST: create a new request
-    if ($method === "POST") {
-
-        validateRequest($input);
-
-        $input["request_id"] = "ir-" . uniqid();
-        $input["created_at"] = date("c");
-        $input["status"] = "pending";
-        $input["decision"] = null;
-        $input["cancelled_at"] = null;
-        $input["completed_at"] = null;
-
-        $requests[] = $input;
-
-        saveRequests($file, $requests);
-
-        answer(201, $input);
-    }
-
-    // Find the request index for PUT and DELETE
     $index = -1;
-
     if ($id !== null) {
-
         foreach ($requests as $i => $request) {
-
             if (($request["request_id"] ?? null) === $id) {
                 $index = $i;
                 break;
             }
         }
     }
+    if ($index === -1) requestApiAnswer(404, ["error" => "Request not found."]);
 
-    if ($index === -1) {
-        answer(404, ["error" => "Request not found"]);
-    }
-
-    // PUT: update an existing request
     if ($method === "PUT") {
-
-        $updated = array_merge($requests[$index], $input);
-
-        validateRequest($updated);
-
-        // Keep the original ID
-        $updated["request_id"] = $requests[$index]["request_id"];
-
-        $requests[$index] = $updated;
-
-        saveRequests($file, $requests);
-
-        answer(200, $updated);
+        if (!requestApiVisibleTo($requests[$index], $user, "inter_id")) {
+            requestApiAnswer(404, ["error" => "Request not found."]);
+        }
+        $requests[$index] = requestApiUpdateRecord($requests, $index, $user, "inter_id");
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(200, $requests[$index]);
     }
 
-    // DELETE: remove a request
     if ($method === "DELETE") {
-
+        $record = $requests[$index];
+        if (!requestApiHasRole($user, "admin") &&
+            !(requestApiHasRole($user, "customer") && ($record["cust_id"] ?? null) === $user["user_id"])) {
+            requestApiAnswer(403, ["error" => "You cannot delete this request."]);
+        }
         array_splice($requests, $index, 1);
-
-        saveRequests($file, $requests);
-
-        answer(204);
+        requestApiSaveJson($file, $requests);
+        requestApiAnswer(204);
     }
-
-} catch (InvalidArgumentException $e) {
-
-    answer(400, ["error" => $e->getMessage()]);
-
-} catch (Exception $e) {
-
-    answer(500, ["error" => $e->getMessage()]);
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    requestApiAnswer(500, ["error" => "The request could not be completed."]);
 }
-
 ?>
