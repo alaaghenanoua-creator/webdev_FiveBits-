@@ -96,6 +96,7 @@
             });
             if (!ok) return;
             try {
+              await reviewVerificationRequest(record.verification_id, "approved", null);  // server first
               VER.reviewAccountVerification(record.verification_id, "approved", null, ctx.user.user_id);
               ui.toast({ type: "success", title: "Account approved", message: "The account is now verified and visible in public data." });
               ctx.refresh();
@@ -118,6 +119,7 @@
             });
             if (!result.confirmed) return;
             try {
+              await reviewVerificationRequest(record.verification_id, "rejected", result.reason);  // server first
               VER.reviewAccountVerification(record.verification_id, "rejected", result.reason, ctx.user.user_id);
               ui.toast({ type: "success", title: "Verification rejected", message: "The applicant was notified with your reason." });
               ctx.refresh();
@@ -468,6 +470,7 @@
             });
             if (!ok) return;
             try {
+              await reviewRoleUpgradeRequest(record.request_id, "approved", null);  // server first
               VER.reviewRoleUpgrade(record.request_id, "approved", null, ctx.user.user_id);
               ui.toast({ type: "success", title: "Teacher role added", message: "The interpreter can now use the interpreter-teacher dashboard." });
               ctx.refresh();
@@ -490,6 +493,7 @@
             });
             if (!result.confirmed) return;
             try {
+              await reviewRoleUpgradeRequest(record.request_id, "rejected", result.reason);  // server first
               VER.reviewRoleUpgrade(record.request_id, "rejected", result.reason, ctx.user.user_id);
               ui.toast({ type: "success", title: "Request rejected", message: "The interpreter was notified with your reason." });
               ctx.refresh();
