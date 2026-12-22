@@ -1,4 +1,4 @@
-const BOOK_URL = "dashboards/customer/customer.html";//refers to book an appointement button 
+const BOOK_URL = "request-provider.html";//refers to book an appointement button 
 
 function createServiceCard(service) {
   const title = document.createElement("h3");
@@ -34,14 +34,16 @@ function createServiceCard(service) {
   return card;
 }
 
-function showProvider() {
+async function showProvider() {
   const id = getId() || (ISHARA.publicData.getAllApprovedServiceProviders()[0] || {}).user_id;//if we didnt find an id we display first provider 
-  const provider = id ? ISHARA.publicData.getServiceProviderById(id) : null;
+    const localProfile = id ? ISHARA.publicData.getServiceProviderById(id) : null;
 
-  if (!provider) {
+  if (!localProfile) {
     notFound();
     return;
   }
+
+  const provider = await loadProfile("api/provider-profile.php", localProfile);
 
   const providerName = provider.organization_name || provider.full_name;
   const place = provider.location || {};
@@ -107,7 +109,7 @@ function showProvider() {
   }
 
 
-  setLink("#book-link", BOOK_URL);
+    setupRequestButton("#book-link", BOOK_URL + "?provider=" + encodeURIComponent(provider.user_id));
 }
 
 showProvider();
