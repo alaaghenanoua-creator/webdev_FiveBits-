@@ -1,0 +1,15 @@
+[
+    {
+        "user_id": "cust-001",
+        "settings": {
+            "notifications": {
+                "request_updates": true,
+                "course_updates": false,
+                "reminders": true,
+                "product_news": false,
+                "email": true,
+                "push": false
+            }
+        }
+    }
+]
