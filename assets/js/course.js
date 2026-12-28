@@ -14,12 +14,20 @@ function createPlanStep(step) {
   return item;
 }
 
-function showCourse() {
+async function showCourse() {
   const util = ISHARA.util;
-
-  const approved = ISHARA.publicData.getApprovedCourses({ futureOnly: false });
+  let approved;
+  try {
+    const response = await fetch(new URL("api/courses.php", document.baseURI));
+    if (!response.ok) throw new Error("Courses unavailable");
+    approved = await response.json();
+    if (!Array.isArray(approved)) throw new Error("Invalid course data");
+  } catch (error) {
+    notFound();
+    return;
+  }
   const id = getId() || (approved[0] || {}).course_id;
-  const course = id ? ISHARA.services.course.getCourseById(id) : null;
+  const course = approved.find(function (item) { return item.course_id === id; }) || null;
 
   if (!course || course.verification_status !== "approved") {
     notFound();

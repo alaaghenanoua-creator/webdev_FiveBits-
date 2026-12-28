@@ -1,6 +1,7 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 header("Cache-Control: no-store");
+require_once __DIR__ . "/notification-functions.php";
 require_once __DIR__ . "/request-auth.php";
 
 $file = __DIR__ . "/../data/service-requests.json";
@@ -74,6 +75,8 @@ try {
 
         $requests[] = $record;
         requestApiSaveJson($file, $requests);
+        uaNotifyRequestEvent($record["serv_id"], "request", "New request",
+            "A customer sent you a new request.", $record["request_id"], "#service-requests");
         requestApiAnswer(201, $record);
     }
 
@@ -94,7 +97,12 @@ try {
         }
         $requests[$index] = requestApiUpdateRecord($requests, $index, $user, "serv_id");
         requestApiSaveJson($file, $requests);
-        requestApiAnswer(200, $requests[$index]);
+        $updated = $requests[$index];
+        $recipient = $updated["status"] === "cancelled" ? $updated["serv_id"] : $updated["cust_id"];
+        $link = $updated["status"] === "cancelled" ? "#service-requests" : "#requests";
+        uaNotifyRequestEvent($recipient, "request", "Request updated",
+            "Your request status is now " . $updated["status"] . ".", $updated["request_id"], $link);
+        requestApiAnswer(200, $updated);
     }
 
     if ($method === "DELETE") {

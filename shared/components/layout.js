@@ -400,7 +400,12 @@
     currentRoute = target;
     renderPage();
     if (track !== false) {
-      ISHARA.services.analytics.trackPageView(config.role, currentRoute);
+      const tracked = ISHARA.services.analytics.trackPageView(config.role, currentRoute);
+      if (config.role === "admin" && currentRoute === "overview") {
+        Promise.resolve(tracked).then(refreshAdminAnalytics).then(function () {
+          if (config.role === "admin" && currentRoute === "overview") renderPage({ preserveScroll: true });
+        });
+      }
     }
   }
 
@@ -470,17 +475,26 @@
       });
     }
     if (notifPanel) {
-      notifPanel.addEventListener("click", function (event) {
+      notifPanel.addEventListener("click", async function (event) {
         const markAll = event.target.closest("[data-mark-all-read]");
         if (markAll) {
-          ISHARA.services.notification.markAllRead(user.user_id);
-          renderNotifications();
-          updateBell();
+          try {
+            await saveDashboardNotificationRead();
+            renderNotifications();
+            updateBell();
+          } catch (error) {
+            ui.toast({ type: "error", title: "Could not update notifications", message: error.message });
+          }
           return;
         }
         const item = event.target.closest("[data-notif-id]");
         if (item) {
-          ISHARA.services.notification.markRead(item.getAttribute("data-notif-id"));
+          try {
+            await saveDashboardNotificationRead(item.getAttribute("data-notif-id"));
+          } catch (error) {
+            ui.toast({ type: "error", title: "Could not update notification", message: error.message });
+            return;
+          }
           const link = item.getAttribute("data-notif-link");
           closeNotifications();
           updateBell();
@@ -547,7 +561,22 @@
     });
   }
 
-  function init(options) {
+  async function init(options) {
+    try {
+      await loadDashboardUserData();
+    } catch (error) {
+      const root = document.getElementById("page-root");
+      if (root) {
+        root.replaceChildren();
+        const message = document.createElement("p");
+        message.textContent = "Could not load your account data. " + error.message;
+        const retry = document.createElement("button");
+        retry.textContent = "Retry";
+        retry.addEventListener("click", function () { window.location.reload(); });
+        root.append(message, retry);
+      }
+      return;
+    }
     config = options || {};
     user = ISHARA.integration.getCurrentUser(config.role);
     if (!isAccessAllowed(user)) {

@@ -12,6 +12,20 @@
 }
 
 
+/* Keep uploaded photos the same size as the interpreter appointment avatar. */
+.appointment-person > .avatar {
+  display: block;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  flex: 0 0 48px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
 /* Customer profile cards and form controls */
 .customer-profile-overview { padding: 20px; }
 .customer-profile-kicker {

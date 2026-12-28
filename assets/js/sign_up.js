@@ -144,6 +144,8 @@ city.closest('.field').hidden = role === 'teacher';
     return data;
   }
 
+  var registeredAccount = null;
+
   /* ---------- Submit ---------- */
   form.addEventListener('submit', function (e) {
     e.preventDefault();                      // stay on the page, the data is handled here
@@ -168,7 +170,24 @@ city.closest('.field').hidden = role === 'teacher';
     var button = form.querySelector('button[type="submit"]');
     button.disabled = true;
 
-    registerUser(buildObject(roleInput.value)).then(function (user) {
+    var registration = registeredAccount ? Promise.resolve(registeredAccount) : registerUser(buildObject(roleInput.value));
+    registration.then(async function (user) {
+      registeredAccount = user;
+      if ((user.roles || []).some(function (role) { return ['interpreter', 'teacher', 'service_provider'].includes(role); })) {
+        var records = await getVerificationRequests();
+        var record = records.find(function (r) { return r.user_id === user.user_id && r.status === 'pending'; });
+        if (!record) throw new Error('Verification request not found.');
+        var fileFields = activeFields().filter(function (f) {
+          return f.type === 'file' && (f.name === 'certificate' || f.name === 'national_id');
+        });
+        if (!fileFields.some(function (f) { return f.name === 'certificate'; })) throw new Error('Choose your certificate.');
+        for (var field of fileFields) {
+          var type = field.name === 'national_id' ? 'identity' : 'certificate';
+          var index = (record.submitted_documents || []).findIndex(function (d) { return d.type === type; });
+          if (index < 0 || !field.files[0]) throw new Error('Choose your verification documents.');
+          await uploadVerificationDocument('verification', record.verification_id, field.files[0], index);
+        }
+      }
       cacheSignedInUser(user);
       sessionStorage.setItem('ishara.session', JSON.stringify({
         user_id: user.user_id,
@@ -181,6 +200,11 @@ city.closest('.field').hidden = role === 'teacher';
       ).href;
     }).catch(function (error) {
       button.disabled = false;
+      if (registeredAccount) {
+        summary.hidden = false;
+        summary.textContent = 'Your account was created. Document upload failed. Retry here, or sign in and upload it from Settings. ' + error.message;
+        return;
+      }
       // Show the server's message under the field it belongs to
       var field = error.field && activeFields().filter(function (f) {
         return (f.name || f.id) === error.field;

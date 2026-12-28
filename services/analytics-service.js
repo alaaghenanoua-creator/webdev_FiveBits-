@@ -8,6 +8,7 @@
 
   ISHARA.services = ISHARA.services || {};
 
+  let serverOverview = null;
   const LOCAL_KEY = "ishara.analytics.local.v1";
 
   function readLocal() {
@@ -30,7 +31,12 @@
     list.push({ at: new Date().toISOString(), role: role, route: route });
     while (list.length > 500) list.shift();
     writeLocal(list);
-    return list.length;
+    if (typeof recordDashboardPageView === "function") {
+      return recordDashboardPageView(role, route).catch(function (error) {
+        console.warn("[ISHARA] Could not record dashboard activity.", error);
+      });
+    }
+    return Promise.resolve();
   }
 
   function getLocalStats() {
@@ -79,6 +85,8 @@
   }
 
   ISHARA.services.analytics = {
+    setServerOverview: function (data) { serverOverview = data; },
+    getServerOverview: function () { return serverOverview; },
     LOCAL_KEY: LOCAL_KEY,
     trackPageView: trackPageView,
     getLocalStats: getLocalStats,

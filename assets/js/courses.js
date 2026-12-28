@@ -22,6 +22,12 @@ function getCourseCity(course) {
     return course.city || (course.venue && course.venue.city) || "";
 }
 
+function escapeCourseText(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
+}
+
 // Display courses
 function displayCourses(coursesToDisplay) {
 
@@ -40,8 +46,8 @@ function displayCourses(coursesToDisplay) {
         card.innerHTML = `
             <div class="card-head">
                 <div>
-                    <h3>${course.title}</h3>
-                    <span class="course-type">${course.course_type}</span>
+                    <h3>${escapeCourseText(course.title)}</h3>
+                    <span class="course-type">${escapeCourseText(course.course_type)}</span>
                 </div>
 
                 ${course.verification_status === "approved"
@@ -50,13 +56,13 @@ function displayCourses(coursesToDisplay) {
             </div>
 
             <div class="card-info">
-                <p>${course.description}</p>
-                <p><strong>Instructor:</strong> ${course.creator_user_id}</p>
-                <p><strong>Duration:</strong> ${course.duration} minutes</p>
+                <p>${escapeCourseText(course.description)}</p>
+                <p><strong>Instructor:</strong> ${escapeCourseText(course.creator_user_id)}</p>
+                <p><strong>Duration:</strong> ${escapeCourseText(course.duration)} minutes</p>
                 <p><strong>Price:</strong>
                     ${course.course_type === "free"
                         ? "Free"
-                        : course.price + " " + course.currency}
+                        : escapeCourseText(course.price) + " " + escapeCourseText(course.currency)}
                 </p>
             </div>
 

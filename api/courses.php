@@ -1,228 +1,174 @@
-
 <?php
-// Return all responses in JSON format.
-header("Content-Type: application/json; charset=UTF-8");
+require_once __DIR__ . "/user-api-common.php";
+require_once __DIR__ . "/course-qualification-storage.php";
+require_once __DIR__ . "/notification-functions.php";
 
-// Location of the courses JSON file.
-$file = __DIR__ . "/../data/courses.json";
-
-// Send a JSON response with an HTTP status code.
-function answer($status, $data = null) {
-    http_response_code($status);
-
-    if ($data !== null) {
-        echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    }
-
-    exit;
+function coursePublic($course) {
+    $keys = ["course_id", "creator_user_id", "title", "description", "start_datetime", "duration",
+        "course_type", "price", "currency", "verification_status", "level", "delivery", "venue",
+        "seats", "certificate_included", "materials_included", "learn", "plan", "audience", "created_at"];
+    return array_intersect_key($course, array_flip($keys));
 }
 
-// Read courses from the JSON file.
-function loadCourses($file) {
-    if (!file_exists($file)) {
-        file_put_contents($file, "[]", LOCK_EX);
-    }
-
-    $content = file_get_contents($file);
-    $courses = json_decode($content, true);
-
-    if (!is_array($courses)) {
-        answer(500, ["error" => "Invalid courses JSON file."]);
-    }
-
-    return $courses;
+function courseHistory($course) {
+    if (!empty($course["verification_history"]) && is_array($course["verification_history"])) return $course;
+    $decision = $course["admin_decision"] ?? [];
+    $status = $course["verification_status"] ?? "pending";
+    $course["verification_history"] = [[
+        "verification_id" => "cv-" . $course["course_id"],
+        "course_id" => $course["course_id"], "creator_user_id" => $course["creator_user_id"],
+        "submission_date" => substr($course["created_at"] ?? date("c"), 0, 10),
+        "status" => $status, "admin_decision" => $status,
+        "decision_date" => $decision["decision_date"] ?? null,
+        "rejection_reason" => $decision["rejection_reason"] ?? null,
+        "reviewed_by" => $decision["reviewed_by"] ?? null
+    ]];
+    return $course;
 }
 
-// Save courses to the JSON file.
-function saveCourses($file, $courses) {
-    $json = json_encode(
-        $courses,
-        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
-    );
+function coursePending($course) {
+    return ["verification_id" => "cv-" . bin2hex(random_bytes(12)), "course_id" => $course["course_id"],
+        "creator_user_id" => $course["creator_user_id"], "submission_date" => date("Y-m-d"),
+        "status" => "pending", "admin_decision" => "pending", "decision_date" => null,
+        "rejection_reason" => null, "reviewed_by" => null];
+}
 
-    if (file_put_contents($file, $json, LOCK_EX) === false) {
-        answer(500, ["error" => "Could not save courses."]);
+function courseChange($change) {
+    $path = __DIR__ . "/../data/courses.json";
+    $lock = fopen(__DIR__ . "/../data/courses.lock", "c");
+    if (!$lock) throw new RuntimeException("Cannot open course lock");
+    try {
+        if (!flock($lock, LOCK_EX)) throw new RuntimeException("Cannot lock courses");
+        $rows = cqRead("courses");
+        $result = $change($rows);
+        $json = json_encode(array_values($rows), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false || file_put_contents($path, $json, LOCK_EX) === false) throw new RuntimeException("Cannot save courses");
+        return $result;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
 }
 
-// Validate the required course information.
-function validateCourse($course) {
-    $required = [
-        "creator_user_id",
-        "title",
-        "description",
-        "start_datetime",
-        "duration",
-        "course_type"
-    ];
+function courseInput($input, $owner) {
+    $title = trim(is_string($input["title"] ?? null) ? $input["title"] : "");
+    $description = trim(is_string($input["description"] ?? null) ? $input["description"] : "");
+    $start = $input["start_datetime"] ?? "";
+    $timestamp = is_string($start) ? strtotime($start) : false;
+    $duration = $input["duration"] ?? 0;
+    $type = $input["course_type"] ?? "";
+    $price = $input["price"] ?? null;
+    if (strlen($title) < 4 || strlen($title) > 150 || strlen($description) < 20 || strlen($description) > 5000)
+        uaFail(400, "Add a valid title and description.");
+    if ($timestamp === false || $timestamp <= time()) uaFail(400, "Choose a future course start.");
+    if (!is_numeric($duration) || $duration < 15 || $duration > 480) uaFail(400, "Duration must be 15 to 480 minutes.");
+    if (!in_array($type, ["free", "paid"], true) || ($type === "paid" && (!is_numeric($price) || $price <= 0)))
+        uaFail(400, "Choose a valid course type and price.");
+    $doc = cqResolve($owner, $input["qualification_document_reference"] ?? "");
+    if (!$doc) uaFail(400, "Upload or select an available teaching certificate.");
+    return ["title" => $title, "description" => $description, "start_datetime" => $start,
+        "duration" => (int)$duration, "course_type" => $type, "price" => $type === "paid" ? (float)$price : null,
+        "currency" => "DZD", "qualification_document_reference" => $doc["key"]];
+}
 
-    foreach ($required as $field) {
-        if (!isset($course[$field]) || $course[$field] === "") {
-            answer(400, ["error" => "Missing required field: " . $field]);
+$method = $_SERVER["REQUEST_METHOD"] ?? "GET";
+if ($method === "GET" && ($_GET["action"] ?? "") !== "dashboard") {
+    try {
+        $rows = array_values(array_filter(cqRead("courses"), function ($c) {
+            return ($c["verification_status"] ?? "") === "approved" &&
+                (!isset($_GET["creator_user_id"]) || $c["creator_user_id"] === $_GET["creator_user_id"]) &&
+                (!isset($_GET["verification_status"]) || $c["verification_status"] === $_GET["verification_status"]);
+        }));
+        if (isset($_GET["id"])) {
+            foreach ($rows as $c) if ($c["course_id"] === $_GET["id"]) uaRespond(200, coursePublic($c));
+            uaRespond(404, ["error" => "Course not found."]);
         }
-    }
-
-    if (!is_numeric($course["duration"]) || $course["duration"] <= 0) {
-        answer(400, ["error" => "Duration must be greater than zero."]);
-    }
-
-    if (!in_array($course["course_type"], ["free", "paid"], true)) {
-        answer(400, ["error" => "Course type must be free or paid."]);
-    }
-
-    if ($course["course_type"] === "paid") {
-        if (!isset($course["price"]) || !is_numeric($course["price"]) || $course["price"] <= 0) {
-            answer(400, ["error" => "Paid courses must have a positive price."]);
-        }
-    }
-
-    if ($course["course_type"] === "free") {
-        $course["price"] = null;
-    }
-
-    if (strtotime($course["start_datetime"]) === false) {
-        answer(400, ["error" => "Invalid course start date."]);
+        uaRespond(200, array_map("coursePublic", $rows));
+    } catch (Throwable $e) {
+        error_log("Courses: " . $e->getMessage());
+        uaRespond(500, ["error" => "Could not read courses."]);
     }
 }
 
-// Read the HTTP method and current courses.
-$method = $_SERVER["REQUEST_METHOD"];
-$courses = loadCourses($file);
-
-// Read the optional course ID from the URL.
-$id = $_GET["id"] ?? null;
-
-switch ($method) {
-
-    // GET: Retrieve all courses or one course.
-    case "GET":
-
-        if ($id !== null) {
-            foreach ($courses as $course) {
-                if ($course["course_id"] === $id) {
-                    answer(200, $course);
+uaRun(["GET", "POST", "PUT"], function ($method, $user, $input) {
+    $id = $user["user_id"];
+    $roles = $user["roles"] ?? [];
+    $admin = in_array("admin", $roles, true);
+    if ($method === "GET") {
+        $rows = [];
+        foreach (cqRead("courses") as $course) {
+            if ($admin || $course["creator_user_id"] === $id) $rows[] = courseHistory($course);
+            elseif (($course["verification_status"] ?? "") === "approved") $rows[] = coursePublic($course);
+        }
+        return [200, $rows];
+    }
+    if ($method === "PUT" && ($_GET["action"] ?? "") === "review") {
+        if (!$admin) uaFail(403, "Only administrators can review courses.");
+        $decision = $input["decision"] ?? "";
+        $reason = trim(is_string($input["reason"] ?? null) ? $input["reason"] : "");
+        if (!in_array($decision, ["approved", "rejected"], true) || ($decision === "rejected" && $reason === ""))
+            uaFail(400, "Choose a decision and provide a reason for rejection.");
+        $result = courseChange(function (&$rows) use ($id, $decision, $reason) {
+            foreach ($rows as &$course) {
+                $course = courseHistory($course);
+                foreach ($course["verification_history"] as &$review) {
+                    if ($review["verification_id"] !== ($_GET["id"] ?? "")) continue;
+                    if ($review["status"] !== "pending" || $course["verification_status"] !== "pending")
+                        uaFail(409, "This course has already been reviewed.");
+                    if ($decision === "approved" && !cqResolve($course["creator_user_id"], $course["qualification_document_reference"] ?? ""))
+                        uaFail(400, "An uploaded certificate is required before approval.");
+                    $review["status"] = $review["admin_decision"] = $decision;
+                    $review["decision_date"] = date("Y-m-d");
+                    $review["rejection_reason"] = $decision === "rejected" ? substr($reason, 0, 1000) : null;
+                    $review["reviewed_by"] = $id;
+                    $course["verification_status"] = $decision;
+                    $course["admin_decision"] = ["decision" => $decision, "decision_date" => $review["decision_date"],
+                        "rejection_reason" => $review["rejection_reason"], "reviewed_by" => $id];
+                    return $course;
                 }
+                unset($review);
             }
-
-            answer(404, ["error" => "Course not found."]);
+            uaFail(404, "Course review not found.");
+        });
+        uaNotifyRequestEvent($result["creator_user_id"], "verification", "Course " . $decision,
+            $result["title"] . ($decision === "rejected" ? " — " . $reason : " was approved."),
+            $result["course_id"], "#courses");
+        return [200, $result];
+    }
+    if (!in_array("teacher", $roles, true) || ($user["account_status"] ?? "") !== "active" ||
+        ($user["verification_status"] ?? "") !== "approved") uaFail(403, "Only verified teachers can submit courses.");
+    $clean = courseInput($input, $id);
+    $result = courseChange(function (&$rows) use ($method, $id, $clean) {
+        if ($method === "POST") {
+            $course = array_merge($clean, ["course_id" => "c-" . bin2hex(random_bytes(12)),
+                "creator_user_id" => $id, "created_at" => date("c"), "verification_status" => "pending",
+                "admin_decision" => ["decision" => "pending", "decision_date" => null, "rejection_reason" => null, "reviewed_by" => null]]);
+            $course["verification_history"] = [coursePending($course)];
+            $rows[] = $course;
+            return $course;
         }
-
-        // Optional filters.
-        if (isset($_GET["creator_user_id"])) {
-            $courses = array_values(array_filter($courses, function ($course) {
-                return $course["creator_user_id"] === $_GET["creator_user_id"];
-            }));
-        }
-
-        if (isset($_GET["verification_status"])) {
-            $courses = array_values(array_filter($courses, function ($course) {
-                return $course["verification_status"] === $_GET["verification_status"];
-            }));
-        }
-
-        answer(200, $courses);
-        break;
-
-    // POST: Create a new course.
-    case "POST":
-
-        $newCourse = json_decode(file_get_contents("php://input"), true);
-
-        if (!is_array($newCourse)) {
-            answer(400, ["error" => "Invalid JSON input."]);
-        }
-
-        validateCourse($newCourse);
-
-        // Generate a unique course ID.
-        $newCourse["course_id"] = "c-" . uniqid();
-
-        // Add default information.
-        $newCourse["created_at"] = date("c");
-        $newCourse["verification_status"] = "pending";
-        $newCourse["admin_decision"] = [
-            "decision" => "pending",
-            "decision_date" => null,
-            "rejection_reason" => null,
-            "reviewed_by" => null
-        ];
-
-        $courses[] = $newCourse;
-
-        saveCourses($file, $courses);
-
-        answer(201, $newCourse);
-        break;
-
-    // PUT: Update an existing course.
-    case "PUT":
-
-        if ($id === null) {
-            answer(400, ["error" => "Course ID is required."]);
-        }
-
-        $updates = json_decode(file_get_contents("php://input"), true);
-
-        if (!is_array($updates)) {
-            answer(400, ["error" => "Invalid JSON input."]);
-        }
-
-        $found = false;
-
-        foreach ($courses as $index => $course) {
-            if ($course["course_id"] === $id) {
-
-                // Merge new values with existing course information.
-                $updatedCourse = array_merge($course, $updates);
-
-                // Keep the original ID.
-                $updatedCourse["course_id"] = $id;
-
-                validateCourse($updatedCourse);
-
-                $courses[$index] = $updatedCourse;
-                $found = true;
-                break;
+        foreach ($rows as &$course) {
+            if ($course["course_id"] !== ($_GET["id"] ?? "")) continue;
+            if ($course["creator_user_id"] !== $id) uaFail(403, "Access denied.");
+            if ($course["verification_status"] === "approved") uaFail(409, "Approved courses cannot be edited directly.");
+            $course = courseHistory($course);
+            $resubmit = $course["verification_status"] === "rejected";
+            $course = array_merge($course, $clean);
+            if ($resubmit) {
+                $course["verification_status"] = "pending";
+                $course["admin_decision"] = ["decision" => "pending", "decision_date" => null, "rejection_reason" => null, "reviewed_by" => null];
+                array_unshift($course["verification_history"], coursePending($course));
             }
+            return $course;
         }
-
-        if (!$found) {
-            answer(404, ["error" => "Course not found."]);
+        uaFail(404, "Course not found.");
+    });
+    if ($method === "POST" || ($method === "PUT" && $result["verification_status"] === "pending")) {
+        foreach (uaRead("users") as $recipient) {
+            if (!in_array("admin", $recipient["roles"] ?? [], true)) continue;
+            uaNotifyRequestEvent($recipient["user_id"], "verification", "Course verification pending",
+                $result["title"] . " is waiting for review.", $result["course_id"], "#course-verification");
         }
-
-        saveCourses($file, $courses);
-
-        answer(200, $updatedCourse);
-        break;
-
-    // DELETE: Remove a course.
-    case "DELETE":
-
-        if ($id === null) {
-            answer(400, ["error" => "Course ID is required."]);
-        }
-
-        $found = false;
-
-        foreach ($courses as $index => $course) {
-            if ($course["course_id"] === $id) {
-                array_splice($courses, $index, 1);
-                $found = true;
-                break;
-            }
-        }
-
-        if (!$found) {
-            answer(404, ["error" => "Course not found."]);
-        }
-
-        saveCourses($file, $courses);
-
-        answer(200, ["message" => "Course deleted successfully."]);
-        break;
-
-    // Reject unsupported HTTP methods.
-    default:
-        answer(405, ["error" => "Method not allowed."]);
-}
-?>
+    }
+    return [$method === "POST" ? 201 : 200, $result];
+});

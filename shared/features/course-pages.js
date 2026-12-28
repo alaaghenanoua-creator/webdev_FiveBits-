@@ -256,11 +256,12 @@
             help: "Only for paid courses."
           }) +
         '</div>' +
-        ui.field({
-          label: "Teaching qualification document reference", name: "qualification_document_reference", type: "text", required: true, full: true,
-          value: course ? course.qualification_document_reference : (teacher ? teacher.qualification_document_reference : ""),
-          help: "Use the reference of a document already on file. Do not upload private documents in this prototype."
-        }) +
+        '<label class="field field-full"><span class="field-label">Teaching certificate</span>' +
+          '<select name="qualification_document_reference"><option value="">Choose an uploaded certificate</option></select>' +
+          '<span class="field-help" id="qualification-help">Loading available certificates…</span></label>' +
+        '<label class="field field-full"><span class="field-label">Or upload a certificate</span>' +
+          '<input type="file" name="qualification_file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">' +
+          '<span class="field-help">PDF, PNG or JPEG, up to 5 MB.</span></label>' +
         '<div class="form-note field-full">Every course is reviewed by the admin team. Only approved courses become visible in public course discovery. Your account verification and the course review are separate checks.</div>' +
       '</div>' +
     '</form>';
@@ -280,15 +281,34 @@
         const submit = root.querySelector("#course-submit");
         const priceField = root.querySelector("#price-field");
 
+        const qualification = form.elements.qualification_document_reference;
+        const help = root.querySelector("#qualification-help");
+        getCourseQualifications(ctx.user.user_id).then(function (docs) {
+          docs.forEach(function (doc) {
+            qualification.add(new Option(doc.name + " · " + doc.reference, doc.key));
+          });
+          if (course) {
+            const ref = course.qualification_document_reference;
+            const match = docs.find(function (doc) { return doc.key === ref || doc.reference === ref; });
+            if (match) qualification.value = match.key;
+          }
+          help.textContent = docs.length ? "Select a certificate already on file or upload a new one." :
+            "No teaching certificate is on file. Upload one below.";
+        }).catch(function () {
+          help.textContent = "Could not load certificates. You can upload a new one.";
+        });
+
         form.querySelectorAll('[name="course_type"]').forEach(function (input) {
           input.addEventListener("change", function () {
             if (priceField) priceField.hidden = input.value !== "paid" || !input.checked;
           });
         });
 
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
           event.preventDefault();
           const values = ui.serialize(form);
+          const file = form.elements.qualification_file.files[0];
+          if (file) values.qualification_document_reference = "upload-pending";
           const result = ISHARA.validate(values, {
             title: [ISHARA.validators.required("Add a course title."), ISHARA.validators.minLength(4, "Use at least 4 characters.")],
             description: [ISHARA.validators.required("Add a short description."), ISHARA.validators.minLength(20, "Use at least 20 characters.")],
@@ -302,6 +322,11 @@
           submit.disabled = true;
           submit.classList.add("is-loading");
           try {
+            if (file) {
+              if (file.size > 5 * 1024 * 1024) throw new Error("Certificate must be at most 5 MB.");
+              const uploaded = await uploadCourseQualification(file);
+              values.qualification_document_reference = uploaded.key;
+            }
             const payload = {
               title: values.title,
               description: values.description,
@@ -313,14 +338,16 @@
               qualification_document_reference: values.qualification_document_reference
             };
             if (editing) {
-              COURSE.updateCourse(course.course_id, payload, { resubmit: isRejected || !!resubmit });
+              await updateCourse(course.course_id, payload);
+              await syncDashboardCourses();
               ui.toast({
                 type: "success",
                 title: isRejected ? "Course resubmitted" : "Course updated",
                 message: isRejected ? "The admin team will review the updated course." : "Your changes were saved."
               });
             } else {
-              COURSE.createCourse(payload, ctx.user.user_id);
+              await createCourse(payload);
+              await syncDashboardCourses();
               ui.toast({ type: "success", title: "Course submitted", message: "Your course is now waiting for admin verification." });
             }
             close();

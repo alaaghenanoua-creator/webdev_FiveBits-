@@ -296,7 +296,7 @@ REQ.markServiceRequestCompleted(id, ctx.user.user_id);
       onMount: function (root, close) {
         const form = root.querySelector("#service-form");
         const submit = root.querySelector("#service-submit");
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
           event.preventDefault();
           const values = ui.serialize(form);
           const result = ISHARA.validate(values, {
@@ -533,7 +533,7 @@ REQ.markServiceRequestCompleted(id, ctx.user.user_id);
       const preview = root.querySelector("#org-avatar-preview");
       C.bindImageUpload(root.querySelector("#org-picture-input"), hidden, preview);
 
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
@@ -545,7 +545,7 @@ REQ.markServiceRequestCompleted(id, ctx.user.user_id);
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
         try {
-          PROFILE.updateProvider(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "service_provider", {
             organization_name: values.organization_name,
             service_type: values.service_type,
             operator_name: values.operator_name,

@@ -169,7 +169,7 @@
           metaLine("user", upcoming.other_name);
         next = nextCard({
           badge: upcoming.status,
-          avatar: ui.avatar(person, 44),
+          avatar: ui.avatar(person, 48, "appointment-avatar"),
           title: upcoming.title,
           subtitle: upcoming.subtitle,
           meta: meta,
@@ -534,8 +534,8 @@
       const visitors = Math.round((day.unique_visitors / max) * 100);
       return '<div class="chart-col" title="' + esc(day.date) + ': ' + day.page_visits + ' visits">' +
         '<div class="chart-pair">' +
-          '<div class="chart-bar" style="height:' + Math.max(visits, 3) + '%"></div>' +
-          '<div class="chart-bar is-secondary" style="height:' + Math.max(visitors, 3) + '%"></div>' +
+          '<div class="chart-bar" style="height:' + visits + '%"></div>' +
+          '<div class="chart-bar is-secondary" style="height:' + visitors + '%"></div>' +
         '</div>' +
         '<span class="chart-label">' + esc(day.date.slice(8, 10)) + '</span>' +
       '</div>';
@@ -546,22 +546,21 @@
 
   function admin(ctx) {
     function render() {
-      const users = ISHARA.services.user.getSummary();
-      const pending = ISHARA.services.verification.getPendingCounts();
-      const courses = {
-        total: COURSE.getAllCourses().length,
-        approved: COURSE.getAllCourses().filter(function (c) { return c.verification_status === "approved"; }).length,
-        rejected: COURSE.getAllCourses().filter(function (c) { return c.verification_status === "rejected"; }).length
-      };
-      const demo = ISHARA.services.analytics.getDemoAnalytics();
-      const local = ISHARA.services.analytics.getLocalStats();
-      const platform = ISHARA.services.analytics.getPlatformStats();
-      const history = ISHARA.services.verification.getHistory({}).slice(0, 5);
-
+      const data = ISHARA.services.analytics.getServerOverview();
+      if (!data) {
+        return ui.pageHeader({ eyebrow: "Admin dashboard", title: "Overview", description: "Platform analytics." }) +
+          '<div class="form-note mt-4">Analytics could not be loaded. <button class="btn btn-secondary btn-sm" data-retry-analytics>Retry</button></div>';
+      }
+      const users = data.users;
+      const pending = data.pending;
+      const courses = data.courses;
+      const demo = data.activity;
+      const platform = { requests: data.requests, verification: data.decisions };
+      const history = data.history;
       return ui.pageHeader({
         eyebrow: "Admin dashboard",
         title: "Overview",
-        description: "Platform health, verification queues and recent administrative activity. Traffic figures below are clearly marked sample analytics."
+        description: "Platform health, verification queues and shared dashboard activity."
       }) +
       statRow([
         { label: "Total accounts", value: users.total, hint: "Registered identities", icon: "users", tone: "brand" },
@@ -595,20 +594,16 @@
         }) +
         ui.card({
           title: "Website activity",
-          subtitle: "Sample analytics for the frontend prototype.",
-          actions: '<span class="badge badge-pending badge-no-dot">Sample data</span>',
+          subtitle: "Signed-in dashboard activity over the last 12 days.",
+          actions: '<span class="badge badge-accepted badge-no-dot">Server data</span>',
           body: '<div class="row between mb-2">' +
               '<div><div class="kpi-line"><strong>' + (demo ? demo.totals.page_visits : "—") + '</strong><span>page visits</span></div>' +
-                '<div class="xs faint">' + (demo ? demo.period_days + "-day sample" : "") + '</div></div>' +
+                '<div class="xs faint">' + (demo ? demo.period_days + "-day period" : "") + '</div></div>' +
               '<div><div class="kpi-line"><strong>' + (demo ? demo.totals.unique_visitors : "—") + '</strong><span>visitors</span></div>' +
-                '<div class="xs faint">sample dataset</div></div>' +
+                '<div class="xs faint">distinct accounts</div></div>' +
             '</div>' +
             chartHtml(demo) +
-            '<div class="form-note mt-3">These numbers are seeded demonstration data, not real measurements. <strong>' + local.total + '</strong> page views have been measured locally in this browser.</div>' +
-            '<div class="row between mt-3">' +
-              '<span class="xs faint">Local page views (this browser)</span>' +
-              '<strong class="small">' + local.total + ' · today ' + local.today + '</strong>' +
-            '</div>'
+            '<div class="form-note mt-3">Counts signed-in dashboard page views across browsers. Visitors are distinct accounts in this period.</div>'
         }) +
       '</div>' +
       '<div class="two-col mt-4">' +
@@ -622,7 +617,7 @@
                   const target = C.user(item.target_user_id);
                   return '<tr><td>' + esc(U.fmtDate(item.created_at)) + '</td>' +
                     '<td>' + ui.badge(item.decision) + '</td>' +
-                    '<td><strong>' + esc(target ? target.full_name : item.target_user_id) + '</strong>' +
+                    '<td><strong>' + esc(item.target_name || (target ? target.full_name : item.target_user_id)) + '</strong>' +
                     '<div class="cell-sub">' + esc(item.title) + '</div></td></tr>';
                 }).join("") + '</tbody></table></div>'
             : '<p class="small muted">No decisions recorded yet.</p>'
@@ -639,7 +634,14 @@
       '</div>';
     }
 
-    return { title: "Overview", render: render, mount: function () {} };
+    return { title: "Overview", render: render, mount: function (root) {
+      const retry = root.querySelector("[data-retry-analytics]");
+      if (retry) retry.addEventListener("click", async function () {
+        retry.disabled = true;
+        await refreshAdminAnalytics();
+        ctx.refresh();
+      });
+    } };
   }
 
   ISHARA.features.overviews = {

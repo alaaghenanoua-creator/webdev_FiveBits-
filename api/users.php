@@ -18,6 +18,8 @@
 header("Content-Type: application/json; charset=UTF-8");
 header("Cache-Control: no-store");
 
+require_once __DIR__ . "/verification-storage.php";
+
 $dataDir = __DIR__ . "/../data";
 $usersFile = "$dataDir/users.json";
 $upgradesFile = "$dataDir/role-upgrades.json";
@@ -179,6 +181,8 @@ function buildAccount($input) {
         if (!in_array($profile["service"], $services)) throw new ApiError(400, "Invalid service.", "service");
         $documents[] = ["type" => "identity", "name" => "National identity card",
             "reference" => fileName($input, "national_id", "National ID card", ["png", "jpg", "jpeg"])];
+        $documents[] = ["type" => "certificate", "name" => "Interpreter certificate",
+            "reference" => fileName($input, "certificate", "Certificate", ["png", "pdf"])];
     }
     if ($role === "provider") {
         $profile["org"] = text($input, "org", "Organization name", false);
@@ -384,6 +388,16 @@ try {
         throw new ApiError(400, "Decision must be approved or rejected.", "decision");
     }
     $reason = text($input, "reason", "Rejection reason", $decision === "rejected", 500);
+
+    if ($decision === "approved") {
+        $documentKey = $isUpgrade ? "qualification_documents" : "submitted_documents";
+        $documents = $records[$i][$documentKey] ?? [];
+        $hasQualification = $isUpgrade ? vdHasType($documents, "qualification")
+            : vdHasProfessionalDocument($documents, $records[$i]["submission_type"] ?? "");
+        if (!vdAllDocumentsPresent($documents) || !$hasQualification) {
+            throw new ApiError(409, "The applicant must upload the actual documents before approval.");
+        }
+    }
 
     $records[$i]["status"] = $decision;
     $records[$i]["decision_date"] = date("Y-m-d");

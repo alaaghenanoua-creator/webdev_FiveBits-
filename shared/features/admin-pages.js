@@ -24,15 +24,17 @@
     return String(ref).slice(0, 4) + "…" + String(ref).slice(-4);
   }
 
-  function documentsHtml(docs) {
+  function documentsHtml(docs, recordId, kind) {
     return '<div class="stack stack-2">' + (docs || []).map(function (doc) {
+      const link = doc.document_id && recordId
+        ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' +
+          esc(verificationDocumentUrl(kind, recordId, doc.document_id)) + '">View document</a>'
+        : '<span class="badge badge-pending">Upload required</span>';
       return '<div class="info-tile row between">' +
         '<span class="row row-3">' + icon("file-text", 17) +
           '<span><span class="small strong">' + esc(doc.name || doc.type) + '</span>' +
-          '<span class="xs faint" style="display:block">ref ' + esc(maskRef(doc.reference)) + '</span></span>' +
-        '</span>' +
-        '<span class="badge badge-verified badge-no-dot">On file</span>' +
-      '</div>';
+          '<span class="xs faint" style="display:block">' + esc(doc.reference || "") + '</span></span>' +
+        '</span>' + link + '</div>';
     }).join("") + '</div>';
   }
 
@@ -47,35 +49,79 @@
   /* ------------------------------------------------------------
      Account verification
      ------------------------------------------------------------ */
-  function openAccountReview(ctx, record) {
-    const user = C.user(record.user_id);
+  async function openAccountReview(ctx, record) {
+    let user;
+    try {
+      user = await getUser(record.user_id);
+    } catch (error) {
+      ui.toast({ type: "error", title: "Could not load account information", message: error.message });
+      return;
+    }
     const pending = record.status === "pending";
-    const profile = record.submission_type === "interpreter"
+    const currentProfile = record.submission_type === "interpreter"
       ? ISHARA.services.profile.getInterpreter(record.user_id)
       : record.submission_type === "teacher"
         ? ISHARA.services.profile.getTeacher(record.user_id)
         : ISHARA.services.profile.getProvider(record.user_id);
+    // Registration fields live on the account returned by the admin API.
+    // Older sample accounts may only have a profile in the dashboard data.
+    const registration = user.profile || {};
+    const fallback = currentProfile || {};
+    const location = Object.assign({}, fallback.location || {}, registration.location || {});
+    function firstValue() {
+      for (let i = 0; i < arguments.length; i++) {
+        if (arguments[i] !== undefined && arguments[i] !== null) return arguments[i];
+      }
+      return null;
+    }
+    function display(value) { return value === null || value === undefined || value === "" ? "Not provided" : value; }
+    const accountRows = [
+      { label: "Full name", value: display(user.full_name) },
+      { label: "Email", value: display(user.email) },
+      { label: "Phone number", value: display(user.phone) },
+      { label: "Account roles", value: (user.roles || []).map(U.roleLabel).join(", ") || "Not provided" },
+      { label: "Account status", value: display(user.account_status) }
+    ];
+    if (record.submission_type !== "service_provider" || user.gender) {
+      accountRows.push({ label: "Gender", value: display(user.gender) });
+    }
+    if (record.submission_type !== "teacher" || location.city) {
+      accountRows.push({ label: "City", value: display(location.city) });
+    }
+    if (record.submission_type === "interpreter" || record.submission_type === "teacher") {
+      accountRows.push({ label: "Years of experience",
+        value: display(firstValue(registration.experience, registration.years_experience, fallback.years_experience)) });
+    }
+    if (record.submission_type === "interpreter" || record.submission_type === "service_provider") {
+      accountRows.push({ label: record.submission_type === "service_provider" ? "Main domain" : "Main service",
+        value: display(firstValue(registration.service, registration.service_type, fallback.service_type, fallback.main_service)) });
+    }
+    if (record.submission_type === "service_provider") {
+      accountRows.push({ label: "Organization name",
+        value: display(firstValue(registration.org, registration.organization_name, fallback.organization_name)) });
+      accountRows.push({ label: "Street address",
+        value: display(firstValue(registration.address, location.address, fallback.address)) });
+    }
+    if (location.country) accountRows.push({ label: "Country", value: location.country });
+    if (user.created_at) accountRows.push({ label: "Account created", value: U.fmtDateTime(user.created_at) });
     const rows = [
       { label: "Submission type", value: record.submission_type.replace("_", " ") },
       { label: "Submitted", value: U.fmtDate(record.submission_date) },
       { label: "Status", html: ui.badge(record.status) }
     ];
-    if (profile && profile.location) rows.push({ label: "Location", value: (profile.location.city || "") + (profile.location.country ? ", " + profile.location.country : "") });
-    if (profile && profile.organization_name) rows.push({ label: "Organization", value: profile.organization_name });
     if (record.decision_date) rows.push({ label: "Decision date", value: U.fmtDate(record.decision_date) });
+    if (record.reviewed_by) rows.push({ label: "Reviewed by", value: record.reviewed_by });
     if (record.rejection_reason) rows.push({ label: "Rejection reason", value: record.rejection_reason });
 
     const body = '<div class="row row-3 mb-4">' + ui.avatar(user, 48) +
-      '<div><div class="small strong">' + esc(user ? user.full_name : record.user_id) + '</div>' +
-        '<div class="xs faint">' + esc(record.user_id) + ' · ' + esc(record.submission_type.replace("_", " ")) + '</div></div>' +
+      '<div><div class="small strong">' + esc(user.full_name || record.user_id) + '</div>' +
+        '<div class="xs faint">' + esc(record.user_id) + '</div></div>' +
       ui.badge(record.status) +
     '</div>' +
-    ui.detailList(rows) +
+    '<div class="divider-label">Account information</div>' + ui.detailList(accountRows) +
+    '<div class="divider-label">Verification details</div>' + ui.detailList(rows) +
     '<div class="divider-label">Submitted documents</div>' +
-    documentsHtml(record.submitted_documents) +
-    (record.status !== "pending"
-      ? '<div class="form-note mt-3">This submission was reviewed on ' + esc(U.fmtDate(record.decision_date)) + ' by ' + esc(record.reviewed_by || "an administrator") + '.</div>'
-      : '');
+    documentsHtml(record.submitted_documents, record.verification_id, "verification");
 
     ui.openModal({
       title: "Account verification review",
@@ -85,6 +131,14 @@
       footer: reviewFooter(pending, "Approve verification", "Reject verification"),
       onMount: function (root) {
         const approve = root.querySelector("[data-review-approve]");
+        if (approve && (!(record.submitted_documents || []).some(function (doc) {
+          return doc.document_id && (doc.type === "certificate" ||
+            (record.submission_type === "teacher" && doc.type === "qualification") ||
+            (record.submission_type === "service_provider" && doc.type === "organization"));
+        }) || !record.submitted_documents.every(function (doc) { return !!doc.document_id; }))) {
+          approve.disabled = true;
+          approve.title = "The applicant must upload all documents first.";
+        }
         if (approve) {
           approve.addEventListener("click", async function () {
             const ok = await ui.confirm({
@@ -232,7 +286,10 @@
         const review = event.target.closest("[data-review-account]");
         if (review) {
           const record = VER.getAccountVerificationById(review.getAttribute("data-review-account"));
-          if (record) openAccountReview(ctx, record);
+          if (record && !review.disabled) {
+            review.disabled = true;
+            openAccountReview(ctx, record).finally(function () { review.disabled = false; });
+          }
         }
       });
     }
@@ -243,11 +300,27 @@
   /* ------------------------------------------------------------
      Course verification
      ------------------------------------------------------------ */
-  function openCourseReview(ctx, record) {
+  async function openCourseReview(ctx, record) {
     const course = COURSE.getCourseById(record.course_id);
     const creator = C.user(record.creator_user_id);
     const pending = record.status === "pending";
-    const body = '<div class="row row-3 mb-4">' + ui.avatar(creator, 44) +
+    let qualification = null;
+    if (course && course.qualification_document_reference) {
+      try {
+        qualification = await resolveCourseQualification(record.creator_user_id, course.qualification_document_reference);
+      } catch (error) {
+        // Older submissions may have a filename without an uploaded file.
+      }
+    }
+    const url = qualification ? courseQualificationUrl(record.creator_user_id, qualification.key) : "";
+    const certificate = qualification
+      ? '<div class="mt-4"><h3 class="small strong">Teaching certificate</h3>' +
+        (qualification.mime_type === "application/pdf"
+          ? '<iframe title="Teaching certificate" src="' + esc(url) + '" style="width:90px;max-width:100%;height:64px;border:1px solid var(--border,#ddd);border-radius:8px"></iframe>'
+          : '<img alt="Teaching certificate" src="' + esc(url) + '" style="display:block;width:auto;height:auto;max-width:min(72px,100%);max-height:48px;object-fit:contain">') +
+        '<a class="btn btn-secondary btn-sm mt-2" href="' + esc(url) + '" target="_blank" rel="noopener">Open full certificate</a></div>'
+      : '<div class="form-note mt-3">No uploaded certificate is available. Ask the instructor to upload the certificate before approval.</div>';
+    const body = '<div class="row row-3 mb-4">' + ui.avatar(creator, 40) +
       '<div><div class="small strong">' + esc(course ? course.title : "Course") + '</div>' +
         '<div class="xs faint">' + esc(course ? course.course_id.toUpperCase() : "") + ' · by ' + esc(creator ? creator.full_name : record.creator_user_id) + '</div></div>' +
       ui.badge(record.status) +
@@ -259,7 +332,6 @@
       { label: "Course start", value: course ? U.fmtDateTime(course.start_datetime) : "—" },
       { label: "Duration", value: course ? U.durationLabel(course.duration) : "—" },
       { label: "Price", value: course ? (course.course_type === "paid" ? U.money(course.price, course.currency) : "Free") : "—" },
-      { label: "Qualification document", value: course ? maskRef(course.qualification_document_reference) : "—" },
       { label: "Status", html: ui.badge(record.status) },
       ...(record.decision_date ? [{ label: "Decision date", value: U.fmtDate(record.decision_date) }] : []),
       ...(record.rejection_reason ? [{ label: "Rejection reason", value: record.rejection_reason }] : [])
@@ -269,11 +341,15 @@
       title: "Course verification review",
       kicker: record.verification_id.toUpperCase(),
       size: "lg",
-      body: body,
+      body: body + certificate,
       footer: reviewFooter(pending, "Approve course", "Reject course"),
       onMount: function (root) {
         const approve = root.querySelector("[data-review-approve]");
-        if (approve) {
+        if (approve && !qualification) {
+          approve.disabled = true;
+          approve.title = "An uploaded certificate is required.";
+        }
+        if (approve && qualification) {
           approve.addEventListener("click", async function () {
             const ok = await ui.confirm({
               title: "Approve this course?",
@@ -284,7 +360,8 @@
             });
             if (!ok) return;
             try {
-              VER.reviewCourseVerification(record.verification_id, "approved", null, ctx.user.user_id);
+              await reviewCourseOnServer(record.verification_id, "approved", null);
+              await syncDashboardCourses();
               ui.toast({ type: "success", title: "Course approved", message: "The course is now available through the shared public course data." });
               ctx.refresh();
             } catch (error) {
@@ -306,7 +383,8 @@
             });
             if (!result.confirmed) return;
             try {
-              VER.reviewCourseVerification(record.verification_id, "rejected", result.reason, ctx.user.user_id);
+              await reviewCourseOnServer(record.verification_id, "rejected", result.reason);
+              await syncDashboardCourses();
               ui.toast({ type: "success", title: "Course rejected", message: "The instructor was notified with your reason." });
               ctx.refresh();
             } catch (error) {
@@ -435,7 +513,7 @@
   function openRoleUpgradeReview(ctx, record) {
     const user = C.user(record.user_id);
     const pending = record.status === "pending";
-    const body = '<div class="row row-3 mb-4">' + ui.avatar(user, 44) +
+    const body = '<div class="row row-3 mb-4">' + ui.avatar(user, 40) +
       '<div><div class="small strong">' + esc(user ? user.full_name : record.user_id) + '</div>' +
         '<div class="xs faint">' + esc(record.user_id) + ' · requested role: teacher</div></div>' +
       ui.badge(record.status) +
@@ -449,7 +527,7 @@
       ...(record.rejection_reason ? [{ label: "Rejection reason", value: record.rejection_reason }] : [])
     ]) +
     '<div class="divider-label">Submitted qualification documents</div>' +
-    documentsHtml(record.qualification_documents);
+    documentsHtml(record.qualification_documents, record.request_id, "role-upgrade");
 
     ui.openModal({
       title: "Teaching role request",
@@ -459,6 +537,11 @@
       footer: reviewFooter(pending, "Approve and add role", "Reject request"),
       onMount: function (root) {
         const approve = root.querySelector("[data-review-approve]");
+        if (approve && (!(record.qualification_documents || []).some(function (doc) { return doc.type === "qualification" && doc.document_id; }) ||
+          !record.qualification_documents.every(function (doc) { return !!doc.document_id; }))) {
+          approve.disabled = true;
+          approve.title = "The applicant must upload all documents first.";
+        }
         if (approve) {
           approve.addEventListener("click", async function () {
             const ok = await ui.confirm({

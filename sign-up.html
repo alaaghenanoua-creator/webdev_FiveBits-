@@ -13,9 +13,9 @@
 
   <link rel="stylesheet" href="assets/css/sign_up.css">
  
-<script src="assets/js/api.js" defer></script>
+<script src="assets/js/api.js?v=20261224-docs" defer></script>
 <script src="assets/js/auth-bridge.js" defer></script>
-<script src="assets/js/sign_up.js?v=11" defer></script>
+<script src="assets/js/sign_up.js?v=20261224-docs" defer></script>
 <script src="assets/js/public-auth.js" defer></script>
     <link rel="stylesheet" href="assets/css/public-auth.css">
 </head>
@@ -214,6 +214,12 @@
                     <p class="hint" id="i-id-hint">PNG or JPG, maximum 5 MB. Make sure the text is readable.</p>
                     <input type="file" id="i-id" name="national_id" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required aria-describedby="i-id-hint" data-types="png,jpg,jpeg" data-max-mb="5" data-error-required="Upload an image of your national ID card." data-error-file="The ID card must be a PNG or JPG image.">
                     <p class="field-error" data-error-for="i-id" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="i-cert">Interpreter certificate</label>
+                    <p class="hint" id="i-cert-hint">PNG or PDF, maximum 5 MB.</p>
+                    <input type="file" id="i-cert" name="certificate" accept=".png,.pdf,image/png,application/pdf" required aria-describedby="i-cert-hint" data-types="png,pdf" data-max-mb="5" data-error-required="Upload your certificate." data-error-file="The certificate must be a PNG or PDF file.">
+                    <p class="field-error" data-error-for="i-cert" hidden></p>
                   </div>
                 </fieldset>
 

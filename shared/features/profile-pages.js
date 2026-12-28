@@ -27,15 +27,26 @@
   }
 
   function certificateList(certificates, canAdd, ctx) {
-    const list = (certificates || []).map(function (cert) {
+    const items = (certificates || []).slice();
+    // Keep the original sample references visible alongside uploaded files.
+    const seed = ISHARA.seed && (ISHARA.seed.interpreters || []).find(function (p) {
+      return p.user_id === ctx.user.user_id;
+    });
+    ((seed && seed.certificates) || []).forEach(function (cert) {
+      if (!items.some(function (item) { return item.certificate_id === cert.certificate_id; })) items.push(cert);
+    });
+    const list = items.map(function (cert) {
+      const action = cert.document_id
+        ? '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' +
+          esc(profileCertificateUrl(ctx.user.user_id, cert.certificate_id)) + '">View file</a>'
+        : '<span class="badge badge-neutral">Reference only</span>';
       return '<div class="cert-item">' +
         '<span class="cert-icon">' + icon("award", 17) + '</span>' +
         '<div class="grow"><div class="cert-title">' + esc(cert.title) + '</div>' +
-          '<div class="cert-sub">' + esc(cert.issuer) + ' · ' + esc(cert.year) + ' · ref ' + esc(maskRef(cert.document_reference)) + '</div></div>' +
-        '<span class="badge badge-verified">On file</span>' +
-      '</div>';
+          '<div class="cert-sub">' + esc(cert.issuer) + ' · ' + esc(cert.year) + '</div></div>' +
+        action + '</div>';
     }).join("");
-    return '<div class="cert-list">' + (list || '<p class="small muted">No certificates added yet. Certificates are optional during registration and can be added later.</p>') + '</div>' +
+    return '<div class="cert-list">' + (list || '<p class="small muted">No certificates added yet.</p>') + '</div>' +
       (canAdd ? '<div class="mt-4"><button type="button" class="btn btn-secondary btn-sm" data-add-certificate>' + icon("plus", 15) + ' Add certificate</button></div>' : '');
   }
 
@@ -48,32 +59,41 @@
         '<div class="form-grid">' +
           ui.field({ label: "Certificate title", name: "title", type: "text", required: true, full: true }) +
           ui.field({ label: "Issuer", name: "issuer", type: "text", required: true }) +
-          ui.field({ label: "Year", name: "year", type: "number", min: 1980, max: new Date().getFullYear(), value: new Date().getFullYear(), required: true }) +
-          ui.field({ label: "Document reference", name: "document_reference", type: "text", required: true, full: true, help: "Reference of a document already on file. Do not upload private documents in this prototype." }) +
+          ui.field({ label: "Year", name: "year", type: "number", min: 1900, max: new Date().getFullYear() + 1, value: new Date().getFullYear(), required: true }) +
+          '<label class="field field-full">Certificate file (PDF, PNG or JPG, up to 5 MB)' +
+            '<input class="input" type="file" name="document" accept="application/pdf,image/png,image/jpeg" required></label>' +
         '</div>' +
       '</form>',
       footer: '<button type="button" class="btn btn-outline" data-modal-close>Cancel</button>' +
         '<button type="submit" form="certificate-form" class="btn btn-primary">Add certificate</button>',
       onMount: function (root, close) {
         const form = root.querySelector("#certificate-form");
-        form.addEventListener("submit", function (event) {
+        const submit = root.querySelector('[form="certificate-form"]');
+        form.addEventListener("submit", async function (event) {
           event.preventDefault();
+          if (submit.disabled) return;
           const values = ui.serialize(form);
           const result = ISHARA.validate(values, {
             title: [ISHARA.validators.required("Add the certificate title.")],
             issuer: [ISHARA.validators.required("Add the issuer.")],
-            year: [ISHARA.validators.required("Add the year.")],
-            document_reference: [ISHARA.validators.required("Add the document reference.")]
+            year: [ISHARA.validators.required("Add the year.")]
           });
           if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
+          const file = form.querySelector('[name="document"]').files[0];
+          if (!file || file.size > 5 * 1024 * 1024 ||
+              !["application/pdf", "image/png", "image/jpeg"].includes(file.type)) {
+            ui.toast({ type: "error", title: "Choose a PDF, PNG or JPG up to 5 MB." });
+            return;
+          }
+          submit.disabled = true;
           try {
-            PROFILE.addCertificate(ctx.user.user_id, values);
-            ui.toast({ type: "success", title: "Certificate added", message: "The certificate is now part of your interpreter profile." });
+            await uploadProfileCertificate(ctx.user.user_id, values, file);
+            ui.toast({ type: "success", title: "Certificate added", message: "Your certificate was saved." });
             close();
             ctx.refresh();
           } catch (error) {
             ui.toast({ type: "error", title: "Could not add certificate", message: error.message });
-          }
+          } finally { submit.disabled = false; }
         });
       }
     });
@@ -85,6 +105,7 @@
       ui.toast({ type: "info", title: "Request already pending", message: "Your teaching role request is waiting for admin review." });
       return;
     }
+    let pendingRequestId = null;
     ui.openModal({
       title: "Request the teaching role",
       kicker: "Interpreter-Teacher upgrade",
@@ -92,7 +113,8 @@
       body: '<p class="small muted">Your existing interpreter account will receive an additional teaching role after admin approval. No second account is created.</p>' +
         '<form id="role-upgrade-form" class="form mt-4" novalidate>' +
           '<div class="form-grid">' +
-            ui.field({ label: "Teaching qualification document reference", name: "qualification_document_reference", type: "text", required: true, full: true, help: "Reference of a document already on file." }) +
+            '<label class="field field-full">Teaching qualification (PDF or PNG, up to 5 MB)' +
+              '<input type="file" name="qualification_file" accept="application/pdf,image/png" required></label>' +
             ui.field({ label: "Teaching specialty", name: "specialty", type: "text", required: true, full: true, placeholder: "e.g. Medical interpreting" }) +
           '</div>' +
         '</form>',
@@ -104,15 +126,23 @@
           event.preventDefault();
           const values = ui.serialize(form);
           const result = ISHARA.validate(values, {
-            qualification_document_reference: [ISHARA.validators.required("Add the qualification document reference.")],
             specialty: [ISHARA.validators.required("Add your teaching specialty.")]
           });
           if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
+          const file = form.querySelector('[name="qualification_file"]').files[0];
+          if (!file || file.size > 5 * 1024 * 1024) {
+            ui.toast({ type: "error", title: "Choose a PDF or PNG up to 5 MB" });
+            return;
+          }
           try {
-            await requestRoleUpgrade({
-              qualification_document_reference: values.qualification_document_reference,
-              specialty: values.specialty
-            });
+            if (!pendingRequestId) {
+              const record = await requestRoleUpgrade({
+                qualification_document_reference: file.name,
+                specialty: values.specialty
+              });
+              pendingRequestId = record.request_id;
+            }
+            await uploadVerificationDocument("role-upgrade", pendingRequestId, file);
             await syncVerificationData();  // show the saved request
             ui.toast({ type: "success", title: "Request submitted", message: "The admin team will review your teaching qualification." });
             close();
@@ -205,7 +235,7 @@
           '<div class="card-body"><div class="field">' +
             '<label for="customer-picture-input">Choose an image</label>' +
             '<input type="file" id="customer-picture-input" accept="image/*" class="input">' +
-            '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+            '<p class="help-text">Images are resized before saving to your profile.</p>' +
           '</div></div>' +
         '</section>' +
         '<div class="form-actions customer-profile-actions"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>' +
@@ -232,7 +262,7 @@
     function mount(root) {
       const form = root.querySelector("#customer-profile-form");
       C.bindImageUpload(root.querySelector("#customer-picture-input"), form.querySelector('[name="profile_picture"]'), root.querySelector("#profile-avatar-preview"));
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
@@ -241,7 +271,7 @@
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
         try {
-          PROFILE.updateCustomer(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "customer", {
             full_name: values.full_name,
             phone: values.phone,
             location: PROFILE.getCustomer(ctx.user.user_id).location || { city: "", country: "" },
@@ -320,7 +350,7 @@
                 ui.field({ label: "Professional bio", name: "bio", type: "textarea", full: true, rows: 4, value: profile.bio }) +
                 '<div class="field field-full"><span class="field-label">Profile picture</span>' +
                   '<input type="file" id="interpreter-picture-input" accept="image/*" class="input">' +
-                  '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+                  '<p class="help-text">Images are resized before saving to your profile.</p>' +
                 '</div>' +
               '</div>' +
               '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>'
@@ -351,7 +381,7 @@
     function mount(root) {
       const form = root.querySelector("#interpreter-profile-form");
       C.bindImageUpload(root.querySelector("#interpreter-picture-input"), form.querySelector('[name="profile_picture"]'), root.querySelector("#profile-avatar-preview"));
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
@@ -365,7 +395,7 @@
         const methods = Array.from(form.querySelectorAll('[name="service_methods"]:checked')).map(function (el) { return el.value; });
         if (!methods.length) { ui.toast({ type: "error", title: "Choose a service method", message: "Select at least one service method." }); return; }
         try {
-          PROFILE.updateInterpreter(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "interpreter", {
             full_name: values.full_name,
             phone: values.phone,
             location: { city: values.city, country: PROFILE.getInterpreter(ctx.user.user_id).location.country },
@@ -430,7 +460,7 @@
               ui.field({ label: "Teaching bio", name: "bio", type: "textarea", full: true, rows: 4, value: profile.bio }) +
               '<div class="field field-full"><span class="field-label">Profile picture</span>' +
                 '<input type="file" id="teacher-picture-input" accept="image/*" class="input">' +
-                '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+                '<p class="help-text">Images are resized before saving to your profile.</p>' +
               '</div>' +
             '</div>' +
             '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>'
@@ -460,7 +490,7 @@
     function mount(root) {
       const form = root.querySelector("#teacher-profile-form");
       C.bindImageUpload(root.querySelector("#teacher-picture-input"), form.querySelector('[name="profile_picture"]'), root.querySelector("#profile-avatar-preview"));
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
@@ -472,7 +502,7 @@
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
         try {
-          PROFILE.updateTeacher(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "teacher", {
             full_name: values.full_name,
             phone: values.phone,
             location: { city: values.city, country: values.country },
@@ -529,7 +559,7 @@
             ui.field({ label: "Country", name: "country", type: "text", required: true, value: interpreterProfile.location.country }) +
             '<div class="field field-full"><span class="field-label">Profile picture</span>' +
               '<input type="file" id="it-picture-input" accept="image/*" class="input">' +
-              '<p class="help-text">Images are resized and stored only in this browser during the prototype.</p>' +
+              '<p class="help-text">Images are resized before saving to your profile.</p>' +
             '</div>' +
           '</div>' +
           '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save account details</button></div>'
@@ -583,7 +613,7 @@
       const teacherForm = root.querySelector("#it-teacher-form");
       C.bindImageUpload(root.querySelector("#it-picture-input"), common.querySelector('[name="profile_picture"]'), root.querySelector("#profile-avatar-preview"));
 
-      common.addEventListener("submit", function (event) {
+      common.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(common);
         const result = ISHARA.validate(values, {
@@ -592,16 +622,13 @@
         });
         if (!result.valid) { ui.setFormErrors(common, result.errors); return; }
         try {
-          ISHARA.store.update(function (db) {
-            const userRecord = db.users.find(function (u) { return u.user_id === ctx.user.user_id; });
-            userRecord.full_name = values.full_name;
-            userRecord.phone = values.phone;
-            const location = { city: values.city, country: values.country };
-            const interpreter = db.interpreters.find(function (p) { return p.user_id === ctx.user.user_id; });
-            if (interpreter) { interpreter.location = location; if (values.profile_picture) interpreter.profile_picture = values.profile_picture; }
-            const teacher = db.teachers.find(function (p) { return p.user_id === ctx.user.user_id; });
-            if (teacher) { teacher.location = location; if (values.profile_picture) teacher.profile_picture = values.profile_picture; }
-          }, "profile-updated");
+          const patch = {
+            full_name: values.full_name, phone: values.phone,
+            location: { city: values.city, country: values.country },
+            profile_picture: values.profile_picture || null
+          };
+          await saveDashboardProfile(ctx.user.user_id, "interpreter", patch);
+          await saveDashboardProfile(ctx.user.user_id, "teacher", patch);
           ui.toast({ type: "success", title: "Account details saved", message: "Both roles now use the updated identity details." });
           ctx.refresh();
         } catch (error) {
@@ -609,7 +636,7 @@
         }
       });
 
-      interForm.addEventListener("submit", function (event) {
+      interForm.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(interForm);
         const result = ISHARA.validate(values, {
@@ -620,7 +647,7 @@
         const methods = Array.from(interForm.querySelectorAll('[name="service_methods"]:checked')).map(function (el) { return el.value; });
         if (!methods.length) { ui.toast({ type: "error", title: "Choose a service method", message: "Select at least one service method." }); return; }
         try {
-          PROFILE.updateInterpreter(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "interpreter", {
             languages: values.languages.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
             service_methods: methods,
             hourly_rate: Number(values.hourly_rate),
@@ -634,7 +661,7 @@
         }
       });
 
-      teacherForm.addEventListener("submit", function (event) {
+      teacherForm.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(teacherForm);
         const result = ISHARA.validate(values, {
@@ -642,7 +669,7 @@
         });
         if (!result.valid) { ui.setFormErrors(teacherForm, result.errors); return; }
         try {
-          PROFILE.updateTeacher(ctx.user.user_id, {
+          await saveDashboardProfile(ctx.user.user_id, "teacher", {
             specialties: values.specialties.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
             years_experience: Number(values.years_experience),
             bio: values.bio
@@ -682,7 +709,7 @@
                 ui.field({ label: "Phone number", name: "phone", type: "tel", required: true, value: user.phone, autocomplete: "tel" }) +
                 '<div class="field field-full"><span class="field-label">Profile photo</span>' +
                   '<input type="file" id="admin-picture-input" accept="image/*" class="input">' +
-                  '<p class="help-text">Choose a PNG, JPG, or WebP image. It will be resized and stored in this browser.</p>' +
+                  '<p class="help-text">Choose a PNG, JPG, or WebP image. It will be resized before saving to your profile.</p>' +
                 '</div>' +
               '</div>' +
               '<div class="form-actions mt-4"><button type="submit" class="btn btn-primary">' + icon("check", 16) + ' Save profile</button></div>' +
@@ -714,7 +741,7 @@
       const hidden = form.querySelector('[name="profile_picture"]');
       const preview = root.querySelector("#admin-avatar-preview");
       C.bindImageUpload(root.querySelector("#admin-picture-input"), hidden, preview);
-      form.addEventListener("submit", function (event) {
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const values = ui.serialize(form);
         const result = ISHARA.validate(values, {
@@ -723,14 +750,10 @@
         });
         if (!result.valid) { ui.setFormErrors(form, result.errors); return; }
         try {
-          ISHARA.store.update(function (dbRef) {
-            const account = dbRef.users.find(function (item) { return item.user_id === ctx.user.user_id; });
-            if (!account) throw new Error("Administrator account not found.");
-            account.full_name = String(values.full_name).trim();
-            account.phone = String(values.phone).trim();
-            account.profile_picture = values.profile_picture || null;
-            return account;
-          }, "profile-updated");
+          await saveDashboardProfile(ctx.user.user_id, "admin", {
+            full_name: values.full_name, phone: values.phone,
+            profile_picture: values.profile_picture || null
+          });
           ui.toast({ type: "success", title: "Profile saved", message: "Your administrator profile is up to date." });
           ctx.refresh();
         } catch (error) {
