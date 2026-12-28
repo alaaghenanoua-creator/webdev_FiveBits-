@@ -1,1 +1,29 @@
-[]
+[
+    {
+        "date": "2026-12-24",
+        "page_visits": 27,
+        "accounts": [
+            "8070799baebd1828d99556223050fa64206404a3b7fc35f7db0b1fde14a8d572",
+            "f5d622fae9cb18bab909bc70beae7509b2d95b8bffbaa846d72991e422f24edc"
+        ],
+        "by_role": {
+            "interpreter": 9,
+            "admin": 18
+        },
+        "by_route": {
+            "interpreter/appointments": 1,
+            "interpreter/incoming": 1,
+            "interpreter/overview": 3,
+            "interpreter/settings": 2,
+            "interpreter/profile": 2,
+            "admin/overview": 2,
+            "admin/verification-history": 2,
+            "admin/account-verification": 3,
+            "admin/course-verification": 2,
+            "admin/role-upgrades": 2,
+            "admin/account-management": 2,
+            "admin/profile": 2,
+            "admin/settings": 3
+        }
+    }
+]

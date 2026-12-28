@@ -1,7 +1,7 @@
 [
     {
         "user_id": "cust-001",
-        "full_name": "Amina Yusuf",
+        "full_name": "Amina Yusu",
         "email": "amina.yusuf@example.com",
         "phone": "+213 550 10 20 30",
         "created_at": "2026-08-23T10:15:00.000Z",
@@ -153,5 +153,26 @@
         "gender": "female",
         "verification_status": "not_required",
         "password_hash": "$2y$10$u2RrEKymeTsEHmhzP3pl8.D1whe0RHwWH\/6eEPLl3ZQpFDWOWnOH6"
+    },
+    {
+        "user_id": "inter-12deb02c85c5",
+        "full_name": "abdallah",
+        "email": "m@ex.com",
+        "phone": "022332233",
+        "gender": "male",
+        "roles": [
+            "interpreter"
+        ],
+        "account_status": "active",
+        "verification_status": "rejected",
+        "created_at": "2026-12-24T11:42:23+01:00",
+        "profile": {
+            "location": {
+                "city": "Adrar"
+            },
+            "experience": 2,
+            "service": "Sign-language interpretation"
+        },
+        "password_hash": "$2y$10$pDpE0UJ4PbDE6ZqIlu55rOmM4QoOGvvSs8H.sT3Dfy4zus4zqnqkK"
     }
 ]

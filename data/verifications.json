@@ -159,5 +159,33 @@
         "decision_date": null,
         "rejection_reason": null,
         "reviewed_by": null
+    },
+    {
+        "verification_id": "v-acc-2ee3063000f7",
+        "user_id": "inter-12deb02c85c5",
+        "submission_type": "interpreter",
+        "submitted_documents": [
+            {
+                "type": "identity",
+                "name": "National identity card",
+                "reference": "ChatGPT Image Aug 8_ 2026_ 05_21_36 PM.png",
+                "document_id": "e7cd2e130567a5659b7d3fa2a06773eecd87f1503c22ae2a1d53a99b737996f0",
+                "mime_type": "image\/png",
+                "size": 2220831
+            },
+            {
+                "type": "certificate",
+                "name": "Interpreter certificate",
+                "reference": "ChatGPT Image Aug 8_ 2026_ 05_21_36 PM.png",
+                "document_id": "cf959a73ee4e24f30ba9fe2868dfcf9597b7bd9b74c23cd4fb5719fe25ffbf06",
+                "mime_type": "image\/png",
+                "size": 2220831
+            }
+        ],
+        "submission_date": "2026-12-24",
+        "status": "rejected",
+        "decision_date": "2026-12-24",
+        "rejection_reason": "no",
+        "reviewed_by": "admin-001"
     }
 ]
