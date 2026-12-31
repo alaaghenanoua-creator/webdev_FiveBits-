@@ -1,14 +1,15 @@
 const REQUEST_URL = "request-interpreter.html";
 
-function showInterpreter() {
+async function showInterpreter() {
   const id = getId() || (ISHARA.publicData.getAllApprovedInterpreters()[0] || {}).user_id;
-  const interpreter = id ? ISHARA.publicData.getInterpreterById(id) : null;
+    const localProfile = id ? ISHARA.publicData.getInterpreterById(id) : null;
 
-  if (!interpreter) {
+  if (!localProfile) {
     notFound();
     return;
   }
 
+  const interpreter = await loadProfile("api/interpreter-profile.php", localProfile);
   const methods = methodNames(interpreter.service_methods);
 
   document.title = interpreter.full_name + " – ISHARA";
@@ -42,7 +43,7 @@ function showInterpreter() {
     addRow("#rates-body", "Rating", "No ratings yet", true);
   }
 
-setLink("#request-link", REQUEST_URL + "?interpreter=" + encodeURIComponent(interpreter.user_id));
+setupRequestButton("#request-link", REQUEST_URL + "?interpreter=" + encodeURIComponent(interpreter.user_id));
 }
 
 showInterpreter();
