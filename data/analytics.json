@@ -25,5 +25,42 @@
             "admin/profile": 2,
             "admin/settings": 3
         }
+    },
+    {
+        "date": "2026-12-31",
+        "page_visits": 30,
+        "accounts": [
+            "b2f02bf2c0f42eef5ab4cae13660b1037c005bd340e42ef5ace2342d2b7f5b9d",
+            "13631d3124c03f82c852ced91df498e474a91023badf893c39bc0d7308db07e0",
+            "2cac4aacfa5f0eb772a75cf1badc8ade1fb69c746deb63f570d5cee0c2f57325",
+            "8070799baebd1828d99556223050fa64206404a3b7fc35f7db0b1fde14a8d572",
+            "ca3b5751573ff11ca0d77708e35b85bb060ff751d37dd095e3ef42dab8d0ddbc",
+            "2008c443b93513a5581b410b7f2b5a2a07a34d0f2180e7acd404c1356f8c293f",
+            "f5d622fae9cb18bab909bc70beae7509b2d95b8bffbaa846d72991e422f24edc",
+            "b12cea9254df74dd78d5f6993973e005e792e26b47f5ac22e15ad7760e1c422a",
+            "96267a5ad3e558122b9c3a8ca17e8fe8ae899a0d9f0ba4bb3762f4a79fa6d457"
+        ],
+        "by_role": {
+            "customer": 19,
+            "interpreter": 3,
+            "teacher": 1,
+            "interpreter-teacher": 3,
+            "admin": 1,
+            "service-provider": 3
+        },
+        "by_route": {
+            "customer/overview": 7,
+            "customer/profile": 4,
+            "customer/requests": 8,
+            "interpreter/overview": 2,
+            "teacher/overview": 1,
+            "interpreter-teacher/overview": 2,
+            "admin/overview": 1,
+            "interpreter-teacher/incoming": 1,
+            "service-provider/overview": 1,
+            "service-provider/service-requests": 1,
+            "service-provider/help": 1,
+            "interpreter/incoming": 1
+        }
     }
 ]
