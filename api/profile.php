@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . "/user-api-common.php";
+require_once __DIR__ . "/profile-db.php";
 
-// Each role has its own profile. Account identity is stored in users.json.
-uaRun(["GET", "PUT", "PATCH"], function ($method, $user, $input) {
+uaRun(["GET", "PUT", "PATCH"], function ($method, $user, $input) use ($pdo) {
     $fields = [
         "customer" => ["profile_picture", "location", "address", "bio", "sign_language",
             "other_languages", "communication", "reading_writing", "accessibility_needs",
@@ -36,6 +36,8 @@ uaRun(["GET", "PUT", "PATCH"], function ($method, $user, $input) {
             break;
         }
     }
+    // MySQL values win over the JSON ones.
+    $profile = array_replace($profile, array_intersect_key(pdbLoad($pdo, $id, $role), $allowed));
     if ($method !== "GET") {
         if (!$input) uaFail(400, "Provide profile fields to update.");
         foreach ($input as $key => $value) {
@@ -83,13 +85,13 @@ uaRun(["GET", "PUT", "PATCH"], function ($method, $user, $input) {
             });
         }
     }
+    if ($method !== "GET") pdbSave($pdo, $id, $role, $profile);
     if ($role === "interpreter") $profile["certificates"] = $certificates;
     return [200, ["user_id" => $id, "role" => $role,
         "full_name" => $user["full_name"] ?? "", "email" => $user["email"] ?? "",
         "phone" => $user["phone"] ?? "", "profile" => (object)$profile]];
 });
 
-// Bound free-form profile values while allowing the lists and objects used by the UI.
 function uaValidProfileValue($value, $depth = 0) {
     if ($depth > 4) return false;
     if ($value === null || is_bool($value) || is_int($value) || is_float($value)) return true;
