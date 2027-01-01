@@ -10,6 +10,7 @@
   ISHARA.seed.teachers = [
     {
       user_id: "teach-001",
+            location: { city: "Oran", country: "Algeria" },
       profile_picture: "assets/images/teach-001.jpg",
       id_document_reference: "DOC-ID-2026-1031",
       qualification_document_reference: "DOC-TEACH-2026-0311",
